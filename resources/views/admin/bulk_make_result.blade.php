@@ -453,12 +453,17 @@ var bulkMarksApp = new Vue({
                     this.subjects.forEach(subject => {
                         this.$set(this.visibleSubjects, subject.id, true);
                         
-                        // Load existing attributes or initialize empty
+                        // Load existing attributes or initialize from defaults
                         if (subject.subject_result_attribute && subject.subject_result_attribute.attributes) {
                             const attrs = typeof subject.subject_result_attribute.attributes === 'string'
                                 ? JSON.parse(subject.subject_result_attribute.attributes)
                                 : subject.subject_result_attribute.attributes;
                             this.$set(this.subjectAttributes, subject.id, attrs.map(a => ({name: a.name, marks: a.marks})));
+                        } else if (subject.default_attributes && subject.default_attributes.length > 0) {
+                            const defaultAttrs = typeof subject.default_attributes === 'string'
+                                ? JSON.parse(subject.default_attributes)
+                                : subject.default_attributes;
+                            this.$set(this.subjectAttributes, subject.id, defaultAttrs.map(a => ({name: a.name, marks: a.marks})));
                         } else {
                             this.$set(this.subjectAttributes, subject.id, [{name: '', marks: 0}]);
                         }

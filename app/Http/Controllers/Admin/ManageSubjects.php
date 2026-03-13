@@ -114,6 +114,14 @@ class ManageSubjects extends Controller
 		$Subjects->examinable	=	$request->input('examinable');
 		$Subjects->teacher_id = $request->input('teacher');
 		$Subjects->class_id = $request->input('class');
+
+		$defaultAttributesJson = $request->input('default_attributes_json');
+		if ($request->input('examinable') == 1 && $defaultAttributesJson) {
+			$decoded = json_decode($defaultAttributesJson, true);
+			$Subjects->default_attributes = (is_array($decoded) && count($decoded) > 0) ? $decoded : null;
+		} else {
+			$Subjects->default_attributes = null;
+		}
 	}
 
 }

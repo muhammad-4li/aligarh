@@ -47,6 +47,7 @@
 
                     <div class="ibox-content">
 
+                                    <div id="subject-edit-app">
                                     <form id="tchr_rgstr" method="post" action="{{ URL('manage-subjects/edit/'.$subject['id']) }}" class="form-horizontal">
                                       {{ csrf_field() }}
 
@@ -111,7 +112,7 @@
                                       <div class="form-group{{ ($errors->has('examinable'))? ' has-error' : '' }}">
                                         <label class="col-md-2 control-label">Examinable</label>
                                         <div class="col-md-6">
-                                          <select class="form-control" name="examinable">
+                                          <select class="form-control" name="examinable" v-model="examinable">
                                             <option value="1">Active</option>
                                             <option value="0">Inactive</option>
                                           </select>
@@ -123,12 +124,44 @@
                                         </div>
                                       </div>
 
+                                      <div class="form-group" v-if="examinable == '1'">
+                                        <label class="col-md-2 control-label">Default Attributes</label>
+                                        <div class="col-md-8">
+                                          <div class="panel panel-default">
+                                            <div class="panel-heading"><strong>Result Attributes Configuration</strong> <small class="text-muted">- used as default when entering marks</small></div>
+                                            <div class="panel-body">
+                                              <div v-for="(attr, index) in defaultAttributes" :key="index" class="row" style="margin-bottom:8px">
+                                                <div class="col-md-6">
+                                                  <input type="text" class="form-control input-sm" placeholder="Attribute name (e.g. Written)" v-model="attr.name" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                  <input type="number" class="form-control input-sm" placeholder="Max marks" v-model.number="attr.marks" min="1" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                  <button type="button" class="btn btn-success btn-xs" @click="addAttribute" :disabled="defaultAttributes.length >= 5">
+                                                    <span class="fa fa-plus"></span>
+                                                  </button>
+                                                  <button type="button" class="btn btn-danger btn-xs" @click="removeAttribute(index)" :disabled="defaultAttributes.length <= 1">
+                                                    <span class="fa fa-minus"></span>
+                                                  </button>
+                                                </div>
+                                              </div>
+                                              <div class="text-muted" style="margin-top:5px">
+                                                Total: @{{ totalMarks }} marks
+                                              </div>
+                                            </div>
+                                          </div>
+                                          <input type="hidden" name="default_attributes_json" :value="JSON.stringify(defaultAttributes)" />
+                                        </div>
+                                      </div>
+
                                       <div class="form-group">
                                           <div class="col-md-offset-2 col-md-6">
                                               <button class="btn btn-primary" type="submit"><span class="glyphicon glyphicon-save"></span> Register </button>
                                           </div>
                                       </div>
                                     </form>
+                                    </div><!-- /#subject-edit-app -->
 
                         </div>
                     </div>
@@ -179,7 +212,6 @@
 
         $('#tchr_rgstr [name="teacher"]').val("{{ old('teacher', $subject['teacher_id']) }}");
         $('#tchr_rgstr [name="class"]').val("{{ old('class', $subject['class_id']) }}");
-        $('#tchr_rgstr [name="examinable"]').val("{{ old('examinable', $subject['examinable']) }}");
         $('.select2').select2({
                 placeholder: "Nothing Selected",
                 allowClear: true,
@@ -188,4 +220,37 @@
       });
     </script>
 
+    @endsection
+
+    @section('vue')
+    <script type="text/javascript">
+      var subjectEditApp = new Vue({
+        el: '#subject-edit-app',
+        data: {
+          examinable: '{{ old('examinable', $subject['examinable']) }}',
+          defaultAttributes: {!! old('default_attributes_json')
+            ? json_encode(json_decode(old('default_attributes_json'), true))
+            : (!empty($subject->default_attributes) ? json_encode($subject->default_attributes) : json_encode([['name' => '', 'marks' => 0]])) !!},
+        },
+        computed: {
+          totalMarks: function() {
+            return this.defaultAttributes.reduce(function(sum, attr) {
+              return sum + (parseFloat(attr.marks) || 0);
+            }, 0);
+          }
+        },
+        methods: {
+          addAttribute: function() {
+            if (this.defaultAttributes.length < 5) {
+              this.defaultAttributes.push({ name: '', marks: 0 });
+            }
+          },
+          removeAttribute: function(index) {
+            if (this.defaultAttributes.length > 1) {
+              this.defaultAttributes.splice(index, 1);
+            }
+          }
+        }
+      });
+    </script>
     @endsection

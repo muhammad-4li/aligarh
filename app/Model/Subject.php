@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Subject extends Model
 {
+	protected $casts = [
+		'default_attributes' => 'array',
+	];
 
 	public function scopeExaminable($query){
 		$query->where('examinable', 1);

@@ -314,7 +314,7 @@ class ManageStudentResultCtrl extends Controller
         $class = Classe::findOrFail($request->class);
 
         // Get all examinable subjects for the class with their result attributes
-        $subjects = Subject::select('id', 'name')
+        $subjects = Subject::select('id', 'name', 'default_attributes')
             ->where('class_id', $request->class)
             ->Examinable()
             ->get()

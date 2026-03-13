@@ -401,7 +401,11 @@
 			el:	'#app',
 			data:	{
 				students: {!! json_encode($students) !!},
-				ResutlAttributes: 	{!! (!empty($result_attribute?->attributes))? json_encode($result_attribute->attributes, JSON_NUMERIC_CHECK): json_encode([['name'=>'','marks'=>0]])!!},
+				ResutlAttributes: 	{!! (!empty($result_attribute?->attributes))
+				? json_encode($result_attribute->attributes, JSON_NUMERIC_CHECK)
+				: (!empty($selected_subject->default_attributes)
+					? json_encode($selected_subject->default_attributes, JSON_NUMERIC_CHECK)
+					: json_encode([['name'=>'','marks'=>0]])) !!},
 				// (Auth::user()->getprivileges->privileges->{$root['content']['id']}->remove)
 				@if(isset($result_attribute))
 					SavedResultId: {{ $result_attribute->id ?? 0 }},
