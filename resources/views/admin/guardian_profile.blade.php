@@ -757,6 +757,36 @@
                     </div>
                 @endforeach
             </div>
+
+            {{-- Invoices Section --}}
+            @can('fee.index')
+            <div class="wrapper wrapper-content">
+                <div class="tw-bg-white tw-rounded-xl tw-shadow-sm tw-border tw-border-gray-100 tw-overflow-hidden">
+                    {{-- Card Header --}}
+                    <div class="tw-flex tw-items-center tw-gap-3 tw-px-6 tw-py-4 tw-border-b tw-border-gray-100"
+                         style="background: linear-gradient(135deg, #009486 0%, #1ab394 100%)">
+                        <div class="tw-w-9 tw-h-9 tw-bg-white tw-bg-opacity-20 tw-rounded-lg tw-flex tw-items-center tw-justify-center">
+                            <i class="fa fa-file-text-o tw-text-white"></i>
+                        </div>
+                        <div>
+                            <h4 class="tw-text-white tw-font-bold tw-text-base tw-m-0">{{ __('modules.fees_invoices') }}</h4>
+                            <p class="tw-text-xs tw-m-0" style="color: rgba(255,255,255,0.75)">{{ $guardian->name }}</p>
+                        </div>
+                    </div>
+                    {{-- Table --}}
+                    <div class="tw-p-4">
+                        @include('admin.components.invoice_list', [
+                            'tableId'    => 'inv-guardian-' . $guardian->id,
+                            'guardianId' => $guardian->id,
+                            'standalone' => false,
+                        ])
+                    </div>
+                </div>
+            </div>
+            @endcan
+
         </div>
+
+
     </div>
 @endsection

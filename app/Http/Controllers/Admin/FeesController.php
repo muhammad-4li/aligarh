@@ -31,11 +31,21 @@ class FeesController extends Controller
 
 		if ($request->ajax()) {
 
-			$class_id = $request->input('class_id');
+			$class_id    = $request->input('class_id');
+			$student_id  = $request->input('student_id');
+			$guardian_id = $request->input('guardian_id');
 			$query = InvoiceMaster::query()->with('Student.Guardian:id', 'Student.StudentClass:id,name');
 			if ($class_id) {
 				$query->whereHas('Student.StudentClass', function ($q) use ($class_id) {
 					$q->where('id', $class_id);
+				});
+			}
+			if ($student_id) {
+				$query->where('student_id', $student_id);
+			}
+			if ($guardian_id) {
+				$query->whereHas('Student', function ($q) use ($guardian_id) {
+					$q->where('guardian_id', $guardian_id);
 				});
 			}
 			return DataTables::eloquent($query)
@@ -50,6 +60,9 @@ class FeesController extends Controller
 				})
 				->editColumn('class_name', function ($row) {
 					return $row->Student->StudentClass->name ?? '';
+				})
+				->addColumn('student_name', function ($row) {
+					return $row->Student->name ?? '';
 				})
 				->addColumn('paid_status', function ($row) {
 					return $row->paid_amount > 0 ? '1' : '0'; // Important: must match dropdown values
@@ -76,6 +89,11 @@ class FeesController extends Controller
 				})
 				->filterColumn('class_name', function ($query, $keyword) {
 					$query->whereHas('Student.StudentClass', function ($q) use ($keyword) {
+						$q->where('name', 'like', "%{$keyword}%");
+					});
+				})
+				->filterColumn('student_name', function ($query, $keyword) {
+					$query->whereHas('Student', function ($q) use ($keyword) {
 						$q->where('name', 'like', "%{$keyword}%");
 					});
 				})

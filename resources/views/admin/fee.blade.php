@@ -3,7 +3,6 @@
   @section('title', __('modules.pages_fees_title').' |')
 
   @section('head')
-	<link href="{{ asset('src/css/plugins/dataTables/datatables.min.css') }}" rel="stylesheet">
 	<link href="{{ asset('src/css/plugins/jasny/jasny-bootstrap.min.css') }}" rel="stylesheet">
 	<link href="{{ asset('src/css/plugins/select2/select2.min.css') }}" rel="stylesheet">
 	<link href="{{ asset('src/css/plugins/datapicker/datepicker3.css') }}" rel="stylesheet">
@@ -69,65 +68,13 @@
 						<div class="tab-content">
 							<div id="tab-10" class="tab-pane fade">
 								<div class="panel-body">
-								  <div class="table-responsive">
-									<table class="table table-striped table-bordered table-hover dataTables-teacher" width="100%">
-									  <thead>
-										<tr>
-										<th><input type="checkbox" id="select-all"></th>
-										  <th>ID</th>
-										  <th>GR-No</th>
-										  <th>Total Amount</th>
-										  <th>Discount</th>
-										  <th>Paid Status</th>
-										  <th>Paid Amount</th>
-										  <th>Balance</th>
-										  <th>Due Status</th>
-										  <th>Due Date</th>
-										  <th>Issue Date</th>
-										  <th>{{ __("labels.options") }}</th>
-										</tr>
-									  </thead>
-										<tfoot>
-											<tr>
-												<th>
-													<select id="filterClass">
-														<option value="">All</option>
-														@foreach ($classes as $class)
-															<option value="{{ $class->id }}">{{ $class->name }}
-															</option>
-														@endforeach
-													</select>
-												</th>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th>
-													<select id="filterPaid">
-															<option value="">All</option>
-															<option value="1">Paid</option>
-															<option value="0">Unpaid</option>
-													</select>
-												</th>
-												<th></th>
-												<th></th>
-												<th>
-													<select id="filterDue">
-															<option value="">All</option>
-															<option value="1">Due</option>
-															<option value="0">Overdue</option>
-													</select>
-												</th>
-												<th></th>
-												<th></th>
-
-											</tr>
-
-										</tfoot>
-									</table>
-								  </div>
-
+									@include('admin.components.invoice_list', [
+										'tableId'         => 'inv-fee-main',
+										'showClassFilter' => true,
+										'classes'         => $classes,
+										'showBulkPrint'   => true,
+										'standalone'      => false,
+									])
 								</div>
 							</div>
 							@canany(['fee.bulk.create.invoice', 'fee.bulk.create.group.invoice'])
@@ -695,8 +642,6 @@
 	<!-- Mainly scripts -->
 	<script src="{{ asset('src/js/plugins/jeditable/jquery.jeditable.js') }}"></script>
 
-	<script src="{{ asset('src/js/plugins/dataTables/datatables.min.js') }}"></script>
-
 	<script src="{{ asset('src/js/plugins/validate/jquery.validate.min.js') }}"></script>
 
 	<!-- Input Mask-->
@@ -712,8 +657,6 @@
 	<script src="{{ asset('src/js/plugins/select2/select2.full.min.js') }}"></script>
 
 	<script type="text/javascript">
-	var tbl;
-
 	  function select2template(data) {
 		if (!data.id) { return data.text; }
 		var $data = $(
@@ -748,122 +691,7 @@
 			window.open('{!! session('print_voucher') !!}', '_blank');
 		@endif
 
-		opthtm = '';
-		@can('fee.chalan.print')
-		opthtm += '<a data-toggle="tooltip" target="_new" title="View" class="btn btn-default btn-circle btn-xs edit-option"><span class="fa fa-file-pdf-o"></span></a>';
-		@endcan
-		@can('fee.invoice.print')
-		opthtm += '<a data-toggle="tooltip" target="_new" title="Print Invoice" class="btn btn-default btn-circle btn-xs print-invoice"><span class="fa fa-print"></span></a>';
-		@endcan
-		@can('fee.edit.invoice.post')
-		opthtm += '<a data-toggle="tooltip" title="Edit" class="btn btn-default btn-circle btn-xs edit-invoice"><span class="fa fa-edit"></span></a>';
-		@endcan
-		@can('fee.group.chalan.print')
-		opthtm += '<a data-toggle="tooltip" target="_new" title="Print Group Invoice" class="btn btn-default btn-circle btn-xs group-invoice"><span class="fa fa-file-pdf-o"></span></a>';
-		@endcan
-		tbl = $('.dataTables-teacher').DataTable({
-		  dom: '<"html5buttons"B>lTfgitp',
-		  buttons: [
-			{ extend: 'copy'},
-			{extend: 'csv'},
-			{extend: 'excel', title: 'Fee Receipts'},
-			{extend: 'pdf', title: 'Fee Receipts'},
 
-			{extend: 'print',
-				exportOptions: {
-					columns: ':not(.no-print)' // exclude all columns with class 'no-print'
-				},
-			  customize: function (win){
-				$(win.document.body).addClass('white-bg');
-				$(win.document.body).css('font-size', '12px');
-
-				$(win.document.body).find('table')
-				.addClass('compact')
-				.css('font-size', 'inherit');
-			  }
-			},
-			@can('fee.bulk.print.invoice')
-				{
-					text: 'Print Bulk Invoices',
-					action: function (e, dt, node, config) {
-						var selectedIds = [];
-						$('.dataTables-teacher tbody .row-checkbox:checked').each(function () {
-							selectedIds.push($(this).data('id'));
-						});
-
-						if (selectedIds.length === 0 || selectedIds.length > 50) {
-							alert('Please select at least one row and at most 50 rows.');
-							return;
-						}
-						var queryString = selectedIds.map(id => 'ids[]=' + encodeURIComponent(id)).join('&');
-						var url = '{{ url("/fee/bulk-print-invoice") }}' + '?' + queryString;
-						window.open(url, '_blank');
-					}
-				},
-			@endcan	
-		  ],
-		  Processing: true,
-		  serverSide: true,
-		  order: [[1, "desc"]],
-		  ajax: {
-			url: '{{ URL('fee') }}',
-			data: function(d) {
-				d.class_id = $('#filterClass').val(); 
-		  	}
-		  },
-		  columns: [
-			{
-				data: 'id',
-				orderable: false,
-				searchable: false,
-				render: function (data, type, row) {
-				return '<input type="checkbox" class="row-checkbox" data-id="' + data + '">';
-				},
-				className: 'no-print',
-			},
-			{data: 'id', name: 'invoice_master.id'},
-			{data: 'gr_no', name: 'invoice_master.gr_no'},
-			{data: 'total_amount', name: 'invoice_master.total_amount'},
-			{data: 'discount', name: 'invoice_master.discount'},
-			{data: 'paid_status', name: 'paid_status', visible: false, className: 'hidden-print no-print' },
-			{data: 'paid_amount', name: 'invoice_master.paid_amount'},
-			{data: 'balance', name: 'balance', searchable: false, orderable: false},
-			{data: 'due_status', name: 'due_status', visible: false, className: 'hidden-print no-print' },
-			{data: 'due_date', name: 'invoice_master.due_date'},
-			{data: 'created_at', name: 'invoice_master.created_at'},
-			{"defaultContent": opthtm, className: 'hidden-print no-print'},
-		  ],
-		});
-
-	  $('.dataTables-teacher tbody').on( 'mouseenter', '.edit-option', function () {
-		$(this).attr('href','{{ URL('fee/chalan/') }}/'+tbl.row( $(this).parents('tr') ).data().id);
-		$(this).tooltip('show');
-	  });
-	  $('.dataTables-teacher tbody').on( 'mouseenter', '.print-invoice', function () {
-		$(this).attr('href','{{ URL('fee/invoice/') }}/'+tbl.row( $(this).parents('tr') ).data().id);
-		$(this).tooltip('show');
-	  });
-	  $('.dataTables-teacher tbody').on( 'mouseenter', '.edit-invoice', function () {
-		$(this).attr('href','{{ URL('fee/edit-invoice/?id=') }}'+tbl.row( $(this).parents('tr') ).data().id);
-		$(this).tooltip('show');
-	  });
-	  $('.dataTables-teacher tbody').on( 'mouseenter', '.group-invoice', function () {
-		$(this).attr('href','{{ URL('fee/group-chalan/') }}/'+tbl.row( $(this).parents('tr') ).data().guardian_id);
-		$(this).tooltip('show');
-	  });
-
-
-	// When "Select All" is clicked
-	$('#select-all').on('click', function() {
-	var checked = $(this).is(':checked');
-	$('.dataTables-teacher tbody .row-checkbox').prop('checked', checked);
-	});
-
-	$('.dataTables-teacher tbody').on('change', '.row-checkbox', function() {
-	var total = $('.dataTables-teacher tbody .row-checkbox').length;
-	var checked = $('.dataTables-teacher tbody .row-checkbox:checked').length;
-	$('#select-all').prop('checked', total === checked);
-	});
 
 
 		$("#tchr_rgstr").validate({
@@ -934,27 +762,6 @@
 	  @endif
 
 	  });
-		var search = $.fn.dataTable.util.throttle(
-			function(colIdx, val, exactmatch = false) {
-					regExSearch = '^' + val + '$';
-					tbl
-							.column(colIdx)
-							.search(exactmatch ? regExSearch : val, true, false)
-							.draw();
-			},
-			1000
-	);
-
-	$("#filterPaid").on('change', function() {
-			search((5), this.value, (this.value === ''));
-	});
-	$("#filterDue").on('change', function() {
-			search((7), this.value, (this.value === ''));
-	});
-	$("#filterClass").on('change', function() {
-		// console.log('Filter changed to:', this.value); 
-		tbl.ajax.reload();
-	});
 	</script>
 
 	@endsection

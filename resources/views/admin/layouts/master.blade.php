@@ -30,6 +30,7 @@
     <link href="{{ asset('css/tailwind.css') }}" rel="stylesheet">
     
     @yield('head')
+    @stack('head')
 
     <script src="{{ asset('src/js/jquery-2.1.1.js') }}"></script>
 
@@ -98,6 +99,7 @@
     @endif
 
     @yield('script')
+    @stack('scripts')
 
 
     <script type="text/javascript">
