@@ -90,6 +90,9 @@ class SystemSettingController extends Controller
 			'bank_address'   				=> 'required',
 			'bank_account_no' 				=> 'required',
 			'chalan_term_and_Condition'     => 'nullable|string|max:1000',
+			'show_chalan_terms'             => 'boolean',
+			'show_bank_copy'                => 'boolean',
+			'show_chalan_barcode'           => 'boolean',
 			'logo'            				=> 'image|mimes:jpg,jpeg,png|max:100',
 		]);
 
@@ -104,6 +107,9 @@ class SystemSettingController extends Controller
 					'contact_email'     			=> $request->input('email'),
 					'title'           				=> $request->input('title'),
 					'chalan_term_and_Condition'     => $request->input('chalan_term_and_Condition'),
+					'show_chalan_terms'             => $request->boolean('show_chalan_terms'),
+					'show_bank_copy'                => $request->boolean('show_bank_copy'),
+					'show_chalan_barcode'           => $request->boolean('show_chalan_barcode'),
 					'bank' => [
 						'name'       	=> $request->input('bank_name'),
 						'address'    	=> $request->input('bank_address'),

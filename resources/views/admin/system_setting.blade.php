@@ -57,6 +57,36 @@
             display: none !important;
         }
 
+        /* Toggle switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin: 0;
+            vertical-align: middle;
+        }
+        .toggle-switch input { display: none; }
+        .toggle-switch .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            border-radius: 24px;
+            transition: .3s;
+        }
+        .toggle-switch .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .3s;
+        }
+        .toggle-switch input:checked + .slider { background-color: #1AB394; }
+        .toggle-switch input:checked + .slider:before { transform: translateX(26px); }
+
 				</style>
 				@can('system-setting.module.permissions')
 					<style>
@@ -291,8 +321,8 @@
                                                                 </a>
                                                             </li>
                                                             <li>
-                                                                <a href="#miscellaneous" data-toggle="tab">
-                                                                    <i class="fa fa-cogs"></i> Miscellaneous
+                                                                <a href="#fee-challan" data-toggle="tab">
+                                                                    <i class="fa fa-money"></i> Fee Challan
                                                                 </a>
                                                             </li>
                                                         </ul>
@@ -572,10 +602,68 @@
                                                                 </div>
 
 
-                                                                <!-- Misc Info Tab -->
-                                                                <div id="miscellaneous" class="tab-pane fade">
-                                                                    <div
-                                                                        class="form-group{{ $errors->has('bank_account_no') ? ' has-error' : '' }}">
+                                                                <!-- Fee Challan Tab -->
+                                                                <div id="fee-challan" class="tab-pane fade">
+
+                                                                    <!-- Show Terms Toggle -->
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-2 control-label">
+                                                                            Show Terms on Challan
+                                                                            <span class="text-info" data-toggle="tooltip"
+                                                                                title="Show or hide terms &amp; conditions on the printed challan">
+                                                                                <i class="fa fa-info-circle"></i>
+                                                                            </span>
+                                                                        </label>
+                                                                        <div class="col-md-6" style="padding-top:4px">
+                                                                            <input type="hidden" name="show_chalan_terms" value="0">
+                                                                            <label class="toggle-switch">
+                                                                                <input type="checkbox" name="show_chalan_terms" value="1"
+                                                                                    {{ ($system_info['general']['show_chalan_terms'] ?? true) ? 'checked' : '' }}>
+                                                                                <span class="slider"></span>
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Show Bank Copy Toggle -->
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-2 control-label">
+                                                                            Show Bank Copy
+                                                                            <span class="text-info" data-toggle="tooltip"
+                                                                                title="Show or hide the bank copy when printing fee challan">
+                                                                                <i class="fa fa-info-circle"></i>
+                                                                            </span>
+                                                                        </label>
+                                                                        <div class="col-md-6" style="padding-top:4px">
+                                                                            <input type="hidden" name="show_bank_copy" value="0">
+                                                                            <label class="toggle-switch">
+                                                                                <input type="checkbox" name="show_bank_copy" value="1"
+                                                                                    {{ ($system_info['general']['show_bank_copy'] ?? true) ? 'checked' : '' }}>
+                                                                                <span class="slider"></span>
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Show Barcode Toggle -->
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-2 control-label">
+                                                                            Show Barcode
+                                                                            <span class="text-info" data-toggle="tooltip"
+                                                                                title="Show or hide the barcode on the printed challan">
+                                                                                <i class="fa fa-info-circle"></i>
+                                                                            </span>
+                                                                        </label>
+                                                                        <div class="col-md-6" style="padding-top:4px">
+                                                                            <input type="hidden" name="show_chalan_barcode" value="0">
+                                                                            <label class="toggle-switch">
+                                                                                <input type="checkbox" name="show_chalan_barcode" value="1"
+                                                                                    {{ ($system_info['general']['show_chalan_barcode'] ?? true) ? 'checked' : '' }}>
+                                                                                <span class="slider"></span>
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Terms & Conditions Text -->
+                                                                    <div class="form-group{{ $errors->has('chalan_term_and_Condition') ? ' has-error' : '' }}">
                                                                         <label title="Term and Condition of Fee Chalan"
                                                                             class="col-md-2 control-label">
                                                                             Term and Condition

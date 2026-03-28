@@ -96,7 +96,10 @@
         @foreach ($invoices as $index => $invoice)
             @php
                 $student = $students[$index] ?? null;
-                $copies = ['Student\'s Copy', 'School\'s Copy', 'Bank\'s Copy'];
+                $copies = ['Student\'s Copy', 'School\'s Copy'];
+                if (tenancy()->tenant->system_info['general']['show_bank_copy'] ?? true) {
+                    $copies[] = 'Bank\'s Copy';
+                }
             @endphp
 
             @if (!$student)
@@ -223,6 +226,7 @@
                                 Amount in words: <u>{{ $invoice->net_amount }}</u>
                             </p>
                             {{-- Bar Code --}}
+                            @if(tenancy()->tenant->system_info['general']['show_chalan_barcode'] ?? true)
                             <div class="text-center">
                                 <svg class="barcode"
                                     jsbarcode-format="CODE128"
@@ -233,10 +237,12 @@
                                     jsbarcode-fontSize="10">
                                 </svg>
                             </div>
+                            @endif
                             {{-- Signature and Terms --}}
                             <p style="margin-bottom: 5px; border-bottom: 1px solid;">Accountant Signature
                             </p>
 
+                            @if(tenancy()->tenant->system_info['general']['show_chalan_terms'] ?? true)
                             <div>
                                 @php
                                     $terms =
@@ -244,6 +250,7 @@
                                 @endphp
                                 {!! nl2br(e($terms)) !!}
                             </div>
+                            @endif
                         </div>
                     @endforeach
 
@@ -253,7 +260,9 @@
     </div>
     <script>
     
-        JsBarcode(".barcode", "Wider barcode").init();
+        if (document.querySelectorAll('.barcode').length > 0) {
+            JsBarcode(".barcode").init();
+        }
 
         window.onload = function() {
             $('.inwords').each(function() {

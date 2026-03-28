@@ -152,6 +152,7 @@
                     <p style="margin-top: 10px;">Amount In Words: <u>@{{ inwords() }}</u></p>
                 </div>
                 {{-- Bar Code --}}
+                @if(tenancy()->tenant->system_info['general']['show_chalan_barcode'] ?? true)
                 <div class="text-center">
                     <svg class="barcode"
                         jsbarcode-format="CODE128"
@@ -162,9 +163,11 @@
                         jsbarcode-fontSize="10">
                     </svg>
                 </div>
+                @endif
 
                 <p style="margin-bottom: 5px; border-bottom: 1px solid">Accountant Signature</p>
 
+                @if(tenancy()->tenant->system_info['general']['show_chalan_terms'] ?? true)
                 <ol style="margin-bottom: 5px; font-size:10px">
                     @php
                         $terms = tenancy()->tenant->system_info['general']['chalan_term_and_Condition'];
@@ -172,6 +175,7 @@
                     @endphp
                     {!! $formatted_terms !!}
                 </ol>
+                @endif
             </div>
         </div>
 
@@ -183,6 +187,7 @@
             <div v-html="schoolcopy"></div>
         </div>
 
+        @if(tenancy()->tenant->system_info['general']['show_bank_copy'] ?? true)
         <div
             style="border: 1px solid black; padding: 2px; width: 450px;"
             id=bankcopy>
@@ -190,6 +195,7 @@
             <h4 class="text-center text-danger" style="width: 100%; border:1px solid black"> Bank's Copy </h4>
             <div v-html="schoolcopy"></div>
         </div>
+        @endif
 
 
     </div>
@@ -204,7 +210,9 @@
 @section('vue')
 
     <script type="text/javascript">
-        JsBarcode(".barcode", "Wider barcode").init();
+        if (document.querySelectorAll('.barcode').length > 0) {
+            JsBarcode(".barcode").init();
+        }
 
         var app = new Vue({
             el: '#app',

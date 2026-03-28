@@ -225,6 +225,7 @@
 
                 <p style="margin-top: 20px; margin-bottom: 5px; border-bottom: 1px solid">Accountant Signature</p>
 
+                @if(tenancy()->tenant->system_info['general']['show_chalan_terms'] ?? true)
                 <ol style="margin-bottom: 0px">
                     @php
                         $terms = tenancy()->tenant->system_info['general']['chalan_term_and_Condition'];
@@ -232,6 +233,7 @@
                     @endphp
                     {!! $formatted_terms !!}
                 </ol>
+                @endif
             </div>
         </div>
     </div>
@@ -255,8 +257,7 @@
                 totalStudents: {!! json_encode($invoiceCount) !!},
                 currentDate: '',
                 dueDate: {!! json_encode($dueDate) !!},
-                copies: ['Student\'s Copy', 'School\'s Copy']
-                // copies: ['Student\'s Copy', 'School\'s Copy', 'Bank\'s Copy']
+                copies: ['Student\'s Copy', 'School\'s Copy'@if(tenancy()->tenant->system_info['general']['show_bank_copy'] ?? true), 'Bank\'s Copy'@endif]
             },
             mounted(){
                 setTimeout(() => {

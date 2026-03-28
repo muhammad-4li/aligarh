@@ -18,6 +18,9 @@ return [
 											4. Fee Challan will not be valid for payment after 25th of each month.
 											5. If the voucher is lost by the parent or student, Rs 70/- will be charged for duplicate receipt.
 											Only cash will be acceptable',
+		'show_chalan_terms' => true,
+		'show_bank_copy'    => true,
+		'show_chalan_barcode' => true,
 		'logo' 				=> null,
 		'bank' => [
 			'name'       => 'Abc Bank',
