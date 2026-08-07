@@ -93,6 +93,7 @@ class SystemSettingController extends Controller
 			'show_chalan_terms'             => 'boolean',
 			'show_bank_copy'                => 'boolean',
 			'show_chalan_barcode'           => 'boolean',
+			'percentage_decimal_places'     => 'required|integer|min:0|max:4',
 			'logo'            				=> 'image|mimes:jpg,jpeg,png|max:100',
 		]);
 
@@ -110,6 +111,7 @@ class SystemSettingController extends Controller
 					'show_chalan_terms'             => $request->boolean('show_chalan_terms'),
 					'show_bank_copy'                => $request->boolean('show_bank_copy'),
 					'show_chalan_barcode'           => $request->boolean('show_chalan_barcode'),
+					'percentage_decimal_places'     => (int) $request->input('percentage_decimal_places', 2),
 					'bank' => [
 						'name'       	=> $request->input('bank_name'),
 						'address'    	=> $request->input('bank_address'),

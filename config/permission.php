@@ -810,6 +810,7 @@ return [
             'exam-reports.award.list' => 'Award List',
             'exam-reports.average.result' => 'Average Result',
             'exam-reports.result.transcript' => 'Result Transcript',
+            'exam-reports.class.transcripts' => 'Class Transcripts',
         ],
 
         'System Settings' => [

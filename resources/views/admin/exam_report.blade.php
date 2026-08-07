@@ -269,7 +269,60 @@
 
 								</div>
 							</div>
-						@endcan	
+						@endcan
+						@can('exam-reports.class.transcripts')
+							<div class="ibox">
+								<div class="ibox-title">
+									<h2>Class Transcripts</h2>
+									<div class="hr-line-dashed"></div>
+								</div>
+
+								<div class="ibox-content">
+
+									<form id="class_transcripts" method="POST" action="{{ URL('exam-reports/class-transcripts') }}" class="form-horizontal" target="_blank">
+										{{ csrf_field() }}
+
+										<div class="form-group{{ $errors->has('exams') ? ' has-error' : '' }}">
+												<label class="col-md-2 control-label">Exams</label>
+												<div class="col-md-6">
+													<select class="form-control select2_exams" multiple="multiple" name="exams[]" max="2" required="true" style="width: 100%">
+														@foreach($exams as $exam)
+														<option value="{{ $exam['id'] }}">{{ $exam['name'] }}</option>
+														@endforeach
+													</select>
+													@if ($errors->has('exams'))
+														<span class="help-block">
+															<strong><span class="fa fa-exclamation-triangle"></span> {{ $errors->first('exams') }} </strong>
+														</span>
+													@endif
+												</div>
+										</div>
+
+										<div class="form-group{{ ($errors->has('class'))? ' has-error' : '' }}">
+											<label class="col-md-2 control-label"> Class </label>
+											<div class="col-md-6">
+											<select class="form-control select2" name="class" v-model="selected_class" required="true">
+												<option value="" disabled selected>Class</option>
+												<option v-for="classe in Classes" :value="classe.id">@{{ classe.name }}</option>
+											</select>
+											@if ($errors->has('class'))
+												<span class="help-block">
+													<strong><span class="fa fa-exclamation-triangle"></span> {{ $errors->first('class') }}</strong>
+												</span>
+											@endif
+											</div>
+										</div>
+
+										<div class="form-group">
+											<div class="col-md-offset-2 col-md-6">
+												<button class="btn btn-primary btn-block" type="submit"><span class="fa fa-file"></span> Generate </button>
+											</div>
+										</div>
+									</form>
+
+								</div>
+							</div>
+						@endcan
 					</div>
 				</div>
 			</div>

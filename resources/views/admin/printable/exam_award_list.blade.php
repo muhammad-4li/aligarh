@@ -147,6 +147,7 @@
 			selected_subject: {!! json_encode($selected_subject, JSON_NUMERIC_CHECK) !!},
 			result_attribute: {!! json_encode($result_attribute, JSON_NUMERIC_CHECK) !!},
 			grades: {!! json_encode($grades, JSON_NUMERIC_CHECK) !!},
+			percentage_decimal_places: {{ (int) ($percentage_decimal_places ?? 2) }},
 			computed_transcripts: []
 		},
 
@@ -176,7 +177,7 @@
 				return	this.result_attribute.student_result[k].grade	=	this.Grade(this.result_attribute.student_result[k].percentage);
 			},
 			Percentage: function(obtain_marks){
-				return ((obtain_marks/this.result_attribute.total_marks)*100).toFixed(2);
+				return ((obtain_marks/this.result_attribute.total_marks)*100).toFixed(this.percentage_decimal_places);
 			},
 			Grade: function (percentage) {
 				grad = '-';
@@ -191,7 +192,7 @@
 				return this.result_attribute.student_result.filter(std => std.grade.toLowerCase() != 'f');
 			},
 			netResult: function(){
-				return (((this.NoOfPassStd()).length/this.result_attribute.student_result.length)*100).toFixed(2);
+				return (((this.NoOfPassStd()).length/this.result_attribute.student_result.length)*100).toFixed(this.percentage_decimal_places);
 			}
 		}
 	});

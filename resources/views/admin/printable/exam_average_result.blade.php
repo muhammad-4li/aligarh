@@ -121,6 +121,7 @@
 			selected_class: @json($selected_class),
 			results: @json($results, JSON_NUMERIC_CHECK),
 			grades: @json($grades, JSON_NUMERIC_CHECK),
+			percentage_decimal_places: {{ (int) ($percentage_decimal_places ?? 2) }},
 			exam_title: '{{ $exam_title }}',
 			computed_result: [],
 		},
@@ -194,7 +195,7 @@
 
 					student.total_marks_sum = student.total_marks.reduce((sum, mark) => sum + mark, 0);
 					student.total_obtain_marks_sum = student.total_obtain_marks.reduce((sum, mark) => sum + mark, 0);
-					student.percentage = ((student.total_obtain_marks_sum / student.total_marks_sum) * 100).toFixed(1);
+					student.percentage = ((student.total_obtain_marks_sum / student.total_marks_sum) * 100).toFixed(this.percentage_decimal_places);
 					computed.push(student);
 				});
 
@@ -214,7 +215,7 @@
 						obtained += match.total_obtain_marks;
 					}
 
-					const percentage = ((obtained / total) * 100).toFixed(1);
+					const percentage = ((obtained / total) * 100).toFixed(this.percentage_decimal_places);
 					if (this.Grade(percentage).toLowerCase() === 'f') {
 						return false;
 					}

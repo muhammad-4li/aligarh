@@ -138,6 +138,7 @@
 			subject_result_attributes: {!! json_encode($subject_result_attributes, JSON_NUMERIC_CHECK) !!},
 			grades: {!! json_encode($grades, JSON_NUMERIC_CHECK) !!},
 			transcripts: {!! json_encode($transcripts, JSON_NUMERIC_CHECK) !!},
+			percentage_decimal_places: {{ (int) ($percentage_decimal_places ?? 2) }},
 			rankcounter: 0,
 			computed_transcripts: []
 		},
@@ -180,7 +181,7 @@
 						(this.computed_transcripts[k].total_obtain_marks /
 							this.computed_transcripts[k].total_marks) *
 						100
-					).toFixed(2);
+					).toFixed(this.percentage_decimal_places);
 
 					this.computed_transcripts[k].percentage = Number(percentage);
 					this.computed_transcripts[k].grade = this.Grade(this.computed_transcripts[k].percentage);
@@ -209,7 +210,7 @@
 			Result: function(student_result, k){
 				vm = this;
 				student_result.forEach(function(result, i){
-					student_result[i].grade = vm.SubGrade(((result.total_obtain_marks/result.subject_result_attribute.total_marks)*100).toFixed(2), k);
+					student_result[i].grade = vm.SubGrade(((result.total_obtain_marks/result.subject_result_attribute.total_marks)*100).toFixed(vm.percentage_decimal_places), k);
 				});
 				return student_result;
 			},

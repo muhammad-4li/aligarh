@@ -367,6 +367,7 @@ Route::group(['middleware' => ['auth', 'auth.active', 'route_has_permission']], 
         Route::post('/average-result', [ExamReportController::class, 'AverageResult'])->name('.average.result');
         Route::get('/findstu', [ExamReportController::class, 'FindStudent'])->name('.find.student');
         Route::post('/result-transcript', [ExamReportController::class, 'ResultTranscript'])->name('.result.transcript');
+        Route::post('/class-transcripts', [ExamReportController::class, 'ClassTranscripts'])->name('.class.transcripts');
     });
 
 

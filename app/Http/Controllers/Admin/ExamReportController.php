@@ -92,6 +92,8 @@ class ExamReportController extends Controller
 
         //		dd($data['selected_exam']);
 
+        $data['percentage_decimal_places'] = tenancy()->tenant->system_info['general']['percentage_decimal_places'] ?? config('systemInfo.general.percentage_decimal_places', 2);
+
         return view(PrintableViewHelper::resolve('exam_tabulation_sheet'), $data);
     }
 
@@ -120,6 +122,8 @@ class ExamReportController extends Controller
             ])
             ->firstOrFail();
 
+        $data['percentage_decimal_places'] = tenancy()->tenant->system_info['general']['percentage_decimal_places'] ?? config('systemInfo.general.percentage_decimal_places', 2);
+
         return view(PrintableViewHelper::resolve('exam_award_list'), $data);
     }
 
@@ -127,7 +131,7 @@ class ExamReportController extends Controller
     {
         $this->validate($request, [
             'exams' => 'required|array',
-            'exams.*' => 'required|exists:App\Exam,id', //check exists in exam table with id
+            'exams.*' => 'required|exists:App\Model\Exam,id', //check exists in exam table with id
             'class' => 'required',
         ]);
         $data['selected_exams'] = Exam::wherein('id', $request->input('exams'))->CurrentSession()->with('AcademicSession')->orderBy('start_date')->get();
@@ -156,6 +160,8 @@ class ExamReportController extends Controller
                 ->get();
         }
 
+        $data['percentage_decimal_places'] = tenancy()->tenant->system_info['general']['percentage_decimal_places'] ?? config('systemInfo.general.percentage_decimal_places', 2);
+
         return view(PrintableViewHelper::resolve('exam_average_result'), $data);
     }
 
@@ -163,7 +169,7 @@ class ExamReportController extends Controller
     {
         $this->validate($request, [
             'exams' => 'required|array',
-            'exams.*' => 'required|exists:App\Exam,id', //check exists in exam table with id
+            'exams.*' => 'required|exists:App\Model\Exam,id', //check exists in exam table with id
             'student_id' => 'required',
         ]);
 
@@ -242,7 +248,104 @@ class ExamReportController extends Controller
         }
         $data['grades'] = Grade::all();
 
+        $data['percentage_decimal_places'] = tenancy()->tenant->system_info['general']['percentage_decimal_places'] ?? config('systemInfo.general.percentage_decimal_places', 2);
+
         return view(PrintableViewHelper::resolve('exam_transcript'), $data);
+    }
+
+    public function ClassTranscripts(Request $request)
+    {
+        $this->validate($request, [
+            'exams' => 'required|array',
+            'exams.*' => 'required|exists:App\Model\Exam,id', //check exists in exam table with id
+            'class' => 'required',
+        ]);
+
+        $data['selected_exams'] = Exam::wherein('id', $request->input('exams'))->CurrentSession()->with('AcademicSession')->orderBy('start_date')->get();
+
+        $data['exam_title'] = $data['selected_exams']->pluck('name')->implode(' / ');
+
+        if ($data['selected_exams']->count() == 0) {
+            return redirect('exam-reports')->with([
+                'toastrmsg' => [
+                    'type' => 'error',
+                    'title' => __('modules.exam_report_results_title'),
+                    'msg' => __('modules.exams_not_found'),
+                ],
+            ]);
+        }
+
+        $data['selected_class'] = Classe::findOrFail($request->input('class'));
+        $data['grades'] = Grade::all();
+
+        $primaryExam = $data['selected_exams']->first();
+        $startDate = $primaryExam->getRawOriginal('start_date');
+        $endDate = $data['selected_exams']->sortByDesc('end_date')->first()->getRawOriginal('end_date');
+
+        // Every student who has a remark for the class in the (first selected) primary
+        // exam drives the roster, same as GetExamTabulation uses to list a class's students.
+        $roster = ExamRemark::where([
+            'exam_id' => $primaryExam->id,
+            'class_id' => $data['selected_class']->id,
+        ])
+            ->with([
+                'Student' => function ($qry) {
+                    $qry->select('id', 'name', 'gr_no', 'father_name');
+                },
+            ])
+            ->orderBy('student_id')
+            ->get();
+
+        $data['students'] = [];
+
+        foreach ($roster as $primaryRemark) {
+            $student = $primaryRemark->Student;
+            if (!$student) {
+                continue;
+            }
+
+            $entry = [
+                'student' => $student,
+                'student_class' => $data['selected_class'],
+                'attendance' => [],
+                'results' => [],
+            ];
+
+            foreach ($data['selected_exams'] as $exam) {
+                $entry['attendance'][$exam->id] = StudentAttendance::select('id', 'student_id', 'status', 'date')
+                    ->where('student_id', $student->id)
+                    ->whereBetween('date', [$exam->getRawOriginal('start_date'), $exam->getRawOriginal('end_date')])
+                    ->get();
+
+                $entry['results'][] = ExamRemark::where([
+                    'exam_id' => $exam->id,
+                    'student_id' => $student->id,
+                    'class_id' => $data['selected_class']->id,
+                ])
+                    ->with([
+                        'StudentResult' => function ($qry) {
+                            $qry->with('Subject')->with('SubjectResultAttribute');
+                        },
+                    ])
+                    ->with('Classe')
+                    ->first(); // nullable: a missing exam for this student shouldn't drop the whole page
+            }
+
+            $entry['attendance']['total'] = StudentAttendance::select('id', 'student_id', 'status', 'date')
+                ->where('student_id', $student->id)
+                ->whereBetween('date', [$startDate, $endDate])
+                ->get();
+
+            // Student still gets a page even with no result for any selected exam;
+            // the view shows a "no result found" notice instead of the subject table.
+            $entry['has_result'] = collect($entry['results'])->filter()->isNotEmpty();
+
+            $data['students'][] = $entry;
+        }
+
+        $data['percentage_decimal_places'] = tenancy()->tenant->system_info['general']['percentage_decimal_places'] ?? config('systemInfo.general.percentage_decimal_places', 2);
+
+        return view(PrintableViewHelper::resolve('exam_class_transcripts'), $data);
     }
 
     public function UpdateRank(Request $request)

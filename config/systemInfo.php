@@ -21,6 +21,7 @@ return [
 		'show_chalan_terms' => true,
 		'show_bank_copy'    => true,
 		'show_chalan_barcode' => true,
+		'percentage_decimal_places' => 2,
 		'logo' 				=> null,
 		'bank' => [
 			'name'       => 'Abc Bank',

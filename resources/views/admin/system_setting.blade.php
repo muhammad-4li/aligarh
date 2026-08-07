@@ -413,6 +413,34 @@
                                                                         </div>
                                                                     </div>
 
+                                                                    <div
+                                                                        class="form-group{{ $errors->has('percentage_decimal_places') ? ' has-error' : '' }}">
+                                                                        <label class="col-md-2 control-label">
+                                                                            Percentage Decimal Places
+                                                                            <span class="text-info" data-toggle="tooltip"
+                                                                                title="Number of decimal places to show for percentage calculations across exam reports">
+                                                                                <i class="fa fa-info-circle"></i>
+                                                                            </span>
+                                                                        </label>
+                                                                        <div class="col-md-6">
+                                                                            <select name="percentage_decimal_places" class="form-control">
+                                                                                @for ($i = 0; $i <= 4; $i++)
+                                                                                    <option value="{{ $i }}"
+                                                                                        {{ (int) old('percentage_decimal_places', $system_info['general']['percentage_decimal_places'] ?? 2) === $i ? 'selected' : '' }}>
+                                                                                        {{ $i }}
+                                                                                    </option>
+                                                                                @endfor
+                                                                            </select>
+                                                                            @if ($errors->has('percentage_decimal_places'))
+                                                                                <span class="help-block">
+                                                                                    <strong><span
+                                                                                            class="fa fa-exclamation-triangle"></span>
+                                                                                        {{ $errors->first('percentage_decimal_places') }}</strong>
+                                                                                </span>
+                                                                            @endif
+                                                                        </div>
+                                                                    </div>
+
                                                                     {{-- <div class="form-group">
                                                                         <label class="col-md-2 control-label">Available
                                                                             SMS</label>

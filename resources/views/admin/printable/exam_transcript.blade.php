@@ -176,21 +176,20 @@
 @endsection
 
 @section('script')
-
+<script src="{{ asset('src/js/exam-transcript-calc.js') }}"></script>
 @endsection
 
 @section('vue')
 <script type="text/javascript">
 	var app = new Vue({
 		el: '#app',
-		data: { 
-			special: ['zeroth','first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelvth', 'thirteenth', 'fourteenth'],
-			deca: ['twent', 'thirt', 'fourt', 'fift', 'sixt', 'sevent', 'eight', 'ninet'],
+		data: {
 			student: @json($student, JSON_NUMERIC_CHECK),
 			attendance: @json($attendance, JSON_NUMERIC_CHECK),
 			selected_exams: @json($selected_exams, JSON_NUMERIC_CHECK),
 			results: @json($results, JSON_NUMERIC_CHECK),
 			grades: @json($grades, JSON_NUMERIC_CHECK),
+			percentage_decimal_places: {{ (int) ($percentage_decimal_places ?? 2) }},
 			exam_title: '{{ $exam_title }}',
 			student_class: @json($student_class),
 			exam_remarks: '',
@@ -205,122 +204,24 @@
             tenantLogo: '{{ tenancy()->tenant->system_info['general']['logo'] ? route('system-setting.logo') : URL('/img/logo-1.png')}}'
 		},
 		mounted: function(){
-			for (let i = 0; i < this.results.length; i++) {
-				if (this.results[i]) {
-					if (this.results[i].remarks) this.exam_remarks += this.results[i].remarks + ', ';
-					if (this.results[i].rank) this.grand_total.ranks[i] = this.results[i].rank;
-				}
-			}
+			this.exam_remarks = ExamTranscriptCalc.collectRemarks(this.results);
 
-			this.computed_result = this.compute_result();
-			this.grand_total.total_percentage = this.grand_total_percentage();
-
-			if (this.selected_exams.length == 2) {
-				this.grand_total.total_marks[2] = this.grand_total.total_marks[0] + this.grand_total.total_marks[1];
-				this.grand_total.total_obtain_marks[2] = this.grand_total.total_obtain_marks[0] + this.grand_total.total_obtain_marks[1];
-				this.grand_total.total_percentage[2] = parseFloat(((this.grand_total.total_obtain_marks[2]/this.grand_total.total_marks[2])*100).toFixed(2));
-			}
+			var computed = ExamTranscriptCalc.computeResult(this.results, this.selected_exams.length, this.grades, this.percentage_decimal_places);
+			this.computed_result = computed.computed_result;
+			this.grand_total = computed.grand_total;
 
 			window.print();
 		},
 		methods: {
 			Grade(percentage) {
-				let grad = '-';
-				this.grades.forEach(function(grade) {
-					if (Number(grade.from_percent) <= percentage && percentage <= Number(grade.to_percent)) {
-						grad = grade.prifix;
-					}
-				});
-				return grad;
-			},
-			grand_total_percentage() {
-				return this.selected_exams.map((exam, i) => {
-					if (this.grand_total.total_marks[i] === 0) return 0;
-					return parseFloat(((this.grand_total.total_obtain_marks[i] / this.grand_total.total_marks[i]) * 100).toFixed(2));
-				});
+				return ExamTranscriptCalc.Grade(this.grades, percentage);
 			},
 			stringifyNumber(n) {
-				if (typeof n !== 'number' || n < 0 || isNaN(n)) return '-';
-
-				const special = this.special;
-				const deca = this.deca;
-
-				if (n < 20) return special[n];
-
-				const tens = Math.floor(n / 10) - 2;
-				const units = n % 10;
-
-				if (tens < 0 || tens >= deca.length || units < 0 || units >= special.length) return '-';
-
-				return units === 0
-					? deca[tens] + 'ieth'
-					: deca[tens] + 'y-' + special[units];
+				return ExamTranscriptCalc.stringifyNumber(n);
 			},
 			StudentAttendance(attendance) {
-				return _.filter(attendance, function(a) { return a.status }).length;
+				return ExamTranscriptCalc.studentAttendanceCount(attendance);
 			},
-			compute_result() {
-				let results = this.results;
-				let baseIndex = results[0]?.student_result?.length >= (results[1]?.student_result?.length || 0) ? 0 : 1;
-				let otherIndex = 1 - baseIndex;
-
-				let computed_result = [];
-				let vm = this;
-
-				if (!results[baseIndex]) return [];
-
-				results[baseIndex].student_result.forEach((res, k) => {
-					let entry = {
-						subject_name: res.subject.name,
-						total_marks: [],
-						total_obtain_marks: [],
-						grade: [],
-						total_marks_sum: 0,
-						total_obtain_marks_sum: 0,
-						grade_sum: '-'
-					};
-
-					// Base exam data
-					entry.total_marks[baseIndex] = res.subject_result_attribute.total_marks;
-					entry.total_obtain_marks[baseIndex] = res.total_obtain_marks;
-					entry.grade[baseIndex] = vm.Grade((res.total_obtain_marks / res.subject_result_attribute.total_marks) * 100);
-					if (entry.grade[baseIndex].toLowerCase() === 'f') vm.grand_total.pass[baseIndex] = false;
-
-					vm.grand_total.total_marks[baseIndex] += entry.total_marks[baseIndex];
-					vm.grand_total.total_obtain_marks[baseIndex] += entry.total_obtain_marks[baseIndex];
-
-					// Other exam (if exists)
-					entry.total_marks[otherIndex] = 0;
-					entry.total_obtain_marks[otherIndex] = 0;
-					entry.grade[otherIndex] = '-';
-
-					if (results[otherIndex]) {
-						let res2 = results[otherIndex].student_result.find(r => r.subject_id === res.subject_id);
-						if (res2) {
-							entry.total_marks[otherIndex] = res2.subject_result_attribute.total_marks;
-							entry.total_obtain_marks[otherIndex] = res2.total_obtain_marks;
-							entry.grade[otherIndex] = vm.Grade((res2.total_obtain_marks / res2.subject_result_attribute.total_marks) * 100);
-							if (entry.grade[otherIndex].toLowerCase() === 'f') vm.grand_total.pass[otherIndex] = false;
-
-							vm.grand_total.total_marks[otherIndex] += entry.total_marks[otherIndex];
-							vm.grand_total.total_obtain_marks[otherIndex] += entry.total_obtain_marks[otherIndex];
-						}
-					}
-
-					// Aggregate if 2 exams
-					if (vm.selected_exams.length == 2) {
-						entry.total_marks_sum = entry.total_marks[0] + entry.total_marks[1];
-						entry.total_obtain_marks_sum = entry.total_obtain_marks[0] + entry.total_obtain_marks[1];
-						let percent = (entry.total_obtain_marks_sum / entry.total_marks_sum) * 100;
-						entry.grade_sum = vm.Grade(percent);
-						if (entry.grade_sum.toLowerCase() === 'f') vm.grand_total.pass[2] = false;
-					}
-
-					computed_result.push(entry);
-				});
-
-				return computed_result;
-			}
 		}
 	});
 </script>

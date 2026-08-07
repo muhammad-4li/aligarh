@@ -38,7 +38,9 @@ class ExamController extends Controller
 			->orderBy('id', 'desc')
 			->get();
 
-		$exams->map(function ($exam) use ($student_id) {
+		$decimalPlaces = tenancy()->tenant->system_info['general']['percentage_decimal_places'] ?? config('systemInfo.general.percentage_decimal_places', 2);
+
+		$exams->map(function ($exam) use ($student_id, $decimalPlaces) {
 			$exam->student_results = StudentResult::with(
 				'Subject:id,name',
 				'SubjectResultAttribute:id,total_marks'
@@ -57,7 +59,7 @@ class ExamController extends Controller
 				$total_obtain_marks += $obtain;
 				$total_full_marks += $full;
 
-				$result->percentage = $full > 0 ? round(($obtain / $full) * 100, 2) : 0;
+				$result->percentage = $full > 0 ? round(($obtain / $full) * 100, $decimalPlaces) : 0;
 				$result->grade = $this->getExamGrade($result->percentage);
 
 				return $result;
@@ -65,7 +67,7 @@ class ExamController extends Controller
 
 			$exam->total_obtain_marks = $total_obtain_marks;
 			$exam->total_marks = $total_full_marks;
-			$exam->percentage = $total_full_marks > 0 ? round(($total_obtain_marks / $total_full_marks) * 100, 2) : 0;
+			$exam->percentage = $total_full_marks > 0 ? round(($total_obtain_marks / $total_full_marks) * 100, $decimalPlaces) : 0;
 
 			$exam->grade = $this->getExamGrade($exam->percentage);
 
