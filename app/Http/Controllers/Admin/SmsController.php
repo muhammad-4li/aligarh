@@ -90,7 +90,7 @@ class SmsController extends Controller
                     ],
                 ];
             }
-            $responseApi = $this->SendSmsAPI('0' . implode(',0', array_pluck($request->input('phoneinfo'), 'no')), $request->input('message'));
+            $responseApi = $this->SendSmsAPI('0' . implode(',0', \Illuminate\Support\Arr::pluck($request->input('phoneinfo'), 'no')), $request->input('message'));
             $totalprice = 0;
             if (isset($responseApi->totalprice)) {
                 $totalprice = $responseApi->totalprice;
@@ -114,7 +114,7 @@ class SmsController extends Controller
                         'msg' => $responseApi->messages[0]->error,
                         //'msg'	=>	'Contact service center'
                     ],
-                    //[$request->all(), '0'.implode(',0', (array_pluck($request->input('phoneinfo'), 'no')))],
+                    //[$request->all(), '0'.implode(',0', (\Illuminate\Support\Arr::pluck($request->input('phoneinfo'), 'no')))],
                 ];
             }
 
@@ -182,7 +182,7 @@ class SmsController extends Controller
                     ],
                 ];
             }
-            $responseApi = $this->SendSmsAPI('0' . implode(',0', array_pluck($request->input($request->input('bulk_to')), 'no')), $request->input('message'));
+            $responseApi = $this->SendSmsAPI('0' . implode(',0', \Illuminate\Support\Arr::pluck($request->input($request->input('bulk_to')), 'no')), $request->input('message'));
 
             $totalprice = 0;
             if (isset($responseApi->totalprice)) {
