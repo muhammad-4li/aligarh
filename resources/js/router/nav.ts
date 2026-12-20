@@ -54,7 +54,7 @@ export const navigation: NavGroup[] = [
       { label: 'Exams', icon: ClipboardList, permission: 'exam.index', to: { name: 'exams' } },
       { label: 'Results', icon: Award, permission: 'manage-result.index', to: { name: 'results' } },
       { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', to: { name: 'quizzes' } },
-      { label: 'Promotions', icon: ArrowUpRight, permission: 'student-migrations.index', legacy: '/student-migrations' },
+      { label: 'Promotions', icon: ArrowUpRight, permission: ['student-migrations.index', 'student-migrations.get'], to: { name: 'promotions' } },
     ],
   },
   {
@@ -96,7 +96,7 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Fee reports', icon: ChartColumn, permission: 'fee-collection-reports.index', to: { name: 'fee-reports' } },
       { label: 'Exam reports', icon: ChartColumn, permission: 'exam-reports.index', to: { name: 'exam-reports' } },
-      { label: 'Seats', icon: Armchair, permission: 'seatsreport', legacy: '/seats-report' },
+      { label: 'Seats', icon: Armchair, permission: 'seatsreport', to: { name: 'seats' } },
     ],
   },
   {

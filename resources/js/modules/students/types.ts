@@ -183,3 +183,34 @@ export interface IdCard {
   }
   school: { name: string | null; address: string | null; phone: string | null; logo_url: string | null }
 }
+
+export interface PromotionStudent {
+  id: number
+  name: string
+  gr_no: string | null
+  father_name: string | null
+  section: { id: number; name: string } | null
+  /** Already in the new session. */
+  moved: boolean
+}
+
+export interface SeatsCounts {
+  /** Admitted before the session and still studying. */
+  before: number
+  admitted: number
+  left: number
+  now: number
+}
+
+export interface SeatsRow {
+  class: { id: number; name: string }
+  section: { id: number; name: string; nick_name: string }
+  capacity: number
+  /** Without a fee discount. */
+  regular: SeatsCounts
+  /** With a fee discount. */
+  discounted: SeatsCounts
+  studying: number
+  /** Below zero when the section is over capacity. */
+  vacant: number
+}

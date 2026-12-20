@@ -55,4 +55,6 @@ export const studentRoutes: RouteRecordRaw[] = [
     props: (route) => ({ studentId: Number(route.params.id) }),
     meta: { title: 'ID card', permission: 'students.card', navName: 'students' },
   },
+  { path: 'promotions', name: 'promotions', component: () => import('./pages/PromotionsPage.vue'), meta: { title: 'Promotions', permission: ['student-migrations.index', 'student-migrations.get'] } },
+  { path: 'seats', name: 'seats', component: () => import('./pages/SeatsPage.vue'), meta: { title: 'Seats', permission: 'seatsreport' } },
 ]

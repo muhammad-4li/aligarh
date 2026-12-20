@@ -4524,6 +4524,30 @@
                 }
             }
         },
+        "/reports/seats": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Seats taken and free in each section",
+                "operationId": "seatsReport",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SeatsReportResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
         "/employees": {
             "get": {
                 "tags": [
@@ -5323,6 +5347,96 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ParentInterviewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/promotions/students": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Studying students of a class in a session, ready to move",
+                "operationId": "promotionStudents",
+                "parameters": [
+                    {
+                        "name": "from_session",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "from_class",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "to_session",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PromotionListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/promotions": {
+            "post": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Move students into a new session",
+                "operationId": "promoteStudents",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PromotionInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Moved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PromotionResultResponse"
                                 }
                             }
                         }
@@ -9905,6 +10019,129 @@
                     "data"
                 ]
             },
+            "PromotionInput": {
+                "type": "object",
+                "properties": {
+                    "from_session": {
+                        "type": "integer"
+                    },
+                    "to_session": {
+                        "type": "integer"
+                    },
+                    "from_class": {
+                        "type": "integer"
+                    },
+                    "moves": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PromotionMove"
+                        }
+                    }
+                },
+                "required": [
+                    "from_session",
+                    "to_session",
+                    "from_class",
+                    "moves"
+                ]
+            },
+            "PromotionListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PromotionStudent"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PromotionMove": {
+                "type": "object",
+                "description": "The section decides the class the student moves into.",
+                "properties": {
+                    "student_id": {
+                        "type": "integer"
+                    },
+                    "section_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "student_id",
+                    "section_id"
+                ]
+            },
+            "PromotionResult": {
+                "type": "object",
+                "properties": {
+                    "moved": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "moved"
+                ]
+            },
+            "PromotionResultResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/PromotionResult"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PromotionStudent": {
+                "type": "object",
+                "description": "`moved` = already in the new session.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "father_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "section": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "moved": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_no",
+                    "father_name",
+                    "section",
+                    "moved"
+                ]
+            },
             "PurchaseVoucher": {
                 "type": "object",
                 "description": "`amount` = the sum of quantity × rate.",
@@ -10298,6 +10535,129 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "SeatsCounts": {
+                "type": "object",
+                "description": "`before` = admitted before the session and still studying; `admitted` = admitted during it; `left` = left during it; `now` = studying now.",
+                "properties": {
+                    "before": {
+                        "type": "integer"
+                    },
+                    "admitted": {
+                        "type": "integer"
+                    },
+                    "left": {
+                        "type": "integer"
+                    },
+                    "now": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "before",
+                    "admitted",
+                    "left",
+                    "now"
+                ]
+            },
+            "SeatsReport": {
+                "type": "object",
+                "properties": {
+                    "session": {
+                        "$ref": "#/components/schemas/SeatsSession"
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SeatsRow"
+                        }
+                    }
+                },
+                "required": [
+                    "session",
+                    "rows"
+                ]
+            },
+            "SeatsReportResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/SeatsReport"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "SeatsRow": {
+                "type": "object",
+                "description": "`regular` = students without a fee discount, `discounted` = with one. `vacant` = capacity - studying (below zero when over).",
+                "properties": {
+                    "class": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "section": {
+                        "$ref": "#/components/schemas/SeatsSection"
+                    },
+                    "capacity": {
+                        "type": "integer"
+                    },
+                    "regular": {
+                        "$ref": "#/components/schemas/SeatsCounts"
+                    },
+                    "discounted": {
+                        "$ref": "#/components/schemas/SeatsCounts"
+                    },
+                    "studying": {
+                        "type": "integer"
+                    },
+                    "vacant": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "class",
+                    "section",
+                    "capacity",
+                    "regular",
+                    "discounted",
+                    "studying",
+                    "vacant"
+                ]
+            },
+            "SeatsSection": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "nick_name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "nick_name"
+                ]
+            },
+            "SeatsSession": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
                 ]
             },
             "SectionDetail": {

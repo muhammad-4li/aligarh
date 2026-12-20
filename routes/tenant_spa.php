@@ -3,6 +3,7 @@
 use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\Print\FeePrintController;
 use App\Http\Controllers\Spa\Print\FeeReportPrintController;
+use App\Http\Controllers\Spa\Print\ReportPrintController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
 use App\Http\Controllers\Spa\V1\Communication\MessageController;
 use App\Http\Controllers\Spa\V1\Communication\MessageLogController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Spa\V1\Finance\ItemController;
 use App\Http\Controllers\Spa\V1\Finance\VendorController;
 use App\Http\Controllers\Spa\V1\Finance\VoucherController;
 use App\Http\Controllers\Spa\V1\Library\BookController;
+use App\Http\Controllers\Spa\V1\Reports\SeatsController;
+use App\Http\Controllers\Spa\V1\Students\PromotionController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceEditController;
 use App\Http\Controllers\Spa\V1\Fees\NewInvoiceController;
@@ -77,6 +80,7 @@ Route::prefix('print')->name('print.')->middleware(['auth', 'auth.active'])->gro
         ->middleware('permission.route:fee.bulk.print.invoice')->name('fees.invoices');
     Route::get('fees/family-chalan/{guardian}', [FeePrintController::class, 'familyChalan'])->whereNumber('guardian')
         ->middleware('permission.route:fee.group.chalan.print')->name('fees.family-chalan');
+    Route::get('seats-report', [ReportPrintController::class, 'seats'])->middleware('permission.route:seatsreport')->name('seats');
     Route::get('fees/reports/receipts', [FeeReportPrintController::class, 'receipts'])
         ->middleware('permission.route:fee-collection-reports.fee.receipts.statment')->name('fees.reports.receipts');
     Route::get('fees/reports/daily', [FeeReportPrintController::class, 'daily'])
@@ -362,5 +366,10 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::post('notifications/{id}/read', [NotificationController::class, 'read'])->whereNumber('id')->name('notifications.read');
+
+        // Promotions and seats (6.13a)
+        Route::get('reports/seats', SeatsController::class)->middleware('permission.route:seatsreport')->name('reports.seats');
+        Route::get('promotions/students', [PromotionController::class, 'students'])->middleware('permission.route:student-migrations.get,student-migrations.index')->name('promotions.students');
+        Route::post('promotions', [PromotionController::class, 'store'])->middleware('permission.route:student-migrations.create')->name('promotions.store');
     });
 });

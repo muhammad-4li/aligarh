@@ -2,7 +2,7 @@ import { http, listQuery } from '@/lib/http'
 import type { ListParams, Paginated } from '@/types/api'
 import type { ApiResource } from '@/types/api'
 import type {
-  AdmissionInfo, Certificate, IdCard, CertificateTemplate, ParentInterview, ParentInterviewInput, StudentInput, StudentInvoice, StudentListItem, StudentProfile,
+  AdmissionInfo, Certificate, PromotionStudent, SeatsRow, IdCard, CertificateTemplate, ParentInterview, ParentInterviewInput, StudentInput, StudentInvoice, StudentListItem, StudentProfile,
 } from './types'
 
 export async function listStudents(params: ListParams): Promise<Paginated<StudentListItem>> {
@@ -93,4 +93,19 @@ export const classic = {
   newInvoice: (id: number) => `/app/fees/new?student=${id}`,
   challan: (invoiceId: number) => `/print/fees/chalan/${invoiceId}`,
   invoice: (invoiceId: number) => `/print/fees/invoice/${invoiceId}`,
+}
+
+export async function listPromotionStudents(params: { from_session: number; from_class: number; to_session: number }): Promise<PromotionStudent[]> {
+  const { data } = await http.get<ApiResource<PromotionStudent[]>>('/promotions/students', { params })
+  return data.data
+}
+
+export async function promoteStudents(payload: { from_session: number; to_session: number; from_class: number; moves: Array<{ student_id: number; section_id: number }> }): Promise<{ moved: number }> {
+  const { data } = await http.post<ApiResource<{ moved: number }>>('/promotions', payload)
+  return data.data
+}
+
+export async function getSeatsReport(): Promise<{ session: { id: number; title: string }; rows: SeatsRow[] }> {
+  const { data } = await http.get<ApiResource<{ session: { id: number; title: string }; rows: SeatsRow[] }>>('/reports/seats')
+  return data.data
 }
