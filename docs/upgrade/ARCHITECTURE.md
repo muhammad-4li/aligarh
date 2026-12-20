@@ -9,7 +9,7 @@ commit and note the reason in the tracker's Decisions section.
 Browser (tenant domain, e.g. school.hashmanagement.com)
   │
   ├── GET /app/{any?}            → SpaController@show → resources/views/spa.blade.php (Vite entry)
-  ├── /spa-api/v1/*              → JSON API (session cookie + CSRF via Sanctum stateful SPA auth)
+  ├── /spa-api/v1/*              → JSON API (same session cookie + CSRF as the legacy screens, see D9)
   ├── /printables/*, existing PDF routes → Blade + DomPDF (unchanged rendering)
   ├── legacy Blade routes        → kept until their module is moved (Phase 6), deleted in Phase 7
   └── /api/guardian/*, /api/tms/* → Passport bearer tokens for mobile apps (contract unchanged)
@@ -53,16 +53,23 @@ Route::get('students', [StudentController::class, 'index'])
 ```
 
 `EnsurePermission` runs the same two checks as today: tenant module enabled (`PermissionDependencyService`)
-and the user's role has the permission. `GET /spa-api/v1/me` returns the user, the active academic session,
-the tenant's enabled modules and the permission names, so the SPA can hide menu items and buttons. The server
-always re-checks; hiding in the UI is only for comfort.
+and the user's role has the permission (both live in `App\Support\Permissions`). `GET /spa-api/v1/me`
+returns the user, the school, the active academic session, the sessions the user may switch to, and the
+permission names the user can really use (role permissions with the school's switched-off modules already
+removed; Developers keep everything). The SPA uses them to hide menu items and buttons. The server always
+re-checks; hiding in the UI is only for comfort.
 
 ### 2.3 API conventions
 
 - REST resources: `GET /students`, `POST /students`, `GET /students/{id}`, `PUT /students/{id}`,
   `DELETE /students/{id}`, plus named actions where REST does not fit: `POST /students/{id}/leave`.
-- List endpoints: `?page=&per_page=&search=&sort=name&direction=asc&filter[class_id]=3`, response
-  `{ data: [...], meta: { current_page, per_page, total, last_page } }`.
+- List endpoints use `App\Support\ListQuery`:
+  `?search=ali&sort=-date_of_admission&filter[class_id]=3&filter[gender]=Male,Female&page=2&per_page=25`.
+  Only whitelisted columns can be searched, sorted or filtered; `-` means descending; `per_page` is capped
+  at 100. The response is Laravel's paginated resource collection:
+  `{ data: [...], links: {...}, meta: { current_page, per_page, total, last_page, ... } }`.
+- Errors are always JSON on `/spa-api/*`: 401 not signed in, 403 no permission, 404, 419 expired CSRF token
+  (the SPA fetches a fresh cookie and retries once), 422 validation, 429 too many tries.
 - Validation errors: Laravel's standard `422 { message, errors: { field: [..] } }`, mapped to form fields
   by the SPA.
 - Money is sent as **strings** (e.g. `"1500.00"`) and handled with `big.js` in the SPA, never floats.
@@ -75,8 +82,19 @@ always re-checks; hiding in the UI is only for comfort.
 ### 2.4 Settings that are written at runtime
 
 `config/feeses.php` and `config/certificates.php` are rewritten by the app today, shared by all schools.
-They move to a `tenant_settings` table (key, JSON value) read through `App\Support\Settings`, with a
-migration that imports the current file values into every tenant.
+They move to a `tenant_settings` table (key, JSON value) read through `App\Support\TenantSettings`, with a
+migration that imports the current file values into every tenant (done in Phase 3 for `feeses`).
+
+### 2.5 Sign-in and API docs
+
+- The SPA is served from the school's own domain, so it signs in with the normal Laravel session:
+  `POST /spa-api/v1/auth/login` (user name or email, staff accounts only), then every call sends the session
+  cookie and the `X-XSRF-TOKEN` header (axios does this by itself). No tokens are kept in the browser.
+- Login is limited to 5 tries a minute per account and address, and 30 a minute per address.
+- The OpenAPI document for `/spa-api/v1` is written as swagger-php **spec attributes** next to the code:
+  operations on the controllers in `app/Http/Controllers/Spa/V1`, shared schemas and error responses in
+  `app/OpenApi/Spa`. `php artisan l5-swagger:generate spa` writes `storage/api-docs/spa-api-docs.json`,
+  shown at `/spa-api/documentation`. A test fails when a `spa.*` route has no documented operation.
 
 ## 3. Front end
 

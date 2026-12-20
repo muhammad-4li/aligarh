@@ -48,6 +48,32 @@ return [
                 ],
             ],
         ],
+
+        // API for the new single-page app, written as swagger-php "spec" attributes
+        // (see app/OpenApi/Spa and the controllers in app/Http/Controllers/Spa).
+        //     php artisan l5-swagger:generate spa
+        'spa' => [
+            'api' => [
+                'title' => 'Aligarh SPA API',
+            ],
+            'routes' => [
+                'api' => 'spa-api/documentation',
+            ],
+            'paths' => [
+                'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
+                'swagger_ui_assets_path' => env('L5_SWAGGER_UI_ASSETS_PATH', 'vendor/swagger-api/swagger-ui/dist/'),
+                'docs_json' => 'spa-api-docs.json',
+                'docs_yaml' => 'spa-api-docs.yaml',
+                'format_to_use_for_docs' => 'json',
+                'annotations' => [
+                    base_path('app/OpenApi/Spa'),
+                    base_path('app/Http/Controllers/Spa'),
+                ],
+            ],
+            'scanOptions' => [
+                'mode' => 'spec',
+            ],
+        ],
     ],
     'defaults' => [
         'routes' => [

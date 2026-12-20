@@ -54,7 +54,7 @@ class UserController extends Controller {
   protected function ValidateLogin(Request $request){
           $this->validate($request, [
             $this->LoginUserIDKey => 'required|min:4|max:255',
-            'password' => 'required|min:6|max:12',
+            'password' => 'required|min:6|max:255',
           ],
           [
             $this->LoginUserIDKey.'.required' => 'UserID is Required',

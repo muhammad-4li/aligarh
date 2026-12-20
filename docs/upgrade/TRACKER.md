@@ -11,11 +11,13 @@ Update this file in the same commit as the work it describes.
 | D1 | Target versions | Laravel 13, PHP 8.4 (VPS runs Docker, so PHP can be upgraded) | 2026-12-20 |
 | D2 | Upgrade path | One Laravel major per part (8→9→10→11→12→13) | 2026-12-20 |
 | D3 | UI rollout | SPA at `/app`, module by module; old screens and code stay until every module is compared and complete, then removed in Phase 7 | 2026-12-20 |
-| D4 | SPA auth | Sanctum stateful cookie auth on the tenant domain; Passport kept for mobile APIs | 2026-12-20 |
+| D4 | SPA auth | ~~Sanctum stateful cookie auth on the tenant domain~~ replaced by D9; Passport kept for mobile APIs | 2026-12-20 |
 | D5 | Permissions | Keep route-name permissions in DB; SPA routes declare the legacy name | 2026-12-20 |
 | D6 | Printables | Stay as Blade + DomPDF, including per-tenant overrides | 2026-12-20 |
 | D7 | Runtime config files | Move the `feeses` config to a per-tenant settings table (`certificates` was only read, never written) | 2026-12-20 |
 | D8 | API docs | Keep serving the committed OpenAPI file; rewrite docs as PHP attributes together with the API work in Phase 4 | 2026-12-20 |
+| D9 | SPA auth (replaces D4) | Plain Laravel session on the school's domain (`web` middleware), no Sanctum stateful setup: the SPA and API share one origin, so the session cookie and CSRF token are enough. Passport stays for the mobile apps | 2026-12-20 |
+| D10 | Mobile API docs | The Guardian and TMS docs (old `@OA` comments) are rewritten as spec attributes when those APIs are upgraded in Phase 6 (6.14); until then the committed `api-docs.json` is served | 2026-12-20 |
 | Q1 | Can the live server run PHP 8.4? | Yes. VPS with Docker; PHP and Laravel can be upgraded | 2026-12-20 |
 | Q2 | Are the Guardian and TMS mobile apps in use? | Needed, but not in use today. Upgrade them with the rest; the API contract may be improved (no live clients to break) | 2026-12-20 |
 | Q3 | OK to run old and new screens side by side? | Yes, until all modules are compared and complete | 2026-12-20 |
@@ -65,7 +67,7 @@ Open (left as they are, tests record today's behaviour; fixed in the part named)
 | B8 | Landlord webhook `POST /api/client/create|update` has no authentication, and stores settings under `systemInfo` while the app reads `system_info` | New schools created by the webhook start without their settings | ✅ 3.9 |
 | B9 | Route `users/login/{id}` ("log in as user") has no name of its own, so its permission is the generic `users` | Roles screen | 6.13 |
 | B10 | Four fee routes have a trailing space in their URI (`fee/create `, `fee/collect `, `fee/update `, `fee/invoice/{id} `) | Works today, fragile | ✅ Phase 2 |
-| B11 | Login rule `password max:12` blocks longer passwords | Login | 4.3 |
+| B11 | Login rule `password max:12` blocks longer passwords | Login | ✅ Phase 4 |
 | B12 | `.env.example` contains a real-looking `APP_KEY` | Setup | ✅ Phase 2 |
 
 ## Phase 2: Laravel 9 and 10
@@ -117,11 +119,11 @@ Phase 3 (Laravel 13, dompdf 3). Deploy after Phase 3.
 
 | Part | Work | Status |
 |---|---|---|
-| 4.1 | Sanctum stateful config for tenant domains, CSRF cookie, `/app` SPA shell route | ⬜ |
-| 4.2 | `EnsurePermission` middleware (`permission.route:<legacy name>`) + tests | ⬜ |
-| 4.3 | Auth API: login, logout, forgot/reset password, `GET /me` (user, session, modules, permissions); fix password `max:12` | ⬜ |
-| 4.4 | Base pieces: list query (search/sort/filter/paginate), error format, money and date helpers | ⬜ |
-| 4.5 | OpenAPI docs as PHP attributes for the SPA API and the upgraded mobile API (from 3.7) | ⬜ |
+| 4.1 | `/app` SPA shell route and view (loads Vite only once a build exists); `/spa-api/v1` routes with session + CSRF (D9); JSON for every error on `/spa-api/*` | ✅ |
+| 4.2 | `EnsurePermission` middleware (`permission.route:<legacy name>`, any of several) on `App\Support\Permissions` + tests | ✅ |
+| 4.3 | Auth API: login (name or email, staff only, rate limited), logout, forgot/reset password, `GET /me`, switch session, change password; B11 fixed on the legacy login, mobile logins and the users screen | ✅ |
+| 4.4 | `ListQuery` (search/sort/filter/paginate), `Dates`, `Money` + tests | ✅ |
+| 4.5 | OpenAPI for the SPA API as spec attributes (`l5-swagger:generate spa`), with a test that every route is documented. Mobile API docs moved to 6.14 (D10) | ✅ |
 
 ## Phase 5: Front-end foundation
 
@@ -154,6 +156,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.11 | Library, notice board | `library`, `edit_book`, `notice_board` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.12 | Communication: SMS, messages, notifications, logs | `sms_notifications`, `notifications`, `msg_logs`, `logs` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.13 | Administration: users, roles, system settings, module permissions, promotions, seats report | `users`, `edit_user`, `roles`, `edit_role`, `system_setting`, `system_setting_module_permissions`, `student_migrations`, seats report | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.14 | Guardian and TMS mobile APIs: upgrade and document as spec attributes (D10) | `api/guardian/*`, `api/tms/*` | ⬜ | – | ⬜ | ⬜ |
 
 ## Phase 7: Cutover and clean-up
 
@@ -175,3 +178,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-20 | fix | `fees:check-invoice-totals` added on `fix/bulk-invoice-total` and here, with tests. |
 | 2026-12-20 | 2 | Laravel 9 then 10 on PHP 8.2; 38 tests green; 2 bugs fixed (B13, B14), 2 recorded. Reviewed and committed; B13/B14 also on `fix/bulk-invoice-total`. |
 | 2026-12-20 | 3 | Laravel 11 → 12 → 13 with the slim app structure; Passport 13 per school, permission 8, dompdf 3; config-writer replaced; webhook secured; 49 tests green; no advisories. Reviewed and committed. |
+| 2026-12-20 | 4 | SPA API base: session login and account endpoints, permission middleware, list helper, money/date format, OpenAPI for the SPA API; B11 fixed; 96 tests green. Reviewed and committed. |

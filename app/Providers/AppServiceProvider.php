@@ -15,6 +15,9 @@ use App\Observers\InvoiceMasterObserver;
 
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -44,6 +47,14 @@ class AppServiceProvider extends ServiceProvider
         // Keys live in the app's storage/ folder for all schools. Without this, Passport would
         // look in the school's own storage folder (tenancy suffixes storage_path()).
         Passport::loadKeysFrom(storage_path());
+
+        // SPA login: 5 tries a minute per user name and IP.
+        // 5 tries a minute for one account from one address, and 30 a minute from one
+        // address in all (stops trying many user names from the same place).
+        RateLimiter::for('spa-login', fn (Request $request) => [
+            Limit::perMinute(5)->by('account:' . mb_strtolower((string) $request->input('login')) . '|' . $request->ip()),
+            Limit::perMinute(30)->by('ip:' . $request->ip()),
+        ]);
 
         Passport::tokensCan([
             'guardian' => 'Guardian Application',

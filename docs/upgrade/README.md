@@ -1,6 +1,6 @@
 # Aligarh upgrade plan: Laravel 13 + Vue 3 SPA
 
-Status: **Phases 0–3 committed (Laravel 13). Phase 4 (API for the SPA) in progress.**
+Status: **Phases 0–4 committed (Laravel 13, SPA API). Phase 5 (Vue front end) in progress.**
 Branch: `upgrade/laravel-13-vue-spa` (never commit straight to `master`)
 Tracker: [TRACKER.md](TRACKER.md) · Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · UI design: [UI_DESIGN.md](UI_DESIGN.md)
 
@@ -43,7 +43,7 @@ Security and quality items found during the audit (fixed in the phases named):
 
 - `GET /cmd` route with commented artisan calls inside the auth group → remove (Phase 1).
 - Landlord webhook `POST /api/client/create|update` has no authentication ("need middleware" comment) → add signed secret check (Phase 3).
-- Login validates `password` with `max:12`, which blocks strong passwords → raise limit (Phase 4).
+- Login validates `password` with `max:12`, which blocks strong passwords → fixed in Phase 4 (B11).
 - `CheckForMaintenanceMode`, `fruitcake/laravel-cors`, `facade/ignition` are removed in newer Laravel → replaced in Phase 2.
 
 ## 3. Target stack

@@ -31,6 +31,16 @@ class AuthenticationTest extends TenantTestCase
         $this->assertAuthenticated();
     }
 
+    public function test_passwords_longer_than_12_characters_work(): void
+    {
+        // Bug B11: the login form used to refuse passwords longer than 12 characters.
+        $user = $this->userWithPermissions(['dashboard'], ['password' => \Illuminate\Support\Facades\Hash::make('a-much-longer-passphrase')]);
+
+        $this->post($this->tenantUrl('login'), ['userid' => $user->name, 'password' => 'a-much-longer-passphrase'])
+            ->assertRedirect($this->tenantUrl('dashboard'));
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_wrong_password_is_rejected(): void
     {
         $this->from($this->tenantUrl('login'))

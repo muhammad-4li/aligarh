@@ -41,6 +41,14 @@ Notes:
 - If a school database already has old Passport tables (`oauth_clients` with an integer `id`),
   drop the five `oauth_*` tables in that school before `tenants:migrate` (no app uses them today).
 
+## New screens' API (Phase 4)
+
+- No migrations and no `.env` changes. The new API answers on each school's domain under
+  `/spa-api/v1`; `/app` shows a blank page until the Vue app is built in Phase 5.
+- API docs: `/spa-api/documentation` reads the committed `storage/api-docs/spa-api-docs.json`.
+  After changing the API, run `php artisan l5-swagger:generate spa` and commit the file.
+- Passwords longer than 12 characters now work on the old login, the mobile logins and the users screen.
+
 ## Invoice Ninja webhook
 
 The webhook that creates and updates schools (`POST /api/client/create|update` on the central domain)

@@ -1,0 +1,578 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Aligarh SPA API",
+        "description": "API used by the new single-page app on each school's own domain.\n\nSign-in is by session cookie (same as the old screens). Send the XSRF-TOKEN cookie\nback in the X-XSRF-TOKEN header on POST, PUT, PATCH and DELETE.\n\nErrors are always JSON: 401 not signed in, 403 no permission, 404 not found,\n419 expired form token, 422 validation (`message` and `errors`), 429 too many tries.\nMoney is sent as a string with 2 decimals (\"1500.00\") and dates as YYYY-MM-DD.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/spa-api/v1",
+            "description": "The school you are signed in to"
+        }
+    ],
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Sign in with user name or email",
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "login": {
+                                        "type": "string",
+                                        "description": "User name or email",
+                                        "example": "admin"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "remember": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "login",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Signed in; the session cookie is set.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Sign out",
+                "operationId": "logout",
+                "responses": {
+                    "204": {
+                        "description": "Signed out."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/auth/forgot-password": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Email a password reset link",
+                "description": "Always the same answer, so the form cannot be used to find out which emails exist.",
+                "operationId": "forgotPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    }
+                                },
+                                "required": [
+                                    "email"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Same answer whether or not the email exists.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Set a new password with the emailed token",
+                "operationId": "resetPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "required": [
+                                    "token",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password changed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/me": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "The signed-in user, school, session and permissions",
+                "operationId": "me",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/me/academic-session": {
+            "put": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Switch the academic session the user works in",
+                "operationId": "updateAcademicSession",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "academic_session_id": {
+                                        "type": "integer",
+                                        "description": "One of the user's academic_sessions"
+                                    }
+                                },
+                                "required": [
+                                    "academic_session_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Switched.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/me/password": {
+            "put": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Change the user's own password",
+                "operationId": "updatePassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "required": [
+                                    "current_password",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password changed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The shared demo account cannot change its password.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AcademicSession": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "2025-2026"
+                    },
+                    "start": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "example": "2025-04-01"
+                    },
+                    "end": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "example": "2026-03-31"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "start",
+                    "end"
+                ]
+            },
+            "Me": {
+                "type": "object",
+                "description": "What the app needs after sign-in.",
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/MeUser"
+                    },
+                    "school": {
+                        "$ref": "#/components/schemas/MeSchool"
+                    },
+                    "academic_session": {
+                        "$ref": "#/components/schemas/AcademicSession"
+                    },
+                    "academic_sessions": {
+                        "type": "array",
+                        "description": "Sessions the user may switch to.",
+                        "items": {
+                            "$ref": "#/components/schemas/AcademicSession"
+                        }
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "description": "Permission names (legacy route names) the user can use in this school.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "dashboard",
+                            "students.index"
+                        ]
+                    }
+                },
+                "required": [
+                    "user",
+                    "school",
+                    "academic_session",
+                    "academic_sessions",
+                    "permissions"
+                ]
+            },
+            "MeResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Me"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "MeSchool": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "demo"
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "logo_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "title",
+                    "logo_url"
+                ]
+            },
+            "MeUser": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "admin"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "employee",
+                            "teacher"
+                        ]
+                    },
+                    "is_developer": {
+                        "type": "boolean",
+                        "description": "Developers see every module, whatever the school has switched on."
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "type",
+                    "is_developer"
+                ]
+            },
+            "Message": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Done."
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "ValidationError": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "The login field is required."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "description": "Field name => list of messages.",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "example": {
+                            "login": [
+                                "The login field is required."
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "message",
+                    "errors"
+                ]
+            }
+        },
+        "responses": {
+            "Unauthenticated": {
+                "description": "Not signed in, or the account was switched off.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Message"
+                        }
+                    }
+                }
+            },
+            "ValidationFailed": {
+                "description": "Some fields are wrong.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        }
+                    }
+                }
+            },
+            "TooManyRequests": {
+                "description": "Too many tries; wait a minute.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Message"
+                        }
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "session": {
+                "type": "apiKey",
+                "description": "Session cookie set by POST /auth/login",
+                "name": "laravel_session",
+                "in": "cookie"
+            }
+        }
+    },
+    "security": [
+        {
+            "session": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Sign in, sign out, forgotten password"
+        },
+        {
+            "name": "Me",
+            "description": "The signed-in user: profile, working session, password"
+        }
+    ]
+}

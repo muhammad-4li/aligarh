@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $tenant = [InitializeTenancyByDomain::class, PreventAccessFromCentralDomains::class, 'tenant.active'];
 
             Route::middleware(['web', ...$tenant])->group(base_path('routes/tenant_web.php'));
+            Route::middleware(['web', ...$tenant])->group(base_path('routes/tenant_spa.php'));
             Route::middleware(['api', ...$tenant])->prefix('api')->group(base_path('routes/tenant_api.php'));
         },
     )
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'bindings' => SubstituteBindings::class,
             'tenant.active' => \App\Http\Middleware\EnsureTenantIsActive::class,
             'route_has_permission' => \App\Http\Middleware\RouteNamePermissionsMiddleware::class,
+            'permission.route' => \App\Http\Middleware\EnsurePermission::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
@@ -54,8 +56,17 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // The SPA API always answers in JSON (validation 422, 401, 403, 404, 500 ...).
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('spa-api/*') || $request->expectsJson()
+        );
+
         // An expired form (CSRF token) sends the user back to the form instead of a 419 page.
         $exceptions->render(function (TokenMismatchException $e, Request $request) {
+            if ($request->is('spa-api/*')) {
+                return null; // standard 419 JSON; the SPA fetches a fresh token and retries
+            }
+
             return redirect()->back()
                 ->withInput($request->except('password'))
                 ->with(['toastrmsg' => [
@@ -67,6 +78,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Keep the JSON shape the legacy screens and mobile apps expect, and remember the page.
         $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('spa-api/*')) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['error' => 'Unauthenticated.', 'msg' => 'Unauthenticated'], 401);
             }

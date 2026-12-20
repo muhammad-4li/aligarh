@@ -42,8 +42,8 @@ class UsersController extends Controller
         'email' => 'required|email|unique:users,email',
         'status' => 'required|in:0,1',
         'allow_session' => 'required',
-        'password' => 'required|between:6,12',
-        're_password' => 'required|between:6,12|same:password',
+        'password' => 'required|min:6|max:255',
+        're_password' => 'required|min:6|max:255|same:password',
         'role' => 'required|exists:roles,id',
       ],
       [
@@ -148,8 +148,8 @@ class UsersController extends Controller
     $validatedData = $request->validate([
       'active'            => 'required',
       'allow_session'     => 'required|array',
-      'password'          => 'nullable|between:6,12',
-      're_password'       => 'nullable|between:6,12|same:password',
+      'password'          => 'nullable|min:6|max:255',
+      're_password'       => 'nullable|min:6|max:255|same:password',
       'role'              => 'required|exists:roles,id',
     ]);
 

@@ -1,0 +1,35 @@
+<?php
+
+use App\Http\Controllers\Spa\SpaController;
+use App\Http\Controllers\Spa\V1\AuthController;
+use App\Http\Controllers\Spa\V1\MeController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| New single-page app (SPA)
+|--------------------------------------------------------------------------
+| Loaded for every school with the "web" middleware (session + CSRF), so the SPA on
+| /app uses the same login cookie as the legacy screens.
+|
+| API routes are named "spa.*" and check permissions with the legacy names:
+|     ->middleware('permission.route:students.index')
+*/
+
+Route::get('app/{any?}', SpaController::class)->where('any', '.*')->name('spa');
+
+Route::prefix('spa-api/v1')->name('spa.')->group(function () {
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:spa-login')->name('auth.login');
+    Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1')->name('auth.forgot-password');
+    Route::post('auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1')->name('auth.reset-password');
+
+    Route::middleware(['auth', 'auth.active'])->group(function () {
+        Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+        Route::get('me', [MeController::class, 'show'])->name('me.show');
+        Route::put('me/academic-session', [MeController::class, 'updateAcademicSession'])->name('me.academic-session');
+        Route::put('me/password', [MeController::class, 'updatePassword'])->name('me.password');
+
+        // Module routes are added here part by part in Phase 6.
+    });
+});

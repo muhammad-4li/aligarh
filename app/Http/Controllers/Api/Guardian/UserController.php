@@ -116,7 +116,7 @@ class UserController extends Controller
             $request->all(),
             [
                 $this->LoginUserIDKey => 'required|min:4|max:255',
-                'password' => 'required|min:6|max:12',
+                'password' => 'required|min:6|max:255',
                 'user_type' => 'required'
             ],
             [
