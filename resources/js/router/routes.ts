@@ -1,0 +1,40 @@
+import type { RouteRecordRaw } from 'vue-router'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Page title, shown as "Title · School". */
+    title?: string
+    /** Only for signed-out users (sign-in, forgotten password). */
+    guest?: boolean
+    /** Open to everyone (error pages). */
+    public?: boolean
+    /** Permission (legacy route name), or any of several. */
+    permission?: string | string[]
+  }
+}
+
+/**
+ * Module routes are added here part by part in Phase 6, each from its own
+ * modules/<name>/routes.ts, so every page is loaded only when opened.
+ */
+export const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [
+      { path: 'login', name: 'login', component: () => import('@/pages/auth/LoginPage.vue'), meta: { guest: true, title: 'Sign in' } },
+      { path: 'forgot-password', name: 'forgot-password', component: () => import('@/pages/auth/ForgotPasswordPage.vue'), meta: { guest: true, title: 'Forgotten password' } },
+      { path: 'reset-password/:token', name: 'reset-password', component: () => import('@/pages/auth/ResetPasswordPage.vue'), meta: { guest: true, title: 'Set a new password' } },
+    ],
+  },
+  {
+    path: '/',
+    component: () => import('@/layouts/AppLayout.vue'),
+    children: [
+      { path: '', name: 'dashboard', component: () => import('@/pages/DashboardPage.vue'), meta: { title: 'Dashboard', permission: 'dashboard' } },
+      { path: 'account', name: 'account', component: () => import('@/pages/account/AccountPage.vue'), meta: { title: 'My account' } },
+      { path: 'forbidden', name: 'forbidden', component: () => import('@/pages/errors/ForbiddenPage.vue'), meta: { title: 'No access' } },
+      { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/errors/NotFoundPage.vue'), meta: { title: 'Page not found' } },
+    ],
+  },
+]

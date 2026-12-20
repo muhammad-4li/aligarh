@@ -49,6 +49,17 @@ Notes:
   After changing the API, run `php artisan l5-swagger:generate spa` and commit the file.
 - Passwords longer than 12 characters now work on the old login, the mobile logins and the users screen.
 
+## New screens' front end (Phase 5)
+
+The Vue app is built into `public/build` (not committed). Build it on every deploy, after `git pull`:
+
+```bash
+docker run --rm -v "$PWD":/app -w /app node:24-alpine sh -c "npm ci --no-audit --no-fund && npm run build"
+```
+
+Then open `https://<school domain>/app`. Until a module is rebuilt, its menu item opens the classic screen.
+The classic screens keep using the committed `public/css/tailwind.css`; Laravel Mix is gone.
+
 ## Invoice Ninja webhook
 
 The webhook that creates and updates schools (`POST /api/client/create|update` on the central domain)

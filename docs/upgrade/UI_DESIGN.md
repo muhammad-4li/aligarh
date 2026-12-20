@@ -30,18 +30,21 @@ so a school-specific brand colour can be added later by overriding `--color-prim
 | `primary` | navy 600 `#13497A` | Main buttons, active menu item, links (white text, contrast 9:1) |
 | `primary-hover` | navy 700 `#0E3A62` | Hover / pressed |
 | `accent` | gold `#C9A13B` | Highlights, active menu marker, "New admission" badges (navy text on gold) |
-| `success` | emerald 600 `#059669` | Paid, Present, Active |
-| `warning` | amber 600 `#D97706` | Partly paid, Late, Leave |
+| `success` | emerald 700 `#047857` | Paid, Present, Active |
+| `warning` | amber 700 `#B45309` | Partly paid, Late, Leave |
 | `danger` | rose 600 `#E11D48` | Unpaid, Absent, Delete |
-| `info` | sky 600 `#0284C7` | Notices, tips |
+| `info` | sky 700 `#0369A1` | Notices, tips |
 | `background` | slate 50 `#F8FAFC` | App background |
 | `card` | white | Panels |
 | `muted-foreground` | slate 500 `#64748B` | Secondary text |
 | `border` | slate 200 `#E2E8F0` | Lines |
-| `ring` | sky 500 `#0EA5E9` | Keyboard focus ring (stands out on navy and white) |
+| `ring` | sky 600 `#0284C7` | Keyboard focus ring (3:1 or more on white and navy) |
 
 Dark mode: background navy 950 `#041628`, cards `#0A223B`, primary lightens to `#4C8BD0`, gold stays.
-The full 50–950 scales are generated in Phase 5.1 and checked for WCAG AA contrast.
+The full 50–950 scales are in `resources/js/styles/app.css`. Checked in Phase 5.1 (WCAG 2.1 AA):
+white on primary 9.3:1, navy on gold 7.5:1, white on success/warning/info/danger 5.5/5.0/5.9/4.7:1,
+muted text on white 4.8:1, sidebar text 12.6:1, dark-mode primary 5.1:1. Status colours were moved one
+step darker (600 → 700) because the 600 shades were below 4.5:1 for normal text.
 
 Font: Inter (400/500/600/700). Radius 10 px on cards, 8 px on inputs and buttons. Spacing on a 4 px grid.
 

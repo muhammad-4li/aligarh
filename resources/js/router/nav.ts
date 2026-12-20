@@ -1,0 +1,117 @@
+import {
+  ArrowUpRight, Award, BadgePercent, Bell, BookOpen, BriefcaseBusiness, CalendarCheck, CalendarClock,
+  CalendarOff, CalendarRange, ChartColumn, ClipboardList, HandCoins, LayoutDashboard, LayoutGrid,
+  LibraryBig, ListChecks, Megaphone, MessageSquare, Package, Presentation, ReceiptText, School,
+  Settings, ShieldCheck, SlidersHorizontal, Store, UserCheck, UserCog, UserPlus, Users, Wallet,
+  GraduationCap, Armchair,
+} from '@lucide/vue'
+import type { Component } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
+
+export interface NavItem {
+  label: string
+  icon: Component
+  /** Permission (legacy route name) needed to see the item. */
+  permission: string | string[]
+  /** A page of the new app… */
+  to?: RouteLocationRaw
+  /** …or, until its module is rebuilt in Phase 6, the old screen. */
+  legacy?: string
+}
+
+export interface NavGroup {
+  label: string
+  items: NavItem[]
+}
+
+/**
+ * The sidebar, grouped as in docs/upgrade/UI_DESIGN.md §4. While a module is not rebuilt yet,
+ * its item opens the old screen, so the new app can be used for everything from day one.
+ * Phase 6 swaps `legacy` for `to` one module at a time.
+ */
+export const navigation: NavGroup[] = [
+  {
+    label: 'Overview',
+    items: [{ label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard', to: { name: 'dashboard' } }],
+  },
+  {
+    label: 'People',
+    items: [
+      { label: 'Admission enquiries', icon: UserPlus, permission: 'visitors.index', legacy: '/visitors' },
+      { label: 'Students', icon: GraduationCap, permission: 'students.index', legacy: '/students' },
+      { label: 'Guardians', icon: Users, permission: 'guardian.index', legacy: '/guardians' },
+      { label: 'Teachers', icon: Presentation, permission: 'teacher.index', legacy: '/teacher' },
+      { label: 'Employees', icon: BriefcaseBusiness, permission: 'employee.index', legacy: '/employee' },
+    ],
+  },
+  {
+    label: 'Academics',
+    items: [
+      { label: 'Classes', icon: School, permission: 'manage-classes.index', legacy: '/manage-classes' },
+      { label: 'Sections', icon: LayoutGrid, permission: 'manage-sections.index', legacy: '/manage-sections' },
+      { label: 'Subjects', icon: BookOpen, permission: 'manage-subjects.index', legacy: '/manage-subjects' },
+      { label: 'Timetable', icon: CalendarClock, permission: 'routines.index', legacy: '/routines' },
+      { label: 'Exams', icon: ClipboardList, permission: 'exam.index', legacy: '/exam' },
+      { label: 'Results', icon: Award, permission: 'manage-result.index', legacy: '/manage-result' },
+      { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', legacy: '/quizzes' },
+      { label: 'Promotions', icon: ArrowUpRight, permission: 'student-migrations.index', legacy: '/student-migrations' },
+    ],
+  },
+  {
+    label: 'Attendance',
+    items: [
+      { label: 'Students', icon: CalendarCheck, permission: 'student-attendance.index', legacy: '/student-attendance' },
+      { label: 'Teachers', icon: UserCheck, permission: 'teacher-attendance.index', legacy: '/teacher-attendance' },
+      { label: 'Employees', icon: UserCheck, permission: 'employee-attendance.index', legacy: '/employee-attendance' },
+      { label: 'Leave', icon: CalendarOff, permission: 'attendance-leave.index', legacy: '/attendance-leave' },
+    ],
+  },
+  {
+    label: 'Finance',
+    items: [
+      { label: 'Fees', icon: Wallet, permission: 'fee.index', legacy: '/fee' },
+      { label: 'Expenses', icon: HandCoins, permission: 'expense.index', legacy: '/expense' },
+      { label: 'Vouchers', icon: ReceiptText, permission: 'vouchers.index', legacy: '/vouchers' },
+      { label: 'Vendors', icon: Store, permission: 'vendors.index', legacy: '/vendors' },
+      { label: 'Items', icon: Package, permission: 'items.index', legacy: '/items' },
+    ],
+  },
+  {
+    label: 'Communication',
+    items: [
+      { label: 'Notice board', icon: Megaphone, permission: 'noticeboard.index', legacy: '/noticeboard' },
+      { label: 'SMS and messages', icon: MessageSquare, permission: ['smsnotifications.index', 'msg-notifications.index'], legacy: '/smsnotifications' },
+      { label: 'Notifications', icon: Bell, permission: 'notifications.log', legacy: '/notifications' },
+    ],
+  },
+  {
+    label: 'Library',
+    items: [{ label: 'Books', icon: LibraryBig, permission: 'library.index', legacy: '/library' }],
+  },
+  {
+    label: 'Reports',
+    items: [
+      { label: 'Fee collection', icon: ChartColumn, permission: 'fee-collection-reports.index', legacy: '/fee-collection-reports' },
+      { label: 'Exam reports', icon: ChartColumn, permission: 'exam-reports.index', legacy: '/exam-reports' },
+      { label: 'Seats', icon: Armchair, permission: 'seatsreport', legacy: '/seats-report' },
+    ],
+  },
+  {
+    label: 'Administration',
+    items: [
+      { label: 'Users', icon: UserCog, permission: 'users.index', legacy: '/users' },
+      { label: 'Roles', icon: ShieldCheck, permission: 'roles.index', legacy: '/roles' },
+      { label: 'Academic sessions', icon: CalendarRange, permission: 'academic-sessions.index', legacy: '/academic-sessions' },
+      { label: 'Fee scenario', icon: SlidersHorizontal, permission: 'fee-scenario.index', legacy: '/fee-scenario' },
+      { label: 'Exam grades', icon: BadgePercent, permission: 'exam-grades.index', legacy: '/exam-grades' },
+      { label: 'System settings', icon: Settings, permission: 'system-setting.index', legacy: '/system-setting' },
+    ],
+  },
+]
+
+/** Only the groups and items the user may open. */
+export function visibleNavigation(can: (rule: string | string[]) => boolean): NavGroup[] {
+  return navigation
+    .map((group) => ({ ...group, items: group.items.filter((item) => can(item.permission)) }))
+    .filter((group) => group.items.length > 0)
+}

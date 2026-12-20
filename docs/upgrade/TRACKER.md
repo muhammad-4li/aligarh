@@ -17,6 +17,9 @@ Update this file in the same commit as the work it describes.
 | D7 | Runtime config files | Move the `feeses` config to a per-tenant settings table (`certificates` was only read, never written) | 2026-12-20 |
 | D8 | API docs | Keep serving the committed OpenAPI file; rewrite docs as PHP attributes together with the API work in Phase 4 | 2026-12-20 |
 | D9 | SPA auth (replaces D4) | Plain Laravel session on the school's domain (`web` middleware), no Sanctum stateful setup: the SPA and API share one origin, so the session cookie and CSRF token are enough. Passport stays for the mobile apps | 2026-12-20 |
+| D11 | Front-end tooling | TypeScript 6.0 (TypeScript 7 has no API that `vue-tsc` can use yet); npm 11 / Node 24 (npm 10 fails to install vitest 4); `overrides` move two test-only packages past known advisories, so `npm audit` is clean | 2026-12-21 |
+| D12 | Side by side | Menu items of modules not rebuilt yet open the classic screens (same sign-in); Phase 6 switches each item to its new page. The classic Tailwind 2 CSS (`public/css/tailwind.css`) is kept as built and no longer rebuilt | 2026-12-21 |
+| D13 | Forms | vee-validate 4 with a small zod 4 adapter in `lib/form.ts` (the official `@vee-validate/zod` supports zod 3 only); server 422 messages show under the same fields | 2026-12-21 |
 | D10 | Mobile API docs | The Guardian and TMS docs (old `@OA` comments) are rewritten as spec attributes when those APIs are upgraded in Phase 6 (6.14); until then the committed `api-docs.json` is served | 2026-12-20 |
 | Q1 | Can the live server run PHP 8.4? | Yes. VPS with Docker; PHP and Laravel can be upgraded | 2026-12-20 |
 | Q2 | Are the Guardian and TMS mobile apps in use? | Needed, but not in use today. Upgrade them with the rest; the API contract may be improved (no live clients to break) | 2026-12-20 |
@@ -129,13 +132,13 @@ Phase 3 (Laravel 13, dompdf 3). Deploy after Phase 3.
 
 | Part | Work | Status |
 |---|---|---|
-| 5.1 | Vite + Vue 3 + TypeScript app bootstrap (replaces Laravel Mix and old npm packages, from 3.10), Tailwind 4 tokens, Inter, dark mode | ⬜ |
-| 5.2 | UI kit on Reka UI + cva (Button, Input, Select, Combobox, Dialog, Sheet, Dropdown, Tabs, Badge, Card, Tooltip, Skeleton, Pagination) | ⬜ |
-| 5.3 | App shell: sidebar (permission aware), topbar, session switcher, `Ctrl+K` search, breadcrumbs, toasts | ⬜ |
-| 5.4 | HTTP client, auth store, router guards, page titles, 403/404 pages | ⬜ |
-| 5.5 | DataTable, FilterBar, form helpers (vee-validate + zod + server errors), MoneyInput, DatePicker, ConfirmDialog | ⬜ |
-| 5.6 | i18n from `resources/lang` | ⬜ |
-| 5.7 | Vitest setup + tests for the kit and lib | ⬜ |
+| 5.1 | Vite + Vue 3 + TypeScript bootstrap (Mix, webpack and the old npm packages removed), Tailwind 4 tokens checked for WCAG AA, Inter, light/dark/device theme (D11, D12) | ✅ |
+| 5.2 | UI kit on Reka UI + cva: Button, Input, Textarea, Label, Checkbox, Switch, Select, Combobox, Dialog, Sheet, DropdownMenu, Tabs, Badge, Alert, Card, Tooltip, Avatar, Skeleton, Separator | ✅ |
+| 5.3 | App shell: grouped sidebar (permission aware, collapsible, drawer on phones), topbar, session switcher, `Ctrl+K` page search, breadcrumbs, toasts, skip link | ✅ |
+| 5.4 | HTTP client (CSRF, 419 retry, 401 → sign-in, one error shape), auth store, router guards, page titles, sign-in / forgotten / reset password pages, My account (password), 403/404 pages, dashboard placeholder | ✅ |
+| 5.5 | DataTable (server paging/sort/search, cards on phones, empty/error/loading) + `useTable` (address-bar state, debounce, stale answers ignored), FilterBar, FormField, `useServerForm` (D13), MoneyInput, DateInput, ConfirmDialog (`useConfirm`) | ✅ |
+| 5.6 | i18n from `resources/lang` | ⏸ English only (Q5); `vue-i18n` is not in the agreed package list. Screen text stays in the components until a second language is wanted |
+| 5.7 | Vitest + jsdom setup; 35 tests for lib, guards, auth store, useTable, kit, DataTable, sign-in page; CI job (Node 24): audit, type check, tests, build | ✅ |
 
 ## Phase 6: Module by module redesign
 
@@ -163,7 +166,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | Part | Work | Status |
 |---|---|---|
 | 7.1 | SPA becomes the default (`/` → `/app`), legacy routes redirect | ⬜ |
-| 7.2 | Delete legacy admin views, `public/src` (Vue 2, jQuery, font-awesome), yajra datatables | ⬜ |
+| 7.2 | Delete legacy admin views, `public/src` (Vue 2, jQuery, font-awesome), `resources/assets`, `public/css/tailwind.css`, yajra datatables | ⬜ |
 | 7.3 | Performance pass (bundle size, N+1 queries, indexes) and accessibility audit | ⬜ |
 | 7.4 | Update `readme.md`, `.github/copilot-instructions.md`, deploy guide (PHP 8.4, `npm run build`, migrations for all tenants, cache clear) | ⬜ |
 
@@ -179,3 +182,5 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-20 | 2 | Laravel 9 then 10 on PHP 8.2; 38 tests green; 2 bugs fixed (B13, B14), 2 recorded. Reviewed and committed; B13/B14 also on `fix/bulk-invoice-total`. |
 | 2026-12-20 | 3 | Laravel 11 → 12 → 13 with the slim app structure; Passport 13 per school, permission 8, dompdf 3; config-writer replaced; webhook secured; 49 tests green; no advisories. Reviewed and committed. |
 | 2026-12-20 | 4 | SPA API base: session login and account endpoints, permission middleware, list helper, money/date format, OpenAPI for the SPA API; B11 fixed; 96 tests green. Reviewed and committed. |
+| 2026-12-21 | 4 | Committed (fc4d4bd). |
+| 2026-12-21 | 5 | Front-end foundation: Vite 8 + Vue 3.5 + TS 6 app at `/app` with the agreed packages, design tokens, UI kit, app shell, sign-in and account pages, DataTable and forms; 35 front-end tests and 96 PHP tests green; build and `npm audit` clean. |

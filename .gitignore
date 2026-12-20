@@ -21,3 +21,6 @@ yarn-error.log
 # dompdf font metric cache (regenerated at runtime)
 /storage/fonts/*.json
 /.phpunit.cache
+
+# Vite build output
+/public/build

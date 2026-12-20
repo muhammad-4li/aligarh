@@ -1,6 +1,6 @@
 # Aligarh upgrade plan: Laravel 13 + Vue 3 SPA
 
-Status: **Phases 0–4 committed (Laravel 13, SPA API). Phase 5 (Vue front end) in progress.**
+Status: **Phases 0–5 committed (Laravel 13, SPA API, Vue front-end foundation). Next: Phase 6, module by module.**
 Branch: `upgrade/laravel-13-vue-spa` (never commit straight to `master`)
 Tracker: [TRACKER.md](TRACKER.md) · Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · UI design: [UI_DESIGN.md](UI_DESIGN.md)
 

@@ -141,8 +141,10 @@ migration that imports the current file values into every tenant (done in Phase 
 ```
 
 All versions were checked on npm on 20 Dec 2026. Approved additions (dev only, for TypeScript):
-`typescript`, `vue-tsc`, `@types/big.js`, `@types/lodash-es`, `@types/node`. Any other extra package is added
-only after approval and listed in the tracker.
+`typescript` (pinned to 6.0, see D11), `vue-tsc`, `@types/big.js`, `@types/lodash-es`, `@types/node`. Any other
+extra package is added only after approval and listed in the tracker. Installing needs **npm 11** (Node 24);
+`package.json` has an `overrides` entry that moves `glob` and `minimatch` (used only by `@vue/test-utils`) past
+known advisories.
 
 What each one is for:
 
@@ -230,6 +232,6 @@ Rules:
 |---|---|---|
 | PHP feature | PHPUnit 12 (Laravel 13 default) | Each API endpoint, each legacy index page until removed, tenancy, permissions. |
 | PHP unit | PHPUnit | Actions and Services (fee totals, grade calculation, promotions). |
-| Front-end unit | Vitest | `lib/*`, stores, composables, zod schemas. |
+| Front-end unit | Vitest | `lib/*`, stores, composables, zod schemas. Tests sit next to the code in `__tests__/*.test.ts`. |
 | Component | Vitest + @vue/test-utils + jsdom | DataTable, forms, permission-hidden buttons. |
-| CI | GitHub Actions | PHP 8.4 + MySQL 8 service, `composer test`, `npm ci && npm run test && npm run build`. |
+| CI | GitHub Actions | `php` job: PHP 8.4 + MySQL 8.4, `composer test`. `frontend` job: Node 24, `npm ci`, `npm audit`, `npm run typecheck`, `npm test`, `vite build`. |
