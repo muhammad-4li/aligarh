@@ -427,11 +427,12 @@ class FeesController extends Controller
 					$arrears = ($previousInvoice->net_amount + ($paidAfterDue ? $previousInvoice->late_fee : 0)) - $previousInvoice->paid_amount;
 			}
 
-			// Financial calculations
-			$tuitionFeeTotal = $student->tuition_fee * $monthsCount;
-			$discountTotal = $student->discount * $monthsCount;
-			$totalAmount = ($student->total_amount * $monthsCount) + $arrears;
-			$netAmount = $totalAmount - $discountTotal;
+			// Financial calculations (same rules as the single invoice form)
+			$amounts = $this->BulkInvoiceAmounts($student, $monthsCount, $arrears);
+			$tuitionFeeTotal = $amounts['total_tuition_fee'];
+			$discountTotal = $amounts['discount'];
+			$totalAmount = $amounts['total_amount'];
+			$netAmount = $amounts['net_amount'];
 
 			// Final invoice data
 			$data = [
@@ -537,11 +538,12 @@ class FeesController extends Controller
 					$arrears = ($previousInvoice->net_amount + ($paidAfterDue ? $previousInvoice->late_fee : 0)) - $previousInvoice->paid_amount;
 			}
 
-			// Financial calculations
-			$tuitionFeeTotal = $student->tuition_fee * $monthsCount;
-			$discountTotal = $student->discount * $monthsCount;
-			$totalAmount = ($student->total_amount * $monthsCount) + $arrears;
-			$netAmount = $totalAmount - $discountTotal;
+			// Financial calculations (same rules as the single invoice form)
+			$amounts = $this->BulkInvoiceAmounts($student, $monthsCount, $arrears);
+			$tuitionFeeTotal = $amounts['total_tuition_fee'];
+			$discountTotal = $amounts['discount'];
+			$totalAmount = $amounts['total_amount'];
+			$netAmount = $amounts['net_amount'];
 
 			// Final invoice data
 			$data = [
@@ -939,6 +941,33 @@ class FeesController extends Controller
 				$AdditionalFee->save();
 			}
 		}
+	}
+
+	/**
+	 * Amounts for a generated (bulk or group) invoice, worked out like the single invoice form:
+	 * tuition and monthly additional fees are charged per month, one-time fees once.
+	 * total_amount excludes arrears because SaveInvoice adds them; net_amount includes them.
+	 */
+	protected function BulkInvoiceAmounts($student, int $monthsCount, $arrears): array
+	{
+		$tuitionFeeTotal = $student->tuition_fee * $monthsCount;
+
+		$additionalFeeTotal = 0;
+		foreach ($student->AdditionalFee ?? [] as $fee) {
+			if ($fee->active) {
+				$additionalFeeTotal += $fee->onetime ? $fee->amount : $fee->amount * $monthsCount;
+			}
+		}
+
+		$totalAmount = $tuitionFeeTotal + $additionalFeeTotal;
+		$discountTotal = $student->discount * $monthsCount;
+
+		return [
+			'total_tuition_fee'	=>	$tuitionFeeTotal,
+			'total_amount'		=>	$totalAmount,
+			'discount'			=>	$discountTotal,
+			'net_amount'		=>	$totalAmount - $discountTotal + $arrears,
+		];
 	}
 
 	protected function SaveInvoice($Student, $request){
