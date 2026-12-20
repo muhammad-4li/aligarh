@@ -20,6 +20,7 @@ Update this file in the same commit as the work it describes.
 | D11 | Front-end tooling | TypeScript 6.0 (TypeScript 7 has no API that `vue-tsc` can use yet); npm 11 / Node 24 (npm 10 fails to install vitest 4); `overrides` move two test-only packages past known advisories, so `npm audit` is clean | 2026-12-21 |
 | D12 | Side by side | Menu items of modules not rebuilt yet open the classic screens (same sign-in); Phase 6 switches each item to its new page. The classic Tailwind 2 CSS (`public/css/tailwind.css`) is kept as built and no longer rebuilt | 2026-12-21 |
 | D13 | Forms | vee-validate 4 with a small zod 4 adapter in `lib/form.ts` (the official `@vee-validate/zod` supports zod 3 only); server 422 messages show under the same fields | 2026-12-21 |
+| D14 | Removing old screens (Phase 7) | Muhammad: an old screen is removed only after its new screen exists, does everything the old one did, and is tested. Any old screen without a new one is built first, then removed. Checked screen by screen with the list in 7.0 | 2026-12-21 |
 | D10 | Mobile API docs | The Guardian and TMS docs (old `@OA` comments) are rewritten as spec attributes when those APIs are upgraded in Phase 6 (6.14); until then the committed `api-docs.json` is served | 2026-12-20 |
 | Q1 | Can the live server run PHP 8.4? | Yes. VPS with Docker; PHP and Laravel can be upgraded | 2026-12-20 |
 | Q2 | Are the Guardian and TMS mobile apps in use? | Needed, but not in use today. Upgrade them with the rest; the API contract may be improved (no live clients to break) | 2026-12-20 |
@@ -180,6 +181,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 
 | Part | Work | Status |
 |---|---|---|
+| 7.0 | Before removing anything: list every legacy route and view, map each to its new page and test (D14), build what is missing, then remove only the screens that are covered | ⬜ |
 | 7.1 | SPA becomes the default (`/` → `/app`), legacy routes redirect | ⬜ |
 | 7.2 | Delete legacy admin views, `public/src` (Vue 2, jQuery, font-awesome), `resources/assets`, `public/css/tailwind.css`, yajra datatables | ⬜ |
 | 7.3 | Performance pass (bundle size, N+1 queries, indexes) and accessibility audit | ⬜ |
