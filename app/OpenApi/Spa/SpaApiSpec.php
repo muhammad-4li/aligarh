@@ -34,4 +34,5 @@ use OpenApi\Spec as OA;
 #[OA\Tag(name: 'Students', description: 'Students of the academic session')]
 #[OA\Tag(name: 'Lookups', description: 'Option lists for filters and forms')]
 #[OA\Tag(name: 'Guardians', description: 'Parents and other guardians')]
+#[OA\Tag(name: 'Enquiries', description: 'Admission enquiries from families')]
 class SpaApiSpec {}

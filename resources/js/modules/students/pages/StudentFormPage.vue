@@ -14,7 +14,7 @@ import MoneyInput from '@/components/app/MoneyInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Alert, Button, Card, CardContent, CardHeader, Combobox, Input, Select, Skeleton, Switch, Textarea } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
-import { dayjs } from '@/lib/dates'
+import { dayjs, formatDate } from '@/lib/dates'
 import { toApiError, type ApiError } from '@/lib/errors'
 import { useServerForm } from '@/lib/form'
 import { useClassOptions } from '@/lib/lookups/classes'
@@ -22,6 +22,8 @@ import { guardianLabel, useGuardianOptions, type GuardianOption } from '@/lib/lo
 import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import { admitStudent, getAdmissionInfo, getStudent, removePhoto, updateStudent, uploadPhoto } from '../api'
+import { getEnquiry } from '@/modules/enquiries/api'
+import type { Enquiry } from '@/modules/enquiries/types'
 import GuardianFormDialog from '@/modules/guardians/components/GuardianFormDialog.vue'
 import PhotoPicker from '../components/PhotoPicker.vue'
 import type { AdmissionInfo, StudentInput, StudentProfile } from '../types'
@@ -41,6 +43,8 @@ const guardians = guardianLookup.guardians
 
 const student = ref<StudentProfile | null>(null)
 const admissionInfo = ref<AdmissionInfo | null>(null)
+/** The admission enquiry this admission comes from ("Admit" on an enquiry). */
+const enquiry = ref<Enquiry | null>(null)
 const loading = ref(true)
 const loadError = ref<ApiError | null>(null)
 const guardianOpen = ref(false)
@@ -198,6 +202,7 @@ function toPayload(parsed: z.output<typeof schema>): StudentInput {
     payload.late_fee = Number(parsed.late_fee ?? 0)
     payload.discount = Number(parsed.discount ?? 0)
     payload.additional_fees = parsed.additional_fees ?? []
+    if (enquiry.value && !enquiry.value.student) payload.enquiry_id = enquiry.value.id
   }
   return payload
 }
@@ -267,13 +272,18 @@ async function load(): Promise<void> {
       student.value = loaded
       form.resetForm({ values: fromStudent(loaded) as never })
     } else {
-      const [info] = await Promise.all([auth.can('students.add') ? getAdmissionInfo() : Promise.resolve(null), lookups])
+      const [info] = await Promise.all([getAdmissionInfo(), lookups])
       admissionInfo.value = info
-      // "Admit a brother or sister" from a guardian's page fills in the guardian.
+      const start: Record<string, unknown> = { ...blank }
+      // "Admit a child" from a guardian's page fills in the guardian.
       const guardianFromLink = Number(route.query.guardian)
-      if (guardians.value.some((item) => item.id === guardianFromLink)) {
-        form.resetForm({ values: { ...blank, guardian_id: guardianFromLink } as never })
+      if (guardians.value.some((item) => item.id === guardianFromLink)) start.guardian_id = guardianFromLink
+      // "Admit" on an admission enquiry fills in what the family told us.
+      if (route.query.enquiry) {
+        enquiry.value = await getEnquiry(Number(route.query.enquiry))
+        if (!enquiry.value.student) Object.assign(start, fromEnquiry(enquiry.value))
       }
+      form.resetForm({ values: start as never })
     }
   } catch (failure) {
     loadError.value = toApiError(failure)
@@ -282,6 +292,23 @@ async function load(): Promise<void> {
   }
 }
 onMounted(load)
+
+function fromEnquiry(e: Enquiry) {
+  return {
+    name: e.name,
+    father_name: e.father_name,
+    gender: e.gender === 'Male' || e.gender === 'Female' ? e.gender : undefined,
+    date_of_birth: e.date_of_birth ?? '',
+    place_of_birth: e.place_of_birth ?? '',
+    religion: e.religion ?? '',
+    phone: e.phone ?? '',
+    email: e.email ?? '',
+    address: e.address ?? '',
+    last_school: e.last_school ?? '',
+    seeking_class: e.seeking_class ?? '',
+    class_id: e.class?.id,
+  }
+}
 
 function fromStudent(s: StudentProfile) {
   return {
@@ -309,6 +336,8 @@ function fromStudent(s: StudentProfile) {
 }
 
 const schoolFull = computed(() => !editing.value && admissionInfo.value?.places_left === 0)
+/** Users with only "admit from an enquiry" need one to start from. */
+const needsEnquiry = computed(() => !editing.value && !auth.can('students.add') && !(enquiry.value && !enquiry.value.student))
 const placesLow = computed(() => !editing.value && (admissionInfo.value?.places_left ?? Infinity) <= 10 && !schoolFull.value)
 
 onBeforeRouteLeave(async () => {
@@ -354,6 +383,18 @@ const cancelTarget = computed(() => (props.id !== undefined ? { name: 'student',
     </Card>
 
     <form v-else id="student-form" class="grid gap-6" novalidate @submit="submit">
+      <Alert v-if="enquiry?.student" tone="warning" title="Already admitted">
+        <p>{{ enquiry.student.name }} was already admitted from this enquiry. Fill in the form only to admit a different child.</p>
+      </Alert>
+      <Alert v-else-if="enquiry" tone="info" :title="`Admitting from the enquiry of ${formatDate(enquiry.date_of_visiting) || 'an earlier visit'}`">
+        <p>The details the family gave are filled in. Check them, choose the guardian and the section, and set the fees.</p>
+      </Alert>
+      <Alert v-if="needsEnquiry" tone="warning" title="Start from an admission enquiry">
+        <p>
+          You can admit students from an admission enquiry only.
+          <RouterLink :to="{ name: 'enquiries' }" class="font-medium underline">Open the enquiries</RouterLink> and choose Admit on one.
+        </p>
+      </Alert>
       <Alert v-if="schoolFull" tone="danger" title="The school is full">
         <p>{{ admissionInfo?.studying }} students are studying, which is the limit of {{ admissionInfo?.capacity }} for this school. Ask the school owner to raise the limit before admitting more.</p>
       </Alert>
@@ -520,7 +561,7 @@ const cancelTarget = computed(() => (props.id !== undefined ? { name: 'student',
         <div class="flex items-center justify-end gap-2 px-4 py-3 lg:px-8">
           <p v-if="Object.keys(errors).length" class="mr-auto text-sm font-medium text-danger" role="status">Some fields need attention.</p>
           <Button as-child variant="outline"><RouterLink :to="cancelTarget">Cancel</RouterLink></Button>
-          <Button type="submit" :loading="submitting" :disabled="schoolFull">
+          <Button type="submit" :loading="submitting" :disabled="schoolFull || needsEnquiry">
             <Save v-if="!submitting" aria-hidden="true" />{{ editing ? 'Save changes' : 'Admit student' }}
           </Button>
         </div>

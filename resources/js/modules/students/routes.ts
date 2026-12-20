@@ -18,7 +18,7 @@ export const studentRoutes: RouteRecordRaw[] = [
     path: 'students/new',
     name: 'student-new',
     component: () => import('./pages/StudentFormPage.vue'),
-    meta: { title: 'Admit a student', permission: 'students.add', navName: 'students' },
+    meta: { title: 'Admit a student', permission: ['students.add', 'students.create.visitor'], navName: 'students' },
   },
   {
     path: 'students/:id(\\d+)/edit',

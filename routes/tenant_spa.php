@@ -3,6 +3,7 @@
 use App\Http\Controllers\Spa\SpaController;
 use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
+use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
 use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
 use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\StudentController;
@@ -48,13 +49,14 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('students', [StudentController::class, 'index'])
             ->middleware('permission.route:students.index')->name('students.index');
         Route::get('students/admission-info', [StudentController::class, 'admissionInfo'])
-            ->middleware('permission.route:students.add')->name('students.admission-info');
+            ->middleware('permission.route:students.add,students.create.visitor')->name('students.admission-info');
+        // Admitting from an enquiry has its own permission in the classic screens.
         Route::post('students', [StudentController::class, 'store'])
-            ->middleware('permission.route:students.add')->name('students.store');
+            ->middleware('permission.route:students.add,students.create.visitor')->name('students.store');
         Route::put('students/{student}', [StudentController::class, 'update'])
             ->middleware('permission.route:students.edit')->name('students.update');
         Route::post('students/{student}/photo', [StudentController::class, 'uploadPhoto'])
-            ->middleware('permission.route:students.edit,students.add')->name('students.photo.upload');
+            ->middleware('permission.route:students.edit,students.add,students.create.visitor')->name('students.photo.upload');
         Route::delete('students/{student}/photo', [StudentController::class, 'removePhoto'])
             ->middleware('permission.route:students.edit')->name('students.photo.remove');
         Route::get('students/{student}/photo', [StudentController::class, 'photo'])
@@ -76,5 +78,16 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:guardian.edit')->name('guardians.update');
         Route::get('guardians/{guardian}/invoices', [GuardianController::class, 'invoices'])
             ->middleware('permission.route:fee.index')->name('guardians.invoices');
+
+        Route::get('enquiries', [EnquiryController::class, 'index'])
+            ->middleware('permission.route:visitors.index')->name('enquiries.index');
+        Route::post('enquiries', [EnquiryController::class, 'store'])
+            ->middleware('permission.route:visitors.create')->name('enquiries.store');
+        Route::get('enquiries/{enquiry}', [EnquiryController::class, 'show'])
+            ->middleware('permission.route:visitors.profile,students.create.visitor')->name('enquiries.show');
+        Route::put('enquiries/{enquiry}', [EnquiryController::class, 'update'])
+            ->middleware('permission.route:visitors.edit')->name('enquiries.update');
+        Route::delete('enquiries/{enquiry}', [EnquiryController::class, 'destroy'])
+            ->middleware('permission.route:visitors.delete')->name('enquiries.destroy');
     });
 });

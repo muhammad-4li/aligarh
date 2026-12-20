@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { http } from '@/lib/http'
 import { useAuthStore } from '@/stores/auth'
+import * as enquiryApi from '@/modules/enquiries/api'
 import * as api from '../api'
 import StudentFormPage from '../pages/StudentFormPage.vue'
 import type { StudentProfile } from '../types'
@@ -24,7 +25,7 @@ const lookups = {
   '/lookups/guardians': [{ id: 1, name: 'Tariq Mehmood', phone: '03000000000', email: null }],
 }
 
-async function mountPage(permissions: string[], id?: number) {
+async function mountPage(permissions: string[], id?: number, query = '') {
   setActivePinia(createPinia())
   useAuthStore().me = {
     user: { id: 1, name: 'admin', email: 'a@b.c', type: 'employee', is_developer: false },
@@ -38,9 +39,10 @@ async function mountPage(permissions: string[], id?: number) {
       { path: '/students', name: 'students', component: { template: '<p />' } },
       { path: '/students/:id', name: 'student', component: { template: '<p>profile</p>' } },
       { path: '/students/new', name: 'student-new', component: StudentFormPage },
+      { path: '/enquiries', name: 'enquiries', component: { template: '<p />' } },
     ],
   })
-  await router.push('/students/new')
+  await router.push(`/students/new${query}`)
   const wrapper = mount(StudentFormPage, { props: id ? { id } : {}, global: { plugins: [router, createHead()] }, attachTo: document.body })
   await flushPromises()
   return { wrapper, router }
@@ -92,5 +94,25 @@ describe('StudentFormPage', () => {
     expect(payload).not.toHaveProperty('class_id')
     expect(payload).not.toHaveProperty('tuition_fee')
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('student'))
+  })
+
+  it('fills in the form from an admission enquiry and links it', async () => {
+    vi.spyOn(api, 'getAdmissionInfo').mockResolvedValue({ capacity: null, studying: 4, places_left: null })
+    vi.spyOn(enquiryApi, 'getEnquiry').mockResolvedValue({
+      id: 7, name: 'Ayesha Khan', father_name: 'Imran Khan', gender: 'Female', class: { id: 1, name: 'Class 1' },
+      phone: '03219876543', email: null, date_of_visiting: '2025-10-18', date_of_birth: '2018-03-01', place_of_birth: null,
+      religion: null, address: null, last_school: 'Little Stars', seeking_class: null, remarks: null, student: null,
+    })
+    const { wrapper } = await mountPage(['students.create.visitor'], undefined, '?enquiry=7')
+
+    expect(wrapper.text()).toContain('Admitting from the enquiry of 18 Oct 2025')
+    expect(wrapper.text()).not.toContain('Start from an admission enquiry')
+    expect(wrapper.find<HTMLInputElement>('input[autocomplete="off"]').element.value).toBe('Ayesha Khan')
+  })
+
+  it('asks users who may only admit from enquiries to start from one', async () => {
+    vi.spyOn(api, 'getAdmissionInfo').mockResolvedValue({ capacity: null, studying: 4, places_left: null })
+    const { wrapper } = await mountPage(['students.create.visitor'])
+    expect(wrapper.text()).toContain('Start from an admission enquiry')
   })
 })

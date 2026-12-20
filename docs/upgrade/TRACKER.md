@@ -22,6 +22,7 @@ Update this file in the same commit as the work it describes.
 | D13 | Forms | vee-validate 4 with a small zod 4 adapter in `lib/form.ts` (the official `@vee-validate/zod` supports zod 3 only); server 422 messages show under the same fields | 2026-12-21 |
 | D14 | Removing old screens (Phase 7) | Muhammad: an old screen is removed only after its new screen exists, does everything the old one did, and is tested. Any old screen without a new one is built first, then removed. Checked screen by screen with the list in 7.0 | 2026-12-21 |
 | D15 | GR number | Muhammad: set once at admission (class prefix + section + the number typed, as today) and kept when the class or section changes later; duplicates are refused on the full GR number | 2026-12-21 |
+| D17 | Admission enquiries | Called "Admission enquiries" in the new UI ("visitors" in the classic screens and the database). Only the child's and father's names, gender, class wanted, phone and visit date are required; the classic form also required religion, address, place of birth and previous school, which families often don't have on a first visit. The same email may be used on two enquiries (brothers and sisters). Users with only `students.create.visitor` can admit, but only from an enquiry, as before | 2026-12-21 |
 | D16 | Student form details | The edit form shows the full GR number and lets it be corrected by hand (still unique). Photos: JPG, PNG or WebP up to 8 MB, shrunk to fit 800 × 800 and saved as JPEG (the classic form refused anything over 100 KB). Fees are set at admission only, as before; later changes stay with the fee screens. Admitting and editing use the `students.add` and `students.edit` permissions | 2026-12-21 |
 | D10 | Mobile API docs | The Guardian and TMS docs (old `@OA` comments) are rewritten as spec attributes when those APIs are upgraded in Phase 6 (6.14); until then the committed `api-docs.json` is served | 2026-12-20 |
 | Q1 | Can the live server run PHP 8.4? | Yes. VPS with Docker; PHP and Laravel can be upgraded | 2026-12-20 |
@@ -158,7 +159,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.4b-2 | Certificates editor and parent interview pages (profile links to the classic screens until then) | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4c | Admit and edit a student: one form for both, guardian search and "add guardian" dialog, class/section with the full GR number shown before saving, fees with other fees and the monthly total, photo, school capacity warning, unsaved-changes check | | ✅ | ✅ | ✅ | ✅ |
 | 6.4d | Guardians: list with search and "with a child studying" filter, profile with children and the family's monthly fee total, invoices of all children, add and edit dialog, "Admit a child" with the guardian filled in | | ✅ | ✅ | ✅ | ✅ |
-| 6.4e | Admission enquiries (visitors) and turning an enquiry into an admission | | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4e | Admission enquiries: list (not admitted yet first), details page, record/edit dialog, delete with a check, and "Admit" that opens the admission form filled in from the enquiry and links the two | | ✅ | ✅ | ✅ | ✅ |
 | 6.5 | Teachers, employees | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.6 | Attendance and leave | `students_attendance`, `teachers_attendance`, `employees_attendance`, `attendance_leave`, `edit_attendance_leave` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.7 | Timetable | `routines`, `edit_routine` | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -210,6 +211,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 5 | Committed (abae443) and pushed. |
 | 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |
 | 2026-12-21 | 6.4a | New students list replaces the classic list and grid; profile, edit and admit still open the classic screens. |
+| 2026-12-21 | 6.4e | Admission enquiries in the new UI (`/app/enquiries`); the menu item now opens it. Phase 6.4 (students) is complete apart from certificates and the parent interview (6.4b-2). D17. |
 | 2026-12-21 | 6.4d | Guardians in the new UI (`/app/guardians`); the menu item now opens it. Student pages link to the new guardian profile. |
 | 2026-12-21 | 6.4c | Admit and edit forms in the new UI (`/app/students/new`, `/app/students/{id}/edit`), with photo upload, guardian quick add and the classes lookup now giving the GR prefix parts. D16, B24 to B26. |
 | 2026-12-21 | 6.4b | New student profile at `/app/students/{id}`: leaving the school, fee invoices and the printable admission form. Certificates, parent interview, edit and admit still open the classic screens. D15 recorded. |

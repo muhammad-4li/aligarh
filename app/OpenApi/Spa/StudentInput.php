@@ -80,6 +80,9 @@ class StudentInput
     #[OA\Schema(description: 'Admitting only, whole rupees', minimum: 0)]
     public ?int $discount;
 
+    #[OA\Schema(description: 'Admitting only: the admission enquiry this admission comes from')]
+    public ?int $enquiry_id;
+
     #[OA\Schema\Items(ref: AdditionalFeeInput::class)]
     public array $additional_fees;
 }

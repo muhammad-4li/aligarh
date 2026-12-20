@@ -110,6 +110,7 @@ export interface StudentInput {
   receipt_no: string | null
   last_school: string | null
   seeking_class: string | null
+  enquiry_id?: number
   tuition_fee?: number
   late_fee?: number
   discount?: number

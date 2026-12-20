@@ -8,6 +8,7 @@ use App\Model\Classe;
 use App\Model\Section;
 use App\Model\Student;
 use App\Model\User;
+use App\Model\VisitorStudent;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -75,6 +76,10 @@ class StudentAdmission
             }
 
             $this->recordClass($student, $student->session_id, $by);
+
+            if (! empty($data['enquiry_id'])) {
+                VisitorStudent::query()->whereKey($data['enquiry_id'])->update(['student_id' => $student->id, 'updated_by' => $by->id]);
+            }
 
             return $student;
         });

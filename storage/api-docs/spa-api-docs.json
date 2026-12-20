@@ -222,6 +222,229 @@
                 }
             }
         },
+        "/enquiries": {
+            "get": {
+                "tags": [
+                    "Enquiries"
+                ],
+                "summary": "Admission enquiries, newest visit first",
+                "operationId": "listEnquiries",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Child's or father's name, phone, email or previous school",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name",
+                                "date_of_visiting",
+                                "-date_of_visiting"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[class_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "waiting",
+                                "admitted"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EnquiryListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Enquiries"
+                ],
+                "summary": "Record an admission enquiry",
+                "operationId": "addEnquiry",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EnquiryInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EnquiryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/enquiries/{enquiry}": {
+            "get": {
+                "tags": [
+                    "Enquiries"
+                ],
+                "summary": "One admission enquiry",
+                "operationId": "showEnquiry",
+                "parameters": [
+                    {
+                        "name": "enquiry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EnquiryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No such enquiry"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Enquiries"
+                ],
+                "summary": "Change an admission enquiry",
+                "operationId": "updateEnquiry",
+                "parameters": [
+                    {
+                        "name": "enquiry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EnquiryInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EnquiryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Enquiries"
+                ],
+                "summary": "Delete an admission enquiry",
+                "description": "An admitted student stays; only the enquiry note goes.",
+                "operationId": "deleteEnquiry",
+                "parameters": [
+                    {
+                        "name": "enquiry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
         "/guardians": {
             "get": {
                 "tags": [
@@ -1464,6 +1687,215 @@
                     "data"
                 ]
             },
+            "Enquiry": {
+                "type": "object",
+                "description": "`student` is set once the child is admitted from this enquiry.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "father_name": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string"
+                    },
+                    "class": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "date_of_visiting": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "place_of_birth": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "religion": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_school": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "seeking_class": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "student": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "father_name",
+                    "gender",
+                    "class",
+                    "phone",
+                    "email",
+                    "date_of_visiting",
+                    "date_of_birth",
+                    "place_of_birth",
+                    "religion",
+                    "address",
+                    "last_school",
+                    "seeking_class",
+                    "remarks",
+                    "student"
+                ]
+            },
+            "EnquiryInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "father_name": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "Male",
+                            "Female"
+                        ]
+                    },
+                    "class_id": {
+                        "type": "integer",
+                        "description": "The class they want"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "date_of_visiting": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "place_of_birth": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "religion": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_school": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "seeking_class": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 32
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "name",
+                    "father_name",
+                    "gender",
+                    "class_id",
+                    "phone",
+                    "date_of_visiting"
+                ]
+            },
+            "EnquiryListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Enquiry"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "EnquiryResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Enquiry"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "Guardian": {
                 "type": "object",
                 "properties": {
@@ -2086,6 +2518,11 @@
                         "nullable": true,
                         "minimum": 0
                     },
+                    "enquiry_id": {
+                        "type": "integer",
+                        "description": "Admitting only: the admission enquiry this admission comes from",
+                        "nullable": true
+                    },
                     "additional_fees": {
                         "type": "array",
                         "items": {
@@ -2608,6 +3045,10 @@
         {
             "name": "Guardians",
             "description": "Parents and other guardians"
+        },
+        {
+            "name": "Enquiries",
+            "description": "Admission enquiries from families"
         }
     ]
 }
