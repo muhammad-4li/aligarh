@@ -41,8 +41,8 @@ export const navigation: NavGroup[] = [
       { label: 'Admission enquiries', icon: UserPlus, permission: 'visitors.index', to: { name: 'enquiries' } },
       { label: 'Students', icon: GraduationCap, permission: 'students.index', to: { name: 'students' } },
       { label: 'Guardians', icon: Users, permission: 'guardian.index', to: { name: 'guardians' } },
-      { label: 'Teachers', icon: Presentation, permission: 'teacher.index', legacy: '/teacher' },
-      { label: 'Employees', icon: BriefcaseBusiness, permission: 'employee.index', legacy: '/employee' },
+      { label: 'Teachers', icon: Presentation, permission: 'teacher.index', to: { name: 'teachers' } },
+      { label: 'Employees', icon: BriefcaseBusiness, permission: 'employee.index', to: { name: 'employees' } },
     ],
   },
   {

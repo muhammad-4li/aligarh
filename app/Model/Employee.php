@@ -12,7 +12,8 @@ class Employee extends Model
 
 	public function user()
 	{
-		return $this->morphOne('App\Model\User', 'userable');
+		// Users point at their staff record with user_type and foreign_id (there is no userable morph; B30).
+		return $this->hasOne('App\Model\User', 'foreign_id')->where('user_type', 'employee');
 	}
 
 	public function scopeHaveCellNo($query)

@@ -10,6 +10,10 @@ class Subject extends Model
 		'default_attributes' => 'array',
 	];
 
+	public function Classe(){
+		return $this->belongsTo('App\Model\Classe', 'class_id');
+	}
+
 	public function Teacher(){
 		return $this->belongsTo('App\Model\Teacher');
 	}

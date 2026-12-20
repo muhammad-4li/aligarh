@@ -163,7 +163,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.4d | Guardians: list with search and "with a child studying" filter, profile with children and the family's monthly fee total, invoices of all children, add and edit dialog, "Admit a child" with the guardian filled in | | ✅ | ✅ | ✅ | ✅ |
 | 6.4e | Admission enquiries: list (not admitted yet first), details page, record/edit dialog, delete with a check, and "Admit" that opens the admission form filled in from the enquiry and links the two | | ✅ | ✅ | ✅ | ✅ |
 | 6.4f | Student ID card: front and back at bank-card size in the school colours, QR code and GR barcode, print or download a picture | | ✅ | ✅ | ✅ | ✅ |
-| 6.5 | Teachers, employees | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.5 | Teachers and employees, one set of screens for both: list with search and gender filter, profile (details, login status, and for teachers the classes, sections and subjects they teach), add and edit form with photo; changing the email also changes the login email | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ✅ | ✅ | ✅ | ✅ |
 | 6.6 | Attendance and leave | `students_attendance`, `teachers_attendance`, `employees_attendance`, `attendance_leave`, `edit_attendance_leave` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.7 | Timetable | `routines`, `edit_routine` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.8 | Exams, results, quizzes, exam reports | `exam`, `edit_exam`, `manage_result`, `bulk_make_result`, `make_transcript`, `quiz`, `edit_quiz`, quiz results, `exam_report` | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -188,6 +188,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | B29 | Subjects had no teacher relation in the model, so the subject teacher could not be loaded with it | Legacy model | ✅ 6.3 |
 | B28 | A school's module list holds the main permissions only (e.g. "Students Edit"), so the parts they depend on (`students.edit.post`, `fee.create.store`) and the ID card (`students.card`, not in the list at all) were refused to every user except developers: saving a student edit, creating an invoice and printing an ID card returned "permission denied". Now the parts of an allowed permission are allowed too, saving module settings no longer strips them from roles, and "Students ID Card" is in the module list. Worth checking on the live server whether schools saw this | Legacy permissions | ✅ upgrade branch (6.4f); for master on `fix/module-dependency-permissions` |
 | B27 | Certificates were saved and shown as raw HTML, so a script pasted into one would run for every user who opened it | Legacy certificates | ✅ new API (6.4b-2) |
+| B30 | Teachers and employees linked to their login through columns that do not exist (`userable_type`, `userable_id`), so saving a teacher or employee with a login in the classic edit failed. The models now use `user_type` and `foreign_id`, which is how logins are stored. Worth checking on master too | Legacy models | ✅ upgrade branch (6.5) |
 | B26 | The new list and profile showed Edit only for `students.edit.post`, which is not on the list of permissions a school can use, so Edit was hidden | SPA (6.4a/b) | ✅ 6.4c |
 
 ## Phase 7: Cutover and clean-up
@@ -225,3 +226,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 6.4d | Guardians in the new UI (`/app/guardians`); the menu item now opens it. Student pages link to the new guardian profile. |
 | 2026-12-21 | 6.4c | Admit and edit forms in the new UI (`/app/students/new`, `/app/students/{id}/edit`), with photo upload, guardian quick add and the classes lookup now giving the GR prefix parts. D16, B24 to B26. |
 | 2026-12-21 | 6.4b | New student profile at `/app/students/{id}`: leaving the school, fee invoices and the printable admission form. Certificates, parent interview, edit and admit still open the classic screens. D15 recorded. |
+| 2026-12-21 | 6.5 | Teachers and employees in the new UI (`/app/teachers`, `/app/employees`); both menu items now open it. B30 fixed in the models. |

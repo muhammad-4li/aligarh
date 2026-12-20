@@ -15,6 +15,8 @@ use App\Http\Controllers\Spa\V1\Students\CertificateController;
 use App\Http\Controllers\Spa\V1\Students\ParentInterviewController;
 use App\Http\Controllers\Spa\V1\Students\StudentController;
 use App\Http\Controllers\Spa\V1\MeController;
+use App\Http\Controllers\Spa\V1\Staff\EmployeeController;
+use App\Http\Controllers\Spa\V1\Staff\TeacherController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -138,5 +140,35 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('role:Developer')->name('academic-sessions.index');
         Route::post('academic-sessions', [AcademicSessionController::class, 'store'])
             ->middleware('role:Developer')->name('academic-sessions.store');
+
+        Route::get('teachers', [TeacherController::class, 'index'])
+            ->middleware('permission.route:teacher.index')->name('teachers.index');
+        Route::post('teachers', [TeacherController::class, 'store'])
+            ->middleware('permission.route:teacher.add')->name('teachers.store');
+        Route::get('teachers/{id}', [TeacherController::class, 'show'])->whereNumber('id')
+            ->middleware('permission.route:teacher.profile')->name('teachers.show');
+        Route::put('teachers/{id}', [TeacherController::class, 'update'])->whereNumber('id')
+            ->middleware('permission.route:teacher.edit')->name('teachers.update');
+        Route::get('teachers/{id}/photo', [TeacherController::class, 'photo'])->whereNumber('id')
+            ->middleware('permission.route:teacher.index')->name('teachers.photo');
+        Route::post('teachers/{id}/photo', [TeacherController::class, 'uploadPhoto'])->whereNumber('id')
+            ->middleware('permission.route:teacher.edit,teacher.add')->name('teachers.photo.upload');
+        Route::delete('teachers/{id}/photo', [TeacherController::class, 'removePhoto'])->whereNumber('id')
+            ->middleware('permission.route:teacher.edit')->name('teachers.photo.remove');
+
+        Route::get('employees', [EmployeeController::class, 'index'])
+            ->middleware('permission.route:employee.index')->name('employees.index');
+        Route::post('employees', [EmployeeController::class, 'store'])
+            ->middleware('permission.route:employee.add')->name('employees.store');
+        Route::get('employees/{id}', [EmployeeController::class, 'show'])->whereNumber('id')
+            ->middleware('permission.route:employee.profile')->name('employees.show');
+        Route::put('employees/{id}', [EmployeeController::class, 'update'])->whereNumber('id')
+            ->middleware('permission.route:employee.edit')->name('employees.update');
+        Route::get('employees/{id}/photo', [EmployeeController::class, 'photo'])->whereNumber('id')
+            ->middleware('permission.route:employee.index')->name('employees.photo');
+        Route::post('employees/{id}/photo', [EmployeeController::class, 'uploadPhoto'])->whereNumber('id')
+            ->middleware('permission.route:employee.edit,employee.add')->name('employees.photo.upload');
+        Route::delete('employees/{id}/photo', [EmployeeController::class, 'removePhoto'])->whereNumber('id')
+            ->middleware('permission.route:employee.edit')->name('employees.photo.remove');
     });
 });

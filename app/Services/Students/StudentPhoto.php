@@ -5,7 +5,7 @@ namespace App\Services\Students;
 use App\Model\Student;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
+use App\Support\ResizedJpeg;
 
 /**
  * Saves a student's photo in the school's storage. Phone photos are large, so the picture is
@@ -17,32 +17,7 @@ class StudentPhoto
 
     public function save(Student $student, UploadedFile $file): void
     {
-        $image = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
-        if ($image === false) {
-            throw new RuntimeException('The file is not a picture we can read.');
-        }
-
-        $image = $this->upright($image, $file);
-        $width = imagesx($image);
-        $height = imagesy($image);
-        $scale = min(1, self::MAX_SIDE / max($width, $height));
-
-        if ($scale < 1) {
-            $resized = imagescale($image, (int) round($width * $scale), (int) round($height * $scale), IMG_BICUBIC);
-            imagedestroy($image);
-            $image = $resized;
-        }
-
-        // Transparent PNGs get a white background instead of black.
-        $canvas = imagecreatetruecolor(imagesx($image), imagesy($image));
-        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
-        imagecopy($canvas, $image, 0, 0, 0, 0, imagesx($image), imagesy($image));
-        imagedestroy($image);
-
-        ob_start();
-        imagejpeg($canvas, null, 85);
-        $jpeg = (string) ob_get_clean();
-        imagedestroy($canvas);
+        $jpeg = ResizedJpeg::from($file, self::MAX_SIDE);
 
         $this->deleteFile($student);
         $path = 'students/' . $student->id . '.jpg';
@@ -62,30 +37,5 @@ class StudentPhoto
         if ($student->image_dir && Storage::exists($student->image_dir)) {
             Storage::delete($student->image_dir);
         }
-    }
-
-    /** Turns phone photos the right way up, using the camera's orientation tag. */
-    private function upright(\GdImage $image, UploadedFile $file): \GdImage
-    {
-        if (! function_exists('exif_read_data') || ! in_array($file->getMimeType(), ['image/jpeg', 'image/jpg'], true)) {
-            return $image;
-        }
-
-        $orientation = (int) (@exif_read_data($file->getRealPath())['Orientation'] ?? 1);
-        $angle = match ($orientation) {
-            3 => 180,
-            6 => -90,
-            8 => 90,
-            default => 0,
-        };
-
-        if ($angle === 0) {
-            return $image;
-        }
-
-        $rotated = imagerotate($image, $angle, 0);
-        imagedestroy($image);
-
-        return $rotated;
     }
 }
