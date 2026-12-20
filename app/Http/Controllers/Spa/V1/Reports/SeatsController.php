@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Spa\V1\Reports;
 use App\Http\Controllers\Controller;
 use App\Model\AcademicSession;
 use App\Model\Classe;
-use App\Model\Section;
+use App\Model\Student;
 use App\OpenApi\Spa\SeatsReportResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,11 +24,21 @@ class SeatsController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $session = AcademicSession::query()->findOrFail($request->user()->academic_session);
+        // One grouped count per figure for all sections at once (the classic report ran 9 queries per section).
+        $counts = [];
+        foreach (['regular', 'discounted'] as $kind) {
+            foreach (['before', 'admitted', 'left', 'now'] as $when) {
+                $counts[$kind][$when] = $this->countBySection($session, $kind, $when);
+            }
+        }
+        $studying = Student::query()->active()->whereNotNull('section_id')
+            ->selectRaw('section_id, count(*) as aggregate')->groupBy('section_id')->pluck('aggregate', 'section_id');
+
         $rows = [];
         foreach (Classe::query()->orderBy('numeric_name')->with('Section')->get() as $class) {
             foreach ($class->Section as $section) {
-                $count = fn (string $kind, string $when) => $this->count($section, $session, $kind, $when);
-                $current = $section->Students()->active()->count();
+                $count = fn (string $kind, string $when) => (int) ($counts[$kind][$when][$section->id] ?? 0);
+                $current = (int) ($studying[$section->id] ?? 0);
                 $rows[] = [
                     'class' => ['id' => $class->id, 'name' => $class->name],
                     'section' => ['id' => $section->id, 'name' => $section->name, 'nick_name' => $section->nick_name],
@@ -44,9 +54,10 @@ class SeatsController extends Controller
         return response()->json(['data' => ['session' => ['id' => $session->id, 'title' => $session->title], 'rows' => $rows]]);
     }
 
-    private function count(Section $section, AcademicSession $session, string $kind, string $when): int
+    /** @return \Illuminate\Support\Collection<int, int> students per section id */
+    private function countBySection(AcademicSession $session, string $kind, string $when)
     {
-        $query = $section->Students();
+        $query = Student::query()->whereNotNull('section_id');
         $kind === 'regular' ? $query->withOutDiscount() : $query->withDiscount();
 
         $query = match ($when) {
@@ -56,6 +67,6 @@ class SeatsController extends Controller
             'now' => $query->active(),
         };
 
-        return $query->count();
+        return $query->selectRaw('section_id, count(*) as aggregate')->groupBy('section_id')->pluck('aggregate', 'section_id');
     }
 }

@@ -65,7 +65,7 @@
   --secondary: #eef2f7;
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --muted-foreground: #5c6b80; /* 4.9:1 on --muted, so small grey text passes WCAG AA (7.3) */
   --border: #e2e8f0;
   --input: #cbd5e1;
   --ring: #0284c7;
@@ -188,5 +188,17 @@
   .tabular-nums,
   table {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 7.3: people who ask their device for less motion get near-instant transitions and no spinning. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
