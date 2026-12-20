@@ -94,6 +94,11 @@ class AdminApiTest extends TenantTestCase
         $this->actingAs($this->developer());
         $this->putJson($this->url('roles/3'), ['permissions' => ['library.index'], 'apply_to_all_roles' => true])->assertOk();
         $this->assertSame(1, $this->db()->table('role_has_permissions')->where('role_id', 4)->count());
-        $this->assertSame(227, $this->db()->table('role_has_permissions')->where('role_id', 1)->count());
+        $this->assertSame($this->db()->table('permissions')->count(), $this->db()->table('role_has_permissions')->where('role_id', 1)->count());
+    }
+
+    public function test_spa_and_print_routes_are_not_permissions(): void
+    {
+        $this->assertSame(0, $this->db()->table('permissions')->where(fn ($query) => $query->where('name', 'like', 'spa.%')->orWhere('name', 'like', 'print.%'))->count());
     }
 }

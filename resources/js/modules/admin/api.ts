@@ -1,6 +1,9 @@
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
-import type { PermissionGroup, RoleDetail, RoleSummary, StaffUser, StaffUserInput, StaffUserOptions, StaffUserUpdate } from './types'
+import type {
+  AlertSetting, GeneralSettingsInput, IntegrationSettingsInput, ModuleSettings, PermissionGroup, RoleDetail, RoleSummary, SchoolSettings,
+  StaffUser, StaffUserInput, StaffUserOptions, StaffUserUpdate,
+} from './types'
 
 export async function listUsers(params: ListParams): Promise<Paginated<StaffUser>> {
   const { data } = await http.get<Paginated<StaffUser>>('/users', { params: listQuery({ ...params }) })
@@ -39,5 +42,47 @@ export async function getPermissionCatalogue(): Promise<PermissionGroup[]> {
 
 export async function saveRole(id: number | null, payload: { name?: string; permissions: string[]; apply_to_all_roles?: boolean }): Promise<RoleDetail> {
   const { data } = id ? await http.put<ApiResource<RoleDetail>>(`/roles/${id}`, payload) : await http.post<ApiResource<RoleDetail>>('/roles', payload)
+  return data.data
+}
+
+export async function getSettings(): Promise<SchoolSettings> {
+  const { data } = await http.get<ApiResource<SchoolSettings>>('/settings')
+  return data.data
+}
+
+export async function saveGeneralSettings(payload: GeneralSettingsInput): Promise<SchoolSettings> {
+  const { data } = await http.put<ApiResource<SchoolSettings>>('/settings/general', payload)
+  return data.data
+}
+
+export async function uploadLogo(logo: File): Promise<SchoolSettings> {
+  const body = new FormData()
+  body.append('logo', logo)
+  const { data } = await http.post<ApiResource<SchoolSettings>>('/settings/logo', body)
+  return data.data
+}
+
+export async function removeLogo(): Promise<SchoolSettings> {
+  const { data } = await http.delete<ApiResource<SchoolSettings>>('/settings/logo')
+  return data.data
+}
+
+export async function saveIntegrations(payload: IntegrationSettingsInput): Promise<SchoolSettings> {
+  const { data } = await http.put<ApiResource<SchoolSettings>>('/settings/integrations', payload)
+  return data.data
+}
+
+export async function saveAlerts(alerts: Array<Pick<AlertSetting, 'id' | 'mail' | 'sms' | 'whatsapp'>>): Promise<SchoolSettings> {
+  const { data } = await http.put<ApiResource<SchoolSettings>>('/settings/notifications', { alerts })
+  return data.data
+}
+
+export async function getModuleSettings(): Promise<ModuleSettings> {
+  const { data } = await http.get<ApiResource<ModuleSettings>>('/settings/modules')
+  return data.data
+}
+
+export async function saveModuleSettings(permissions: string[]): Promise<ModuleSettings> {
+  const { data } = await http.put<ApiResource<ModuleSettings>>('/settings/modules', { permissions })
   return data.data
 }

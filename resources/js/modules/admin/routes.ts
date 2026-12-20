@@ -8,4 +8,5 @@ export const adminRoutes: RouteRecordRaw[] = [
     path: 'roles/:id(\\d+)', name: 'role', component: () => import('./pages/RoleFormPage.vue'),
     props: (route) => ({ id: Number(route.params.id) }), meta: { title: 'Role', permission: 'roles.index', navName: 'roles' },
   },
+  { path: 'settings', name: 'settings', component: () => import('./pages/SettingsPage.vue'), meta: { title: 'System settings', permission: 'system-setting.index' } },
 ]

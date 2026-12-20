@@ -6,6 +6,7 @@ use App\Http\Controllers\Spa\Print\FeeReportPrintController;
 use App\Http\Controllers\Spa\Print\ReportPrintController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
 use App\Http\Controllers\Spa\V1\Admin\RoleController;
+use App\Http\Controllers\Spa\V1\Admin\SettingsController;
 use App\Http\Controllers\Spa\V1\Admin\UserController;
 use App\Http\Controllers\Spa\V1\Communication\MessageController;
 use App\Http\Controllers\Spa\V1\Communication\MessageLogController;
@@ -82,6 +83,7 @@ Route::prefix('print')->name('print.')->middleware(['auth', 'auth.active'])->gro
         ->middleware('permission.route:fee.bulk.print.invoice')->name('fees.invoices');
     Route::get('fees/family-chalan/{guardian}', [FeePrintController::class, 'familyChalan'])->whereNumber('guardian')
         ->middleware('permission.route:fee.group.chalan.print')->name('fees.family-chalan');
+    Route::get('system-invoices', [ReportPrintController::class, 'systemInvoices'])->middleware('permission.route:system-setting.print.invoice.history')->name('system-invoices');
     Route::get('seats-report', [ReportPrintController::class, 'seats'])->middleware('permission.route:seatsreport')->name('seats');
     Route::get('fees/reports/receipts', [FeeReportPrintController::class, 'receipts'])
         ->middleware('permission.route:fee-collection-reports.fee.receipts.statment')->name('fees.reports.receipts');
@@ -384,5 +386,15 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('roles/{id}', [RoleController::class, 'show'])->whereNumber('id')->middleware('permission.route:roles.index')->name('roles.show');
         Route::post('roles', [RoleController::class, 'store'])->middleware('permission.route:roles.create')->name('roles.store');
         Route::put('roles/{id}', [RoleController::class, 'update'])->whereNumber('id')->middleware('permission.route:roles.edit')->name('roles.update');
+
+        // System settings (6.13c)
+        Route::get('settings', [SettingsController::class, 'show'])->middleware('permission.route:system-setting.index')->name('settings.show');
+        Route::put('settings/general', [SettingsController::class, 'general'])->middleware('permission.route:system-setting.update')->name('settings.general');
+        Route::post('settings/logo', [SettingsController::class, 'uploadLogo'])->middleware('permission.route:system-setting.update')->name('settings.logo.upload');
+        Route::delete('settings/logo', [SettingsController::class, 'removeLogo'])->middleware('permission.route:system-setting.update')->name('settings.logo.remove');
+        Route::put('settings/integrations', [SettingsController::class, 'integrations'])->middleware('permission.route:system-setting.update')->name('settings.integrations');
+        Route::put('settings/notifications', [SettingsController::class, 'notifications'])->middleware('permission.route:system-setting.notification.settings')->name('settings.notifications');
+        Route::get('settings/modules', [SettingsController::class, 'moduleSettings'])->middleware('permission.route:system-setting.module.permissions')->name('settings.modules');
+        Route::put('settings/modules', [SettingsController::class, 'updateModules'])->middleware('permission.route:system-setting.module.permissions')->name('settings.modules.update');
     });
 });

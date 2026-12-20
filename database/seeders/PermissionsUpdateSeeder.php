@@ -24,8 +24,9 @@ class PermissionsUpdateSeeder extends Seeder
         // Get all route names, excluding ignored ones
         $routePermissions = collect(Route::getRoutes())
             ->filter(fn ($route) => !is_null($route->getName()) && !in_array($route->getName(), $ignored))
-            // New SPA API routes (spa.*) reuse the legacy permission names; they are not permissions themselves.
-            ->reject(fn ($route) => $route->getName() === 'spa' || str_starts_with($route->getName(), 'spa.'))
+            // New SPA API routes (spa.*) and print pages (print.*) reuse the legacy permission names;
+            // they are not permissions themselves.
+            ->reject(fn ($route) => $route->getName() === 'spa' || str_starts_with($route->getName(), 'spa.') || str_starts_with($route->getName(), 'print.'))
             ->map(fn($route) => $route->getName())
             ->toArray();
 

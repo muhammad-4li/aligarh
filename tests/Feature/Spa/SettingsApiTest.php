@@ -1,0 +1,109 @@
+<?php
+
+namespace Tests\Feature\Spa;
+
+use App\Model\Landloard\Tenant;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Tests\TenantTestCase;
+
+/** System settings through the new API, saved in the same shape as the classic screen saves them. */
+class SettingsApiTest extends TenantTestCase
+{
+    private array $general = [
+        'name' => 'Aligarh Grammar School', 'title' => 'Campus II', 'address' => '12 Main Road, Karachi',
+        'contact_name' => 'Office', 'contact_no' => '02134567890', 'contact_email' => 'office@demo.test',
+        'bank_name' => 'Meezan Bank', 'bank_address' => 'Gulshan Branch', 'bank_account_no' => 'PK00MEZN0001',
+        'chalan_term_and_Condition' => 'Fees are not refundable.', 'show_chalan_terms' => true, 'show_bank_copy' => false,
+        'show_chalan_barcode' => true, 'percentage_decimal_places' => 1,
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs($this->developer());
+    }
+
+    private function url(string $path): string
+    {
+        return $this->tenantUrl('spa-api/v1/' . $path);
+    }
+
+    private function info(): array
+    {
+        return Tenant::query()->findOrFail('demo')->system_info;
+    }
+
+    private function setInfo(array $info): void
+    {
+        // tenancy() keeps the tenant it already initialized, so change that instance.
+        $tenant = tenancy()->tenant;
+        $tenant->system_info = $info;
+        $tenant->save();
+    }
+
+    public function test_general_settings_are_saved_as_the_classic_screen_saves_them(): void
+    {
+        $before = $this->info();
+        $this->post($this->tenantUrl('system-setting/update'), ['email' => $this->general['contact_email']] + $this->general)->assertRedirect();
+        $classic = $this->info()['general'];
+
+        $this->setInfo($before);
+        $this->putJson($this->url('settings/general'), $this->general)->assertOk()
+            ->assertJsonPath('data.general.name', 'Aligarh Grammar School')->assertJsonPath('data.general.show_bank_copy', false);
+        $this->assertEquals($classic, $this->info()['general']);
+
+        $this->putJson($this->url('settings/general'), ['name' => ''] + $this->general)->assertUnprocessable()->assertJsonValidationErrors('name');
+    }
+
+    public function test_secrets_are_never_sent_back_and_an_empty_one_keeps_what_is_saved(): void
+    {
+        $info = $this->info();
+        $info['sms'] = ['provider' => 'lifetimesms', 'url' => 'https://sms.test/send', 'api_token' => 'TOKEN-123', 'api_secret' => 'SECRET-456', 'sender' => 'Aligarh'];
+        $this->setInfo($info);
+
+        $response = $this->getJson($this->url('settings'))->assertOk()
+            ->assertJsonPath('data.integrations.sms.has_api_token', true)->assertJsonPath('data.integrations.smtp.has_password', false);
+        $this->assertStringNotContainsString('TOKEN-123', $response->getContent());
+        $this->assertStringNotContainsString('SECRET-456', $response->getContent());
+
+        $this->putJson($this->url('settings/integrations'), ['sms' => ['provider' => 'lifetimesms', 'url' => 'https://sms.test/v2', 'api_token' => '', 'api_secret' => 'NEW-SECRET', 'sender' => 'School']])->assertOk();
+        $sms = $this->info()['sms'];
+        $this->assertSame(['TOKEN-123', 'NEW-SECRET', 'https://sms.test/v2', 'School'], [$sms['api_token'], $sms['api_secret'], $sms['url'], $sms['sender']]);
+
+        $this->putJson($this->url('settings/integrations'), ['sms' => ['sender' => 'has space']])->assertUnprocessable()->assertJsonValidationErrors('sms.sender');
+    }
+
+    public function test_alerts_logo_and_modules(): void
+    {
+        $alerts = $this->getJson($this->url('settings'))->assertOk()->json('data.alerts');
+        $this->assertSame('Messages', collect($alerts)->firstWhere('name', 'send_msg')['label']);
+        $id = collect($alerts)->firstWhere('name', 'send_msg')['id'];
+        $this->putJson($this->url('settings/notifications'), ['alerts' => [['id' => $id, 'mail' => false, 'sms' => true, 'whatsapp' => false]]])->assertOk();
+        $this->assertSame(1, (int) DB::connection('tenant')->table('notifications_settings')->where('id', $id)->value('sms'));
+
+        Storage::fake('public');
+        $this->post($this->url('settings/logo'), ['logo' => UploadedFile::fake()->image('logo.png', 80, 80)->size(20)], ['Accept' => 'application/json'])
+            ->assertOk()->assertJsonPath('data.general.logo_url', fn ($url) => str_contains((string) $url, 'system-setting/logo'));
+        Storage::disk('public')->assertExists('logo_demo.png');
+        $this->deleteJson($this->url('settings/logo'))->assertOk()->assertJsonPath('data.general.logo_url', null);
+        Storage::disk('public')->assertMissing('logo_demo.png');
+
+        // Switching a module off takes its permissions away from every role but Developer.
+        $all = collect($this->getJson($this->url('settings/modules'))->assertOk()->json('data.groups'))->flatMap(fn ($group) => array_column($group['permissions'], 'name'));
+        $this->putJson($this->url('settings/modules'), ['permissions' => $all->reject(fn ($name) => str_starts_with($name, 'library.'))->values()->all()])->assertOk();
+        $admin = DB::connection('tenant')->table('role_has_permissions')->join('permissions', 'permissions.id', '=', 'permission_id')->where('role_id', 2);
+        $this->assertSame(0, (clone $admin)->where('permissions.name', 'like', 'library.%')->count());
+        $this->assertSame(0, $this->getJson($this->url('settings/modules'))->collect('data.allowed')->filter(fn ($name) => str_starts_with($name, 'library.'))->count());
+        $this->putJson($this->url('settings/modules'), ['permissions' => ['made.up']])->assertUnprocessable();
+    }
+
+    public function test_each_part_needs_its_permission(): void
+    {
+        $this->actingAs($this->userWithPermissions(['system-setting.index']));
+        $this->getJson($this->url('settings'))->assertOk();
+        $this->putJson($this->url('settings/general'), $this->general)->assertForbidden();
+        $this->getJson($this->url('settings/modules'))->assertForbidden();
+    }
+}

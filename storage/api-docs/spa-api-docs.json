@@ -649,6 +649,252 @@
                 }
             }
         },
+        "/settings": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "The school's settings",
+                "operationId": "schoolSettings",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/settings/general": {
+            "put": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Save the school's details and print-out options",
+                "operationId": "updateGeneralSettings",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GeneralSettingsInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/settings/logo": {
+            "post": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Upload the school logo",
+                "description": "multipart/form-data with `logo` (JPG or PNG, 100 KB at most).",
+                "operationId": "uploadLogo",
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Remove the school logo",
+                "operationId": "removeLogo",
+                "responses": {
+                    "200": {
+                        "description": "Removed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/settings/integrations": {
+            "put": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Save the email, SMS and WhatsApp connections",
+                "description": "An empty password, token or secret keeps the one saved.",
+                "operationId": "updateIntegrationSettings",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IntegrationSettingsInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/settings/notifications": {
+            "put": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Choose which alerts go by email, SMS or WhatsApp",
+                "operationId": "updateNotificationSettings",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NotificationSettingsInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/settings/modules": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Every permission by module, and which ones the school uses",
+                "operationId": "moduleSettings",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModuleSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Choose which modules the school uses",
+                "description": "Roles lose permissions that are switched off, as on the classic screen.",
+                "operationId": "updateModuleSettings",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModuleSettingsInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModuleSettingsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/users": {
             "get": {
                 "tags": [
@@ -6623,6 +6869,60 @@
                     "data"
                 ]
             },
+            "AlertSetting": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "mail": {
+                        "type": "boolean"
+                    },
+                    "sms": {
+                        "type": "boolean"
+                    },
+                    "whatsapp": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "label",
+                    "mail",
+                    "sms",
+                    "whatsapp"
+                ]
+            },
+            "AlertSettingInput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "mail": {
+                        "type": "boolean"
+                    },
+                    "sms": {
+                        "type": "boolean"
+                    },
+                    "whatsapp": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "mail",
+                    "sms",
+                    "whatsapp"
+                ]
+            },
             "AttendanceDay": {
                 "type": "object",
                 "description": "One group's attendance today. `marked` 0 means attendance is not taken yet.",
@@ -8419,6 +8719,142 @@
                     "data"
                 ]
             },
+            "GeneralSettings": {
+                "type": "object",
+                "description": "The school's details as printed on challans, reports and the sign-in page.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contact_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contact_email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "bank_name": {
+                        "type": "string"
+                    },
+                    "bank_address": {
+                        "type": "string"
+                    },
+                    "bank_account_no": {
+                        "type": "string"
+                    },
+                    "chalan_term_and_Condition": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "show_chalan_terms": {
+                        "type": "boolean"
+                    },
+                    "show_bank_copy": {
+                        "type": "boolean"
+                    },
+                    "show_chalan_barcode": {
+                        "type": "boolean"
+                    },
+                    "percentage_decimal_places": {
+                        "type": "integer"
+                    },
+                    "logo_url": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "title",
+                    "address",
+                    "contact_name",
+                    "contact_no",
+                    "contact_email",
+                    "bank_name",
+                    "bank_address",
+                    "bank_account_no",
+                    "chalan_term_and_Condition",
+                    "show_chalan_terms",
+                    "show_bank_copy",
+                    "show_chalan_barcode",
+                    "percentage_decimal_places",
+                    "logo_url"
+                ]
+            },
+            "GeneralSettingsInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contact_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contact_email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "bank_name": {
+                        "type": "string"
+                    },
+                    "bank_address": {
+                        "type": "string"
+                    },
+                    "bank_account_no": {
+                        "type": "string"
+                    },
+                    "chalan_term_and_Condition": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "show_chalan_terms": {
+                        "type": "boolean"
+                    },
+                    "show_bank_copy": {
+                        "type": "boolean"
+                    },
+                    "show_chalan_barcode": {
+                        "type": "boolean"
+                    },
+                    "percentage_decimal_places": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "name",
+                    "title",
+                    "address",
+                    "bank_name",
+                    "bank_address",
+                    "bank_account_no",
+                    "show_chalan_terms",
+                    "show_bank_copy",
+                    "show_chalan_barcode",
+                    "percentage_decimal_places"
+                ]
+            },
             "GradeRow": {
                 "type": "object",
                 "properties": {
@@ -8867,6 +9303,41 @@
                     "id",
                     "title"
                 ]
+            },
+            "IntegrationSettings": {
+                "type": "object",
+                "description": "Passwords, tokens and secrets are never sent back; `has_…` says whether one is saved.",
+                "properties": {
+                    "smtp": {
+                        "$ref": "#/components/schemas/SmtpSettings"
+                    },
+                    "sms": {
+                        "$ref": "#/components/schemas/SmsSettings"
+                    },
+                    "whatsapp": {
+                        "$ref": "#/components/schemas/WhatsAppSettings"
+                    }
+                },
+                "required": [
+                    "smtp",
+                    "sms",
+                    "whatsapp"
+                ]
+            },
+            "IntegrationSettingsInput": {
+                "type": "object",
+                "description": "Send only the connections to change.",
+                "properties": {
+                    "smtp": {
+                        "$ref": "#/components/schemas/SmtpSettingsInput"
+                    },
+                    "sms": {
+                        "$ref": "#/components/schemas/SmsSettingsInput"
+                    },
+                    "whatsapp": {
+                        "$ref": "#/components/schemas/WhatsAppSettingsInput"
+                    }
+                }
             },
             "InterviewAnswer": {
                 "type": "object",
@@ -9637,6 +10108,53 @@
                     "data"
                 ]
             },
+            "ModuleSettings": {
+                "type": "object",
+                "description": "`allowed` = permissions of the modules the school uses.",
+                "properties": {
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PermissionGroup"
+                        }
+                    },
+                    "allowed": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "groups",
+                    "allowed"
+                ]
+            },
+            "ModuleSettingsInput": {
+                "type": "object",
+                "properties": {
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "permissions"
+                ]
+            },
+            "ModuleSettingsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/ModuleSettings"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "Money": {
                 "type": "string",
                 "description": "Money is a decimal string with two places, never a float.",
@@ -9933,6 +10451,20 @@
                     "data",
                     "meta",
                     "unread"
+                ]
+            },
+            "NotificationSettingsInput": {
+                "type": "object",
+                "properties": {
+                    "alerts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AlertSettingInput"
+                        }
+                    }
+                },
+                "required": [
+                    "alerts"
                 ]
             },
             "OpenMonth": {
@@ -10451,6 +10983,34 @@
                     "id",
                     "name",
                     "email"
+                ]
+            },
+            "PlanSettings": {
+                "type": "object",
+                "description": "Set by the system owner; read only here.",
+                "properties": {
+                    "student_capacity": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "validity": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "available_sms": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "sms_validity": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "student_capacity",
+                    "validity",
+                    "available_sms",
+                    "sms_validity"
                 ]
             },
             "PromotionInput": {
@@ -11072,6 +11632,50 @@
                     "data"
                 ]
             },
+            "SchoolSettings": {
+                "type": "object",
+                "properties": {
+                    "general": {
+                        "$ref": "#/components/schemas/GeneralSettings"
+                    },
+                    "plan": {
+                        "$ref": "#/components/schemas/PlanSettings"
+                    },
+                    "integrations": {
+                        "$ref": "#/components/schemas/IntegrationSettings"
+                    },
+                    "alerts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AlertSetting"
+                        }
+                    },
+                    "invoices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SystemInvoiceRow"
+                        }
+                    }
+                },
+                "required": [
+                    "general",
+                    "plan",
+                    "integrations",
+                    "alerts",
+                    "invoices"
+                ]
+            },
+            "SchoolSettingsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/SchoolSettings"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "SeatsCounts": {
                 "type": "object",
                 "description": "`before` = admitted before the session and still studying; `admitted` = admitted during it; `left` = left during it; `now` = studying now.",
@@ -11375,6 +11979,137 @@
                     "data",
                     "meta"
                 ]
+            },
+            "SmsSettings": {
+                "type": "object",
+                "properties": {
+                    "provider": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sender": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "has_api_token": {
+                        "type": "boolean"
+                    },
+                    "has_api_secret": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "provider",
+                    "url",
+                    "sender",
+                    "has_api_token",
+                    "has_api_secret"
+                ]
+            },
+            "SmsSettingsInput": {
+                "type": "object",
+                "description": "Empty api_token or api_secret keeps the one saved. The sender is 3 to 11 characters with no spaces.",
+                "properties": {
+                    "provider": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "api_token": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "api_secret": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sender": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "SmtpSettings": {
+                "type": "object",
+                "properties": {
+                    "mailer": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "host": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "port": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "from_address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "username": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "encryption": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "has_password": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "mailer",
+                    "host",
+                    "port",
+                    "from_address",
+                    "username",
+                    "encryption",
+                    "has_password"
+                ]
+            },
+            "SmtpSettingsInput": {
+                "type": "object",
+                "description": "An empty password keeps the one saved.",
+                "properties": {
+                    "mailer": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "host": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "port": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "from_address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "username": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "password": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "encryption": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
             },
             "StaffInput": {
                 "type": "object",
@@ -12765,6 +13500,35 @@
                     "data"
                 ]
             },
+            "SystemInvoiceRow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "month": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "5000.00"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "paid_on": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "month",
+                    "amount",
+                    "status",
+                    "paid_on"
+                ]
+            },
             "TeacherTimetable": {
                 "type": "object",
                 "properties": {
@@ -13150,6 +13914,63 @@
                     "amount",
                     "lines_count"
                 ]
+            },
+            "WhatsAppSettings": {
+                "type": "object",
+                "properties": {
+                    "provider": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "type": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "has_api_token": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "provider",
+                    "url",
+                    "phone_id",
+                    "type",
+                    "has_api_token"
+                ]
+            },
+            "WhatsAppSettingsInput": {
+                "type": "object",
+                "description": "An empty api_token keeps the one saved.",
+                "properties": {
+                    "provider": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "api_token": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "type": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
             }
         },
         "responses": {
@@ -13275,7 +14096,7 @@
         },
         {
             "name": "Administration",
-            "description": "Staff sign-ins and roles"
+            "description": "Staff sign-ins, roles and system settings"
         }
     ]
 }

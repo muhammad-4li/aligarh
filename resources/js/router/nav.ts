@@ -107,7 +107,7 @@ export const navigation: NavGroup[] = [
       { label: 'Academic sessions', icon: CalendarRange, permission: DEVELOPER, to: { name: 'academic-sessions' } },
       { label: 'Default fees', icon: SlidersHorizontal, permission: 'fee-scenario.index', to: { name: 'fee-scenario' } },
       { label: 'Exam grades', icon: BadgePercent, permission: 'exam-grades.index', to: { name: 'grades' } },
-      { label: 'System settings', icon: Settings, permission: 'system-setting.index', legacy: '/system-setting' },
+      { label: 'System settings', icon: Settings, permission: 'system-setting.index', to: { name: 'settings' } },
     ],
   },
 ]
