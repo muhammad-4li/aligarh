@@ -14,6 +14,7 @@ use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
 use App\Http\Controllers\Spa\V1\Exams\ExamController;
+use App\Http\Controllers\Spa\V1\Exams\MarksController;
 use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
 use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\CertificateController;
@@ -64,6 +65,7 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('lookups/guardians', [LookupController::class, 'guardians'])->name('lookups.guardians');
         Route::get('lookups/students', [LookupController::class, 'students'])->name('lookups.students');
         Route::get('lookups/employees', [LookupController::class, 'employees'])->name('lookups.employees');
+        Route::get('lookups/exams', [LookupController::class, 'exams'])->name('lookups.exams');
 
         Route::get('students', [StudentController::class, 'index'])
             ->middleware('permission.route:students.index')->name('students.index');
@@ -226,5 +228,16 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:exam.add')->name('exams.store');
         Route::put('exams/{id}', [ExamController::class, 'update'])->whereNumber('id')
             ->middleware('permission.route:exam.edit')->name('exams.update');
+        Route::get('exams/{exam}/marks', [MarksController::class, 'overview'])->whereNumber('exam')
+            ->middleware('permission.route:manage-result.index')->name('exams.marks.overview');
+        // Marks: those who could enter marks on either classic screen (one subject, or bulk).
+        Route::get('exams/{exam}/marks/{subject}', [MarksController::class, 'show'])->whereNumber(['exam', 'subject'])
+            ->middleware('permission.route:manage-result.make,manage-result.bulk.store')->name('exams.marks.show');
+        Route::put('exams/{exam}/marks/{subject}', [MarksController::class, 'save'])->whereNumber(['exam', 'subject'])
+            ->middleware('permission.route:manage-result.make,manage-result.bulk.store')->name('exams.marks.save');
+        Route::get('exams/{exam}/remarks', [MarksController::class, 'remarks'])->whereNumber('exam')
+            ->middleware('permission.route:manage-result.maketranscript')->name('exams.remarks.show');
+        Route::put('exams/{exam}/remarks', [MarksController::class, 'saveRemarks'])->whereNumber('exam')
+            ->middleware('permission.route:manage-result.maketranscript')->name('exams.remarks.save');
     });
 });

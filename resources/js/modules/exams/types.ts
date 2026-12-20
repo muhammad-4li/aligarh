@@ -24,3 +24,35 @@ export interface ExamInput {
   end_date: string
   active: boolean
 }
+
+export interface MarkPart {
+  name: string
+  marks: number
+}
+
+export interface ClassMarks {
+  exam: IdName
+  class: IdName
+  students: number
+  subjects: Array<IdName & { parts: MarkPart[]; total_marks: number; entered: number }>
+}
+
+export interface PartMark {
+  /** null when not entered yet. */
+  marks: number | null
+  present: boolean
+}
+
+export interface SubjectMarks {
+  exam: IdName
+  subject: IdName & { class_id: number }
+  parts: MarkPart[]
+  total_marks: number
+  saved: boolean
+  students: Array<{ id: number; name: string; gr_no: string | null; marks: PartMark[] | null; total: number | null }>
+}
+
+export interface ExamRemarks {
+  total_marks: number
+  students: Array<{ id: number; name: string; gr_no: string | null; obtained: number; percentage: number | null; remarks: string | null }>
+}

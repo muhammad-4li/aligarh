@@ -1588,6 +1588,250 @@
                 }
             }
         },
+        "/exams/{exam}/marks": {
+            "get": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "Where a class's marks stand: each examinable subject with how many students have marks",
+                "operationId": "classMarks",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "class_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClassMarksResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No active exam with this id in the session"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/exams/{exam}/marks/{subject}": {
+            "get": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "One subject's marks sheet for a class",
+                "operationId": "subjectMarks",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "subject",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubjectMarksResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No active exam or examinable subject with this id"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "Save one subject's marks for its class",
+                "description": "Every student of the class may be sent. A student whose parts are all empty (and not absent) has their result for this subject removed.",
+                "operationId": "saveSubjectMarks",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "subject",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubjectMarksInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved; the sheet as it now stands",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubjectMarksResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No active exam or examinable subject with this id"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/exams/{exam}/remarks": {
+            "get": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "A class's totals and each student's remarks",
+                "description": "Only students with marks in this exam are listed.",
+                "operationId": "examRemarks",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "class_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamRemarksResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No active exam with this id in the session"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "Save students' remarks",
+                "operationId": "saveExamRemarks",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExamRemarksInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamRemarksResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No active exam with this id in the session"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/guardians": {
             "get": {
                 "tags": [
@@ -1931,6 +2175,30 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/PersonOptionsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/lookups/exams": {
+            "get": {
+                "tags": [
+                    "Lookups"
+                ],
+                "summary": "Active exams of the academic session, by start date",
+                "operationId": "examOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdNameListResponse"
                                 }
                             }
                         }
@@ -4097,6 +4365,75 @@
                     "data"
                 ]
             },
+            "ClassMarks": {
+                "type": "object",
+                "description": "`students` is how many students the class has for this exam.",
+                "properties": {
+                    "exam": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "class": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "students": {
+                        "type": "integer"
+                    },
+                    "subjects": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClassMarksSubject"
+                        }
+                    }
+                },
+                "required": [
+                    "exam",
+                    "class",
+                    "students",
+                    "subjects"
+                ]
+            },
+            "ClassMarksResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/ClassMarks"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "ClassMarksSubject": {
+                "type": "object",
+                "description": "`entered` counts the students who have marks for the subject.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MarkPart"
+                        }
+                    },
+                    "total_marks": {
+                        "type": "integer"
+                    },
+                    "entered": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "parts",
+                    "total_marks",
+                    "entered"
+                ]
+            },
             "ClassOption": {
                 "type": "object",
                 "description": "A new GR number is gr_prefix + the section's gr_part + \"-\" + the number typed.",
@@ -4637,6 +4974,107 @@
                 "required": [
                     "data",
                     "kinds"
+                ]
+            },
+            "ExamRemarkInput": {
+                "type": "object",
+                "properties": {
+                    "student_id": {
+                        "type": "integer"
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 4096
+                    }
+                },
+                "required": [
+                    "student_id",
+                    "remarks"
+                ]
+            },
+            "ExamRemarkRow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "obtained": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "percentage": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_no",
+                    "obtained",
+                    "percentage",
+                    "remarks"
+                ]
+            },
+            "ExamRemarks": {
+                "type": "object",
+                "description": "`total_marks` adds up every subject with marks in the class.",
+                "properties": {
+                    "total_marks": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "students": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExamRemarkRow"
+                        }
+                    }
+                },
+                "required": [
+                    "total_marks",
+                    "students"
+                ]
+            },
+            "ExamRemarksInput": {
+                "type": "object",
+                "properties": {
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "remarks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExamRemarkInput"
+                        }
+                    }
+                },
+                "required": [
+                    "class_id",
+                    "remarks"
+                ]
+            },
+            "ExamRemarksResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/ExamRemarks"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "ExamResponse": {
@@ -5270,6 +5708,25 @@
                     "marks"
                 ]
             },
+            "MarksSubject": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "class_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "class_id"
+                ]
+            },
             "Me": {
                 "type": "object",
                 "description": "What the app needs after sign-in.",
@@ -5609,6 +6066,23 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "PartMark": {
+                "type": "object",
+                "description": "`marks` is null when not entered; an absent part counts 0.",
+                "properties": {
+                    "marks": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "present": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "marks",
+                    "present"
                 ]
             },
             "Period": {
@@ -6549,6 +7023,58 @@
                     "meta"
                 ]
             },
+            "StudentMarks": {
+                "type": "object",
+                "description": "`marks` follows the order of `parts`; null when the student has no marks yet.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "marks": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "$ref": "#/components/schemas/PartMark"
+                        }
+                    },
+                    "total": {
+                        "type": "number",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_no",
+                    "marks",
+                    "total"
+                ]
+            },
+            "StudentMarksInput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "marks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PartMark"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "marks"
+                ]
+            },
             "StudentProfile": {
                 "type": "object",
                 "description": "A student's profile. Dates are YYYY-MM-DD; `fees` is left out for users who cannot see fees.",
@@ -6846,6 +7372,76 @@
                     "name",
                     "book",
                     "examinable"
+                ]
+            },
+            "SubjectMarks": {
+                "type": "object",
+                "description": "`saved` is false until the first save; `parts` then come from the subject's usual mark parts (or one part of 100).",
+                "properties": {
+                    "exam": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "subject": {
+                        "$ref": "#/components/schemas/MarksSubject"
+                    },
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MarkPart"
+                        }
+                    },
+                    "total_marks": {
+                        "type": "integer"
+                    },
+                    "saved": {
+                        "type": "boolean"
+                    },
+                    "students": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StudentMarks"
+                        }
+                    }
+                },
+                "required": [
+                    "exam",
+                    "subject",
+                    "parts",
+                    "total_marks",
+                    "saved",
+                    "students"
+                ]
+            },
+            "SubjectMarksInput": {
+                "type": "object",
+                "properties": {
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MarkPart"
+                        }
+                    },
+                    "students": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StudentMarksInput"
+                        }
+                    }
+                },
+                "required": [
+                    "parts",
+                    "students"
+                ]
+            },
+            "SubjectMarksResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/SubjectMarks"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "SubjectResponse": {

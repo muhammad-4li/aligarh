@@ -52,7 +52,7 @@ export const navigation: NavGroup[] = [
       { label: 'Subjects', icon: BookOpen, permission: 'manage-subjects.index', to: { name: 'subjects' } },
       { label: 'Timetable', icon: CalendarClock, permission: 'routines.index', to: { name: 'timetable' } },
       { label: 'Exams', icon: ClipboardList, permission: 'exam.index', to: { name: 'exams' } },
-      { label: 'Results', icon: Award, permission: 'manage-result.index', legacy: '/manage-result' },
+      { label: 'Results', icon: Award, permission: 'manage-result.index', to: { name: 'results' } },
       { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', legacy: '/quizzes' },
       { label: 'Promotions', icon: ArrowUpRight, permission: 'student-migrations.index', legacy: '/student-migrations' },
     ],

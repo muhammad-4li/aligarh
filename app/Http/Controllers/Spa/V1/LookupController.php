@@ -83,4 +83,15 @@ class LookupController extends Controller
         return response()->json(['data' => \App\Model\Employee::query()->notDeveloper()->orderBy('name')->get(['id', 'name', 'role'])
             ->map(fn ($employee) => ['id' => $employee->id, 'name' => $employee->name, 'detail' => $employee->role ?: null])]);
     }
+
+    #[OA\Operation\Get(path: '/lookups/exams', operationId: 'examOptions', summary: 'Active exams of the academic session, by start date', tags: ['Lookups'])]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(\App\OpenApi\Spa\IdNameListResponse::class))]
+    #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
+    public function exams(\Illuminate\Http\Request $request): JsonResponse
+    {
+        return response()->json(['data' => \App\Model\Exam::query()
+            ->where('academic_session_id', $request->user()->academic_session)->where('active', 1)
+            ->orderBy('start_date')->get(['id', 'name'])
+            ->map(fn ($exam) => ['id' => $exam->id, 'name' => $exam->name])]);
+    }
 }
