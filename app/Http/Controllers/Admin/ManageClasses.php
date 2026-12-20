@@ -16,7 +16,7 @@ class ManageClasses extends Controller
 {
 	public function GetClasses(Request $request){
 		if($request->ajax()){
-			return DataTables::queryBuilder(DB::table('classes')->leftjoin('teachers', 'classes.teacher_id', '=', 'teachers.id')
+			return DataTables::query(DB::table('classes')->leftjoin('teachers', 'classes.teacher_id', '=', 'teachers.id')
 																->select('classes.name', 'classes.prifix', 'classes.numeric_name', 'classes.id','teachers.name AS teacher_name')
 																)->make(true);
 		}

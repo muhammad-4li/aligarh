@@ -32,7 +32,7 @@ class VouchersController extends Controller
 
     public function GetVoucher(Request $request){
       if ($request->ajax()) {
-      return DataTables::queryBuilder(DB::table('vouchers')
+      return DataTables::query(DB::table('vouchers')
                                         ->leftJoin('vendors', 'vouchers.vendor_id', '=', 'vendors.id')
                                         ->select('vouchers.id', 'vouchers.net_amount', 'vouchers.voucher_no', 'vouchers.voucher_date', 'vendors.v_name'))
                                         ->make(true);

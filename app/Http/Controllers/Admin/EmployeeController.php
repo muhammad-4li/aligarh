@@ -70,7 +70,7 @@ class EmployeeController extends Controller
   public function GetEmployee(Request $request){
 
     if ($request->ajax()) {
-      return DataTables::queryBuilder(DB::table('employees')
+      return DataTables::query(DB::table('employees')
                                           ->leftJoin('users', 'employees.user_id', '=', 'users.id')
                                           ->where(fn($query) => 
                                               $query->where('users.id', '!=', 1)

@@ -49,14 +49,18 @@ class LoadTenantSystemConfig
         $smtp = $systemInfo['smtp'];
         $general = $systemInfo['general'];
 
-        Config::set('mail.driver', $smtp['mailer']);
-        Config::set('mail.host', $smtp['host']);
-        Config::set('mail.port', $smtp['port']);
-        Config::set('mail.encryption', $smtp['encryption']);
-        Config::set('mail.username', $smtp['username']);
-        Config::set('mail.password', $smtp['password']);
+        Config::set('mail.default', $smtp['mailer'] ?? 'smtp');
+        Config::set('mail.mailers.smtp.host', $smtp['host']);
+        Config::set('mail.mailers.smtp.port', $smtp['port']);
+        Config::set('mail.mailers.smtp.encryption', $smtp['encryption']);
+        Config::set('mail.mailers.smtp.username', $smtp['username']);
+        Config::set('mail.mailers.smtp.password', $smtp['password']);
         Config::set('mail.from.address', $smtp['from_address']);
         Config::set('mail.from.name', $general['title']);
+
+        // Mailers are created once per request; drop the cached one so the school's
+        // settings are used (matters for queued jobs that switch between schools).
+        app('mail.manager')->forgetMailers();
 
     }
 

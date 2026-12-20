@@ -54,7 +54,7 @@ class TeacherController extends Controller
   public function GetTeacher(Request $request){
     $data['teachers'] = Teacher::select('name', 'email', 'address', 'id', 'phone')->get();
     if($request->ajax()){
-      return DataTables::queryBuilder(DB::table('teachers')
+      return DataTables::query(DB::table('teachers')
                                           ->leftJoin('users', 'teachers.user_id', '=', 'users.id')
                                           ->select('teachers.name', 'teachers.email', 'teachers.address', 'teachers.id', 'teachers.phone', 'users.active', 'users.id AS user_id'))->make(true);
     }

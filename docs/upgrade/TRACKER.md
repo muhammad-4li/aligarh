@@ -59,21 +59,35 @@ Open (left as they are, tests record today's behaviour; fixed in the part named)
 | # | Bug | Where it shows | Plan |
 |---|---|---|---|
 | B5 | Bulk invoices add arrears twice to `total_amount` (once in `CreateBulkInvoice`, again in `SaveInvoice`) | Printed invoice: "Total: 12000" but "In words: nine thousand" for 6000 fee + 3000 arrears; also inflates dashboard "pending" and the yearly collection statement | ✅ Fixed on `fix/bulk-invoice-total` (from master) and cherry-picked here. Invoices created before the fix keep their old total |
-| B6 | Bulk invoice total is `student total × months`, so a one-time fee (e.g. Admission) is counted once per month in the total, while the detail line counts it once | Invoice total higher than its lines | ✅ Fixed with B5: bulk and group invoices use the same rules as the single invoice form |
+| B6 | Bulk invoice total is `student total × months`, so a one-time fee (e.g. Admission) is counted once per month in the total, while the detail line counts it once | Invoice total higher than its lines; the net ("payable" on the challan) was too high as well | ✅ Fixed with B5: bulk and group invoices use the same rules as the single invoice form. Old invoices: `php artisan fees:check-invoice-totals` (report) / `--fix` (repair unpaid) / `--include-paid` |
 | B7 | Single invoice (`POST fee/create/{id}`) saves the totals sent by the browser without recalculating | Anyone editing the form request can change amounts | 6.9 (server-side fee calculator) |
 | B8 | Landlord webhook `POST /api/client/create|update` has no authentication, and stores settings under `systemInfo` while the app reads `system_info` | New schools created by the webhook start without their settings | 3.9 |
 | B9 | Route `users/login/{id}` ("log in as user") has no name of its own, so its permission is the generic `users` | Roles screen | 6.13 |
-| B10 | Four fee routes have a trailing space in their URI (`fee/create `, `fee/collect `, `fee/update `, `fee/invoice/{id} `) | Works today, fragile | Phase 2 |
+| B10 | Four fee routes have a trailing space in their URI (`fee/create `, `fee/collect `, `fee/update `, `fee/invoice/{id} `) | Works today, fragile | ✅ Phase 2 |
 | B11 | Login rule `password max:12` blocks longer passwords | Login | 4.3 |
-| B12 | `.env.example` contains a real-looking `APP_KEY` | Setup | Phase 2 |
+| B12 | `.env.example` contains a real-looking `APP_KEY` | Setup | ✅ Phase 2 |
 
 ## Phase 2: Laravel 9 and 10
 
 | Part | Work | Status |
 |---|---|---|
-| 2.1 | Laravel 9 on PHP 8.1: built-in CORS (drop fruitcake), `PreventRequestsDuringMaintenance`, spatie/laravel-ignition, Flysystem 3, Symfony Mailer, Passport 11, Sanctum 3, pin `*` packages | ⬜ |
-| 2.2 | Laravel 10 on PHP 8.2: native types in skeleton, `$dates` → `$casts`, Passport 12, dependency bumps | ⬜ |
-| 2.3 | Full test run + manual smoke of 10 key screens, notes in this file | ⬜ |
+| 2.1 | Laravel 9.52: built-in CORS (fruitcake removed), `PreventRequestsDuringMaintenance`, spatie/laravel-ignition, Symfony Mailer (`config/mail.php` moved to the `mailers` format; per-school SMTP in `LoadTenantSystemConfig` updated), Flysystem 3, Passport 11, Sanctum 3, yajra DataTables 10 (`queryBuilder()` → `query()`), dompdf pinned `^2.2`, tenancy 3.8 | ✅ |
+| 2.2 | Laravel 10.50 on PHP 8.2: PHPUnit 10, ignition 2, collision 7, Kernel `$middlewareAliases`, tenancy 3.10, Docker image `php:8.2-apache`, CI on PHP 8.2 | ✅ |
+| 2.3 | New tests: AJAX DataTables lists (11 lists), file upload + serving, password-reset email; `route:list`, `view:cache`, `config:cache` all pass; 38 tests green | ✅ |
+| 2.4 | Tidy: trailing spaces removed from 5 fee route URIs (B10), `APP_KEY` emptied in `.env.example` (B12) | ✅ |
+
+Not for production on its own: Laravel 10 is out of security support and `composer audit` lists advisories
+for laravel/framework 10, dompdf 2, carbon 2 and symfony/psr-http-message-bridge. They are cleared by
+Phase 3 (Laravel 13, dompdf 3). Deploy after Phase 3.
+
+### Bugs found in Phase 2
+
+| # | Bug | Status |
+|---|---|---|
+| B13 | `array_merge_recursive_distinct()` (used for school settings) only existed in a development package (flare client), so it was missing on a server installed with `composer install --no-dev` | ✅ Defined in `app/helpers.php` (also on `fix/bulk-invoice-total`) |
+| B14 | SMS sending called `array_pluck()`, removed from Laravel in version 6, so "send SMS" crashed | ✅ `Arr::pluck()` (also on `fix/bulk-invoice-total`) |
+| B15 | School logo is saved on the `public` disk but `system-setting/logo` reads the default disk | Open → 6.13 |
+| B16 | Passport tables (`oauth_*`) exist only in the landlord database, so Guardian/TMS app login cannot create tokens inside a school | Open → 3.5 |
 
 ## Phase 3: Laravel 11, 12, 13
 
@@ -148,3 +162,5 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-20 | 0 | Reviewed by Muhammad; answers to Q1–Q6 recorded. |
 | 2026-12-20 | 1 | Safety net built: 29 tests (153 assertions) green on Laravel 8.83; 4 small bugs fixed, 8 recorded. Reviewed and committed. |
 | 2026-12-20 | B5, B6 | Hotfix branch `fix/bulk-invoice-total` from master; tests updated (printed total now 9000 = "nine thousand"). |
+| 2026-12-20 | fix | `fees:check-invoice-totals` added on `fix/bulk-invoice-total` and here, with tests. |
+| 2026-12-20 | 2 | Laravel 9 then 10 on PHP 8.2; 38 tests green; 2 bugs fixed (B13, B14), 2 recorded. Reviewed and committed; B13/B14 also on `fix/bulk-invoice-total`. |
