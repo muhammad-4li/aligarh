@@ -99,9 +99,27 @@ php artisan fees:check-invoice-totals          # report only
 php artisan fees:check-invoice-totals --fix    # correct unpaid invoices
 ```
 
+## Phase 6 and 7 (new screens for everything, mobile APIs, indexes)
+
+```bash
+php artisan tenants:migrate --force              # adds indexes on the busiest tables (skips ones a school already has)
+php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # every school: add new permissions, drop retired ones
+php artisan l5-swagger:generate spa && php artisan l5-swagger:generate default   # only if you changed an API
+php artisan optimize:clear
+```
+
+- The permission update adds **Log in as another user** (`users.login.as`) and removes the classic
+  SMS screen's permissions. Only the Developer role gets the new permission by itself: give it to other
+  roles under Roles. If a school limits its modules, tick it first under System settings, Modules.
+- Adding the indexes takes a few seconds per school on large attendance tables; run it in a quiet hour.
+- The guardian and TMS apps keep working with their old builds. A parent now sees only their own children.
+- Mobile API docs: `/api/documentation` (developers only); the old public file `public/api-docs/api-docs.json` is gone.
+
 ## Check after deploy
 
 - Log in on one school; open Dashboard, Students, Fees, Exams, System settings.
+- Open `/app` and walk through the new screens; the menu shows the same items as before.
+- As a user with Log in as, sign in as a teacher from Users and use "Back to my account".
 - Print one fee challan and one result sheet.
 - `php artisan about` shows Laravel 13.x and PHP 8.4.x.
 

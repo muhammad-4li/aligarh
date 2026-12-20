@@ -242,7 +242,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 7.1 | SPA becomes the default (`/` → `/app`), legacy routes redirect | ⬜ after Muhammad has tried the new UI (D36) |
 | 7.2 | Delete legacy admin views, `public/src` (Vue 2, jQuery, font-awesome), `resources/assets`, `public/css/tailwind.css`, yajra datatables | ⬜ after Muhammad has tried the new UI (D36) |
 | 7.3 | Performance pass (bundle size, N+1 queries, indexes) and accessibility audit. Done: 16 indexes on the busiest school tables (students, invoices, attendance, results; migration skips any a school already has), seats report from 9 queries per section to 9 in all, grey text contrast raised to WCAG AA, reduced-motion support. Bundle checked: chart.js only on the dashboard and already trimmed | ✅ |
-| 7.4 | Update `readme.md`, `.github/copilot-instructions.md`, deploy guide (PHP 8.4, `npm run build`, migrations for all tenants, cache clear) | ⬜ |
+| 7.4 | Update `readme.md`, `.github/copilot-instructions.md`, deploy guide (PHP 8.4, `npm run build`, migrations for all tenants, permission update, cache clear). Done for the state after 7.3; to be touched again when 7.1/7.2 remove the classic screens | ✅ |
 
 ## Change log
 
@@ -291,3 +291,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 7.0 | Map of every old route to the new UI (`LEGACY_MAP.md`) with a test; logo fix. B44, B45. |
 | 2026-12-21 | 7.3 | Indexes migration, faster seats report, contrast and reduced motion. D36. |
 | 2026-12-21 | 7.0 | "Log in as" in the new UI (`users.login.as`, way back via the bar at the top); classic SMS screen retired. B38, B44. |
+| 2026-12-21 | 7.4 | Readme, Copilot instructions and deploy guide brought up to date (Laravel 13, PHP 8.4, Vue 3 app, mobile APIs, permission update step). |

@@ -1,12 +1,12 @@
 # 🎓 Aligarh - School Management System
 
-[![Laravel](https://img.shields.io/badge/Laravel-8.75+-FF2D20?style=flat&logo=laravel)](https://laravel.com)
-[![PHP](https://img.shields.io/badge/PHP-8.0+-777BB4?style=flat&logo=php)](https://php.net)
+[![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat&logo=laravel)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=flat&logo=php)](https://php.net)
 [![License](https://img.shields.io/badge/License-Proprietary-blue.svg)](LICENSE)
 
 > **Complete Multi-Tenant Educational Institution Management Platform** | Student Information System (SIS) | School ERP Software
 
-Aligarh is a comprehensive **school management system** built with Laravel 8, designed for educational institutions to manage students, teachers, academics, fees, examinations, and administrative operations. Features **multi-tenant SaaS architecture** allowing multiple schools to operate independently on a single installation.
+Aligarh is a comprehensive **school management system** built with Laravel 13 and a Vue 3 interface, designed for educational institutions to manage students, teachers, academics, fees, examinations, and administrative operations. Features **multi-tenant SaaS architecture** allowing multiple schools to operate independently on a single installation.
 
 🌐 **Live Demo**: [hashmanagement.com/aligarh](https://hashmanagement.com/aligarh)
 
@@ -93,26 +93,23 @@ Modern **educational institution management software** that streamlines school a
 
 | Component | Technology |
 |-----------|------------|
-| **Framework** | Laravel 8.75+ |
-| **Language** | PHP 8.0+ |
-| **Database** | MySQL (Multi-tenant) |
-| **Multi-Tenancy** | Stancl/Tenancy 3.6 |
-| **Authentication** | Laravel Passport (OAuth2) |
-| **Permissions** | Spatie Laravel-Permission 6.20 |
-| **PDF Generation** | DomPDF |
-| **DataTables** | Yajra Laravel DataTables |
-| **Frontend** | Blade Templates + Vue.js 2 + Bootstrap 3 |
-| **API** | RESTful API with Passport tokens |
+| **Framework** | Laravel 13 |
+| **Language** | PHP 8.4 (Docker image `php:8.4-apache`) |
+| **Database** | MySQL / MariaDB (one landlord database, one database per school) |
+| **Multi-Tenancy** | stancl/tenancy 3 |
+| **Authentication** | Session sign-in for the web app; Laravel Passport tokens for the guardian and TMS apps |
+| **Permissions** | spatie/laravel-permission 8 (permission names are the classic route names) |
+| **PDF Generation** | DomPDF 3 |
+| **Frontend** | Vue 3 + TypeScript + Vite + Tailwind CSS 4 at `/app` (the classic Blade screens remain until the cutover) |
+| **API** | `/spa-api/v1` for the web app, `/api/guardian` and `/api/tms` for the mobile apps, documented with OpenAPI |
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- PHP 8.0 or higher
-- MySQL 5.7+ / MariaDB 10.3+
-- Composer
-- Node.js & NPM (for assets)
+- Docker (recommended: `docker compose up -d --build` gives PHP 8.4, Node and the database), or
+- PHP 8.4, MySQL 8 / MariaDB 10.6+, Composer and Node.js 22 installed locally
 
 ### Installation
 
@@ -125,7 +122,8 @@ cd aligarh
 2. **Install dependencies**
 ```bash
 composer install
-npm install
+npm ci
+npm run build      # builds the new interface into public/build
 ```
 
 3. **Environment setup**
@@ -149,11 +147,13 @@ CENTRAL_DOMAIN=aligarh.test
 5. **Run migrations**
 ```bash
 php artisan migrate --seed
+php artisan passport:keys
 ```
 
 6. **Create tenant**
 ```bash
 php artisan tenants:create {tenant-id}
+php artisan tenants:migrate --force
 ```
 
 7. **Serve application**
@@ -161,7 +161,8 @@ php artisan tenants:create {tenant-id}
 php artisan serve
 ```
 
-Visit `http://aligarh.test` to access the system.
+Visit `http://{tenant-id}.aligarh.test/app` for the new interface. Tests: `php artisan test` and `npm test`.
+The upgrade plan, decisions and deploy steps are in [`docs/upgrade`](docs/upgrade/README.md).
 
 ---
 
@@ -228,22 +229,18 @@ Each tenant can have custom printable templates in `resources/views/admin/printa
 
 ## 📚 Documentation
 
-- [API Documentation](docs/AJAX_ROUTES_DOCUMENTATION.md)
+- [Upgrade plan and tracker](docs/upgrade/README.md), [architecture](docs/upgrade/ARCHITECTURE.md), [deploy guide](docs/upgrade/DEPLOY.md), [testing](docs/upgrade/TESTING.md)
+- [Old screens → new interface](docs/upgrade/LEGACY_MAP.md)
 - [Permission System](docs/PHASE_2_PERMISSION_DEPENDENCIES.md)
-- [Swagger API Docs](docs/SWAGGER_DOCUMENTATION_STRUCTURE.md)
+- API docs: `/spa-api/documentation` (web app) and `/api/documentation` (mobile apps, developers only), generated with `php artisan l5-swagger:generate spa|default`
 
 ---
 
 ## 🔌 API Access
 
-RESTful API with OAuth2 authentication (Laravel Passport):
-- Student data management
-- Fee and invoice operations
-- Attendance tracking
-- Examination results
-- User authentication
-
-API endpoints available at `/api/v1/*` (see API documentation)
+- **Web app API** `/spa-api/v1/*`: everything the new interface does, signed in with the normal session.
+- **Guardian app** `/api/guardian/*`: a parent's children, attendance, fees, results, timetable and notices (Passport token; each parent sees only their own children).
+- **TMS app** `/api/tms/*`: attendance scans by teachers and staff, with offline sync (Passport token).
 
 ---
 

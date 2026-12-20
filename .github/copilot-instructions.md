@@ -1,14 +1,14 @@
 # Aligarh - Educational Institution Management System
 
 ## Project Overview
-**Aligarh** is a multi-tenant **Laravel 8** (v8.75+) school/educational institution management platform with SaaS capabilities. It manages students, teachers, employees, academics, fees, examinations, attendance, and library operations.
+**Aligarh** is a multi-tenant **Laravel 13** school/educational institution management platform with SaaS capabilities. It manages students, teachers, employees, academics, fees, examinations, attendance, and library operations.
 
 **Framework & Requirements**:
-- **Laravel**: 8.75+ (stable, modern version with PHP 8 support)
-- **PHP**: 7.3 or 8.0+
+- **Laravel**: 13 (upgraded from 8 on `upgrade/laravel-13-vue-spa`; plan and decisions in `docs/upgrade/`)
+- **PHP**: 8.4 in Docker (`docker/Dockerfile`, `php:8.4-apache`); 8.3 works locally
 - **Database**: Multi-tenant MySQL architecture
 
-**Key Architecture**: Multi-tenant system using [Stancl/Tenancy v3.6](https://tenancyforlaravel.com/) with:
+**Key Architecture**: Multi-tenant system using [stancl/tenancy v3](https://tenancyforlaravel.com/) with:
 - **Landlord database**: Central system for tenant management & domain mapping
 - **Tenant databases**: Isolated per-institution data
 - **Shared codebase**: Single app serves all tenants via domain routing
@@ -75,18 +75,21 @@
   - `ExamReportController` - Exam analysis
 
 ### 7. Request & Validation
-- **DataTables integration**: `yajra/laravel-datatables-oracle` for server-side tables (used in Admin views)
-- **API layer**: `routes/api.php` & `routes/tenant_api.php` - Passport token auth for mobile/external clients
+- **DataTables integration**: `yajra/laravel-datatables-oracle` for the classic Admin views only (goes with them in 7.2)
+- **New web app API**: `routes/tenant_spa.php` at `/spa-api/v1` (session auth, route names `spa.*`). Every route uses
+  `permission.route:<classic route name>`; lists use `App\Support\ListQuery`; money goes out with `Money::toApi`,
+  dates with `Dates::iso`. Document each operation with swagger-php spec attributes (`OpenApi\Spec`), shared schemas in
+  `app/OpenApi/Spa`; `OpenApiDocsTest` fails for an undocumented `spa.*` route
+- **Mobile API**: `routes/tenant_api.php` - Passport tokens for the guardian (`/api/guardian`) and TMS (`/api/tms`) apps;
+  guardians reach only their own children through `Api\Guardian\OwnStudents`; docs in `app/OpenApi/Mobile`
 - **Form requests**: Implicit validation via middleware; explicit in controller methods
 
 ### 8. Views & Frontend
-- **Blade templates**: `resources/views/admin/**` - Laravel Blade with Bootstrap 3 (jQuery)
-- **Vue 2 as Library** (NOT full SPA): Vue 2.1 loaded as CDN/script library, not a full build setup
-  - Used inline in Blade templates for component interactivity, NOT a webpack-bundled SPA
-  - Axios for AJAX calls to backend API endpoints
-  - Bootstrap Sass & jQuery for styling and DOM manipulation
-  - **No build process**: Assets served directly from `public/` without webpack/Laravel Mix compilation
-  - `webpack.mix.js` exists but is NOT used in the project
+- **New interface** (`/app`): Vue 3 + TypeScript SPA in `resources/js`, built with Vite (`npm run build`), Tailwind CSS 4,
+  Reka UI components in `resources/js/components/ui`, one folder per area in `resources/js/modules/*` (routes, api, pages,
+  tests). Use only the packages already in `package.json`. Tests: Vitest (`npm test`) and `vue-tsc`
+- **Classic screens**: `resources/views/admin/**` - Blade with Bootstrap 3, jQuery and Vue 2 from `public/src`; kept until
+  the cutover (Phase 7.1/7.2). Every classic route is mapped in `docs/upgrade/LEGACY_MAP.md`; do not add new classic screens
 - **Printing**: `resources/views/admin/printable/` - DomPDF integration (barryvdh/laravel-dompdf) for certificates, ID cards, reports
 
 ### 9. Data Persistence & Jobs
@@ -181,11 +184,12 @@
 
 ## Dependencies (Key Libraries)
 
-- `laravel/framework` ^8.75 - Core framework
-- `stancl/tenancy` ^3.6 - Multi-tenancy
-- `spatie/laravel-permission` ^6.20 - RBAC
-- `laravel/passport` ^10.0 - OAuth2 API authentication
-- `barryvdh/laravel-dompdf` - PDF generation
+- `laravel/framework` ^13 - Core framework
+- `stancl/tenancy` ^3.10 - Multi-tenancy
+- `spatie/laravel-permission` ^8.6 - RBAC
+- `laravel/passport` ^13 - OAuth2 API authentication (mobile apps)
+- `darkaonline/l5-swagger` ^12 - OpenAPI docs (`l5-swagger:generate spa|default`)
+- `barryvdh/laravel-dompdf` ^3 - PDF generation
 - `yajra/laravel-datatables-oracle` - DataTables server-side processing
 
 ## File Structure Highlights
