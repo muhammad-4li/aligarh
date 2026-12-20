@@ -20,4 +20,10 @@ export const examRoutes: RouteRecordRaw[] = [
     props: (route) => ({ examId: Number(route.params.exam), subjectId: Number(route.params.subject) }),
     meta: { title: 'Enter marks', permission: ['manage-result.make', 'manage-result.bulk.store'], navName: 'results' },
   },
+  {
+    path: 'exam-reports',
+    name: 'exam-reports',
+    component: () => import('./pages/ExamReportsPage.vue'),
+    meta: { title: 'Exam reports', permission: 'exam-reports.index' },
+  },
 ]

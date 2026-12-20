@@ -92,7 +92,7 @@ export const navigation: NavGroup[] = [
     label: 'Reports',
     items: [
       { label: 'Fee collection', icon: ChartColumn, permission: 'fee-collection-reports.index', legacy: '/fee-collection-reports' },
-      { label: 'Exam reports', icon: ChartColumn, permission: 'exam-reports.index', legacy: '/exam-reports' },
+      { label: 'Exam reports', icon: ChartColumn, permission: 'exam-reports.index', to: { name: 'exam-reports' } },
       { label: 'Seats', icon: Armchair, permission: 'seatsreport', legacy: '/seats-report' },
     ],
   },

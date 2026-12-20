@@ -94,4 +94,18 @@ class LookupController extends Controller
             ->orderBy('start_date')->get(['id', 'name'])
             ->map(fn ($exam) => ['id' => $exam->id, 'name' => $exam->name])]);
     }
+
+    #[OA\Operation\Get(path: '/lookups/subjects', operationId: 'subjectOptions', summary: "A class's subjects that are marked in exams", tags: ['Lookups'])]
+    #[OA\Parameter\Query(name: 'class_id', required: true, schema: new OA\Schema(type: 'integer'))]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(\App\OpenApi\Spa\IdNameListResponse::class))]
+    #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
+    public function subjects(\Illuminate\Http\Request $request): JsonResponse
+    {
+        $request->validate(['class_id' => ['required', 'integer']]);
+
+        return response()->json(['data' => \App\Model\Subject::query()
+            ->where('class_id', $request->integer('class_id'))->where('examinable', 1)
+            ->orderBy('id')->get(['id', 'name'])
+            ->map(fn ($subject) => ['id' => $subject->id, 'name' => $subject->name])]);
+    }
 }

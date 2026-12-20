@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\SpaController;
 use App\Http\Controllers\Spa\V1\Academics\AcademicSessionController;
 use App\Http\Controllers\Spa\V1\Academics\ClassController;
@@ -39,6 +40,20 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('app/{any?}', SpaController::class)->where('any', '.*')->name('spa');
 
+// Printable documents opened from the SPA in a new tab (D23). They reuse the school's print templates.
+Route::prefix('print')->name('print.')->middleware(['auth', 'auth.active'])->group(function () {
+    Route::get('exams/tabulation-sheet', [ExamPrintController::class, 'tabulation'])
+        ->middleware('permission.route:exam-reports.tabulation.sheet')->name('exams.tabulation');
+    Route::get('exams/award-list', [ExamPrintController::class, 'awardList'])
+        ->middleware('permission.route:exam-reports.award.list')->name('exams.award-list');
+    Route::get('exams/average-result', [ExamPrintController::class, 'averageResult'])
+        ->middleware('permission.route:exam-reports.average.result')->name('exams.average-result');
+    Route::get('exams/transcript', [ExamPrintController::class, 'transcript'])
+        ->middleware('permission.route:exam-reports.result.transcript')->name('exams.transcript');
+    Route::get('exams/class-transcripts', [ExamPrintController::class, 'classTranscripts'])
+        ->middleware('permission.route:exam-reports.class.transcripts')->name('exams.class-transcripts');
+});
+
 Route::prefix('spa-api/v1')->name('spa.')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:spa-login')->name('auth.login');
     Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1')->name('auth.forgot-password');
@@ -66,6 +81,7 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('lookups/students', [LookupController::class, 'students'])->name('lookups.students');
         Route::get('lookups/employees', [LookupController::class, 'employees'])->name('lookups.employees');
         Route::get('lookups/exams', [LookupController::class, 'exams'])->name('lookups.exams');
+        Route::get('lookups/subjects', [LookupController::class, 'subjects'])->name('lookups.subjects');
 
         Route::get('students', [StudentController::class, 'index'])
             ->middleware('permission.route:students.index')->name('students.index');

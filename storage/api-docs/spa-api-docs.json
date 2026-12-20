@@ -2209,6 +2209,40 @@
                 }
             }
         },
+        "/lookups/subjects": {
+            "get": {
+                "tags": [
+                    "Lookups"
+                ],
+                "summary": "A class's subjects that are marked in exams",
+                "operationId": "subjectOptions",
+                "parameters": [
+                    {
+                        "name": "class_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdNameListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
         "/me": {
             "get": {
                 "tags": [
