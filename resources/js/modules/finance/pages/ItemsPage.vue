@@ -1,0 +1,96 @@
+<script setup lang="ts">
+import { Pencil, Plus } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import DataTable from '@/components/app/DataTable.vue'
+import FilterBar from '@/components/app/FilterBar.vue'
+import PageHeader from '@/components/app/PageHeader.vue'
+import type { Column } from '@/components/app/types'
+import { Badge, Button, Select } from '@/components/ui'
+import { useTable } from '@/composables/useTable'
+import { useAuthStore } from '@/stores/auth'
+import { itemCategories, listItems } from '../api'
+import ItemFormDialog from '../components/ItemFormDialog.vue'
+import type { StockItem } from '../types'
+
+/** Things the school keeps in stock, with what is running low. */
+const auth = useAuthStore()
+const table = useTable(listItems, { defaultSort: 'name' })
+const { state } = table
+
+const ALL = 'all'
+const categoryOptions = computed(() => [{ value: ALL, label: 'All categories' }, ...itemCategories.value.map((name) => ({ value: name, label: name }))])
+const stockOptions = [{ value: ALL, label: 'Any stock' }, { value: '1', label: 'Running low' }]
+function setFilter(key: string, value: string | undefined): void {
+  state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
+}
+
+const formOpen = ref(false)
+const editing = ref<StockItem | null>(null)
+function openForm(item: StockItem | null): void {
+  editing.value = item
+  formOpen.value = true
+}
+
+const columns: Column[] = [
+  { key: 'name', label: 'Item', sort: true, primary: true },
+  { key: 'category', label: 'Category', class: 'hidden md:table-cell' },
+  { key: 'location', label: 'Kept in', class: 'hidden lg:table-cell' },
+  { key: 'qty', label: 'In stock', sort: true, align: 'right' },
+  { key: 'actions', label: 'Actions', align: 'right' },
+]
+const rows = computed(() => table.rows.value as unknown as Array<StockItem & Record<string, unknown>>)
+const total = computed(() => table.meta.value?.total)
+</script>
+
+<template>
+  <div>
+    <PageHeader title="Items" :description="total === undefined ? undefined : `${total.toLocaleString()} ${total === 1 ? 'item' : 'items'}`">
+      <template #actions>
+        <Button v-if="auth.can('items.add')" @click="openForm(null)"><Plus aria-hidden="true" />Add an item</Button>
+      </template>
+    </PageHeader>
+
+    <DataTable
+      v-model:page="state.page"
+      v-model:per-page="state.perPage"
+      caption="Stock items"
+      row-key="id"
+      :columns="columns"
+      :rows="rows"
+      :meta="table.meta.value"
+      :loading="table.loading.value"
+      :error="table.error.value"
+      :sort-direction="table.sortDirection"
+      :filtered="table.hasFilters.value"
+      empty-title="No items yet"
+      empty-description="Add the things you keep in stock; purchase vouchers then add to their quantity."
+      @sort="table.toggleSort"
+      @retry="table.load"
+      @clear-filters="table.clearFilters"
+    >
+      <template #toolbar>
+        <FilterBar v-model:search="state.search" placeholder="Item, category or place" :active="table.hasFilters.value" @clear="table.clearFilters">
+          <Select :model-value="state.filters.category ?? ALL" :options="categoryOptions" class="w-40" aria-label="Category" @update:model-value="(v) => setFilter('category', v)" />
+          <Select :model-value="state.filters.low ?? ALL" :options="stockOptions" class="w-36" aria-label="Stock" @update:model-value="(v) => setFilter('low', v)" />
+        </FilterBar>
+      </template>
+      <template #cell-name="{ row }">
+        <span class="block truncate font-medium">{{ row.name }}</span>
+        <span class="block truncate text-xs text-muted-foreground md:hidden">{{ row.category }}</span>
+      </template>
+      <template #cell-location="{ row }">{{ row.location || '–' }}</template>
+      <template #cell-qty="{ row }">
+        <span class="inline-flex items-center gap-2">
+          <Badge v-if="row.low" tone="warning">Low</Badge>
+          <span class="tabular-nums">{{ row.qty ?? 0 }}</span>
+        </span>
+        <span v-if="row.reorder_level !== null" class="block text-xs text-muted-foreground">Reorder at {{ row.reorder_level }}</span>
+      </template>
+      <template #cell-actions="{ row }">
+        <Button v-if="auth.can('items.edit')" variant="ghost" size="icon-sm" :aria-label="`Edit ${row.name}`" @click="openForm(row)"><Pencil aria-hidden="true" /></Button>
+      </template>
+    </DataTable>
+
+    <ItemFormDialog v-model:open="formOpen" :item="editing" :categories="itemCategories" @saved="table.load" />
+  </div>
+</template>

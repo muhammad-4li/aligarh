@@ -4,6 +4,10 @@ use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\Print\FeePrintController;
 use App\Http\Controllers\Spa\Print\FeeReportPrintController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
+use App\Http\Controllers\Spa\V1\Finance\ExpenseController;
+use App\Http\Controllers\Spa\V1\Finance\ItemController;
+use App\Http\Controllers\Spa\V1\Finance\VendorController;
+use App\Http\Controllers\Spa\V1\Finance\VoucherController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceEditController;
 use App\Http\Controllers\Spa\V1\Fees\NewInvoiceController;
@@ -319,5 +323,21 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:fee-scenario.index')->name('fees.scenario.show');
         Route::put('fees/scenario', [FeeScenarioController::class, 'update'])
             ->middleware('permission.route:fee-scenario.update.scenario')->name('fees.scenario.update');
+
+        // Finance and stock (6.10)
+        Route::get('expenses', [ExpenseController::class, 'index'])->middleware('permission.route:expense.index')->name('expenses.index');
+        Route::get('expenses/summary', [ExpenseController::class, 'summary'])->middleware('permission.route:expense.summary')->name('expenses.summary');
+        Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission.route:expense.add')->name('expenses.store');
+        Route::put('expenses/{id}', [ExpenseController::class, 'update'])->whereNumber('id')->middleware('permission.route:expense.edit')->name('expenses.update');
+        Route::get('vendors', [VendorController::class, 'index'])->middleware('permission.route:vendors.index,vouchers.add,vouchers.edit')->name('vendors.index');
+        Route::post('vendors', [VendorController::class, 'store'])->middleware('permission.route:vendors.add')->name('vendors.store');
+        Route::put('vendors/{id}', [VendorController::class, 'update'])->whereNumber('id')->middleware('permission.route:vendors.edit')->name('vendors.update');
+        Route::get('items', [ItemController::class, 'index'])->middleware('permission.route:items.index,vouchers.add,vouchers.edit')->name('items.index');
+        Route::post('items', [ItemController::class, 'store'])->middleware('permission.route:items.add')->name('items.store');
+        Route::put('items/{id}', [ItemController::class, 'update'])->whereNumber('id')->middleware('permission.route:items.edit')->name('items.update');
+        Route::get('vouchers', [VoucherController::class, 'index'])->middleware('permission.route:vouchers.index')->name('vouchers.index');
+        Route::get('vouchers/{id}', [VoucherController::class, 'show'])->whereNumber('id')->middleware('permission.route:vouchers.detail,vouchers.edit')->name('vouchers.show');
+        Route::post('vouchers', [VoucherController::class, 'store'])->middleware('permission.route:vouchers.add')->name('vouchers.store');
+        Route::put('vouchers/{id}', [VoucherController::class, 'update'])->whereNumber('id')->middleware('permission.route:vouchers.edit')->name('vouchers.update');
     });
 });

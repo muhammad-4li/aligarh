@@ -2673,6 +2673,748 @@
                 }
             }
         },
+        "/expenses": {
+            "get": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Expenses, newest first",
+                "operationId": "listExpenses",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words in the description",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "date",
+                                "-date",
+                                "amount",
+                                "-amount"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[type]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Salary",
+                                "Bills",
+                                "Maintenance",
+                                "Others"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[from]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filter[to]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Record an expense",
+                "operationId": "addExpense",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExpenseInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/expenses/summary": {
+            "get": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Expenses between two dates, by type",
+                "operationId": "expenseSummary",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Salary",
+                                "Bills",
+                                "Maintenance",
+                                "Others"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words in the description",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseSummaryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/expenses/{id}": {
+            "put": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Change an expense",
+                "operationId": "updateExpense",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExpenseInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/items": {
+            "get": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Stock items by name",
+                "operationId": "listItems",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Name, category or place",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name",
+                                "qty",
+                                "-qty"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[category]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[low]",
+                        "in": "query",
+                        "description": "1 for items at or below their reorder level",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ItemListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Add a stock item",
+                "operationId": "addItem",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ItemInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ItemResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/items/{id}": {
+            "put": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Change a stock item",
+                "operationId": "updateItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ItemInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ItemResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/vendors": {
+            "get": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Vendors by name",
+                "operationId": "listVendors",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Name, contact person, phone or email",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VendorListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Add a vendor",
+                "operationId": "addVendor",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VendorInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VendorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/vendors/{id}": {
+            "put": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Change a vendor",
+                "operationId": "updateVendor",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VendorInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VendorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/vouchers": {
+            "get": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Purchase vouchers, newest first",
+                "operationId": "listVouchers",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Voucher number or vendor name",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "date",
+                                "-date",
+                                "amount",
+                                "-amount"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[vendor_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VoucherListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Record a purchase voucher",
+                "description": "Each line adds its quantity to the item's stock.",
+                "operationId": "addVoucher",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VoucherInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VoucherResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/vouchers/{id}": {
+            "get": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "One voucher with its lines",
+                "operationId": "showVoucher",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VoucherResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Finance"
+                ],
+                "summary": "Change a purchase voucher",
+                "description": "The old lines are taken out of stock and the new ones added.",
+                "operationId": "updateVoucher",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VoucherInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VoucherResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/guardians": {
             "get": {
                 "tags": [
@@ -6033,6 +6775,172 @@
                     "data"
                 ]
             },
+            "Expense": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "Salary",
+                            "Bills",
+                            "Maintenance",
+                            "Others"
+                        ]
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "2500.00"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "amount",
+                    "date"
+                ]
+            },
+            "ExpenseInput": {
+                "type": "object",
+                "description": "Amount in whole rupees.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "Salary",
+                            "Bills",
+                            "Maintenance",
+                            "Others"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "type",
+                    "description",
+                    "amount",
+                    "date"
+                ]
+            },
+            "ExpenseListResponse": {
+                "type": "object",
+                "description": "`total_amount` is the sum of every expense that matches, not only this page.",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Expense"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    },
+                    "total_amount": {
+                        "type": "string",
+                        "example": "2500.00"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "total_amount"
+                ]
+            },
+            "ExpenseResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Expense"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "ExpenseSummary": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "by_type": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExpenseTypeTotal"
+                        }
+                    },
+                    "total": {
+                        "type": "string",
+                        "example": "2500.00"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "by_type",
+                    "total",
+                    "count"
+                ]
+            },
+            "ExpenseSummaryResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/ExpenseSummary"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "ExpenseTypeTotal": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "2500.00"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "type",
+                    "amount",
+                    "count"
+                ]
+            },
             "FeeInvoice": {
                 "type": "object",
                 "description": "`total` includes arrears; `net` = total - discount.",
@@ -6964,6 +7872,70 @@
                     "name",
                     "gr_no",
                     "class"
+                ]
+            },
+            "ItemInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "qty": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "location": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "reorder_level": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "category"
+                ]
+            },
+            "ItemListResponse": {
+                "type": "object",
+                "description": "`categories` lists every category in use.",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StockItem"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "categories"
+                ]
+            },
+            "ItemResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/StockItem"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "LastInvoiceRef": {
@@ -7901,6 +8873,58 @@
                     "data"
                 ]
             },
+            "PurchaseVoucher": {
+                "type": "object",
+                "description": "`amount` = the sum of quantity × rate.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "voucher_no": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "vendor": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "2500.00"
+                    },
+                    "lines_count": {
+                        "type": "integer"
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VoucherLine"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "voucher_no",
+                    "date",
+                    "vendor",
+                    "amount",
+                    "lines_count",
+                    "lines"
+                ]
+            },
             "Quiz": {
                 "type": "object",
                 "description": "`section` null means the whole class. `marked` counts the students with a saved mark (absent included).",
@@ -8597,6 +9621,45 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "StockItem": {
+                "type": "object",
+                "description": "`low` is true when the quantity is at or below the reorder level.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "qty": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "location": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "reorder_level": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "low": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "category",
+                    "qty",
+                    "location",
+                    "reorder_level",
+                    "low"
                 ]
             },
             "StudentFee": {
@@ -9638,6 +10701,246 @@
                     "message",
                     "errors"
                 ]
+            },
+            "Vendor": {
+                "type": "object",
+                "description": "`vouchers` = how many purchase vouchers the vendor has.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "contact_person": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "vouchers": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "contact_person",
+                    "email",
+                    "phone",
+                    "address",
+                    "vouchers"
+                ]
+            },
+            "VendorInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "contact_person": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "contact_person"
+                ]
+            },
+            "VendorListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Vendor"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "VendorResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Vendor"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "VoucherInput": {
+                "type": "object",
+                "properties": {
+                    "vendor_id": {
+                        "type": "integer"
+                    },
+                    "voucher_no": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VoucherLineInput"
+                        }
+                    }
+                },
+                "required": [
+                    "vendor_id",
+                    "voucher_no",
+                    "date",
+                    "lines"
+                ]
+            },
+            "VoucherLine": {
+                "type": "object",
+                "properties": {
+                    "item": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "qty": {
+                        "type": "integer"
+                    },
+                    "rate": {
+                        "type": "string",
+                        "example": "2500.00"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "2500.00"
+                    }
+                },
+                "required": [
+                    "item",
+                    "qty",
+                    "rate",
+                    "amount"
+                ]
+            },
+            "VoucherLineInput": {
+                "type": "object",
+                "description": "Rate in whole rupees.",
+                "properties": {
+                    "item_id": {
+                        "type": "integer"
+                    },
+                    "qty": {
+                        "type": "integer"
+                    },
+                    "rate": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "item_id",
+                    "qty",
+                    "rate"
+                ]
+            },
+            "VoucherListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VoucherSummary"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "VoucherResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/PurchaseVoucher"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "VoucherSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "voucher_no": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "vendor": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "2500.00"
+                    },
+                    "lines_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "voucher_no",
+                    "date",
+                    "vendor",
+                    "amount",
+                    "lines_count"
+                ]
             }
         },
         "responses": {
@@ -9748,6 +11051,10 @@
         {
             "name": "Fees",
             "description": "Fee invoices, payments and fee settings"
+        },
+        {
+            "name": "Finance",
+            "description": "Expenses, vendors, stock items and purchase vouchers"
         }
     ]
 }

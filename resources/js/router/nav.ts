@@ -70,10 +70,10 @@ export const navigation: NavGroup[] = [
     label: 'Finance',
     items: [
       { label: 'Fees', icon: Wallet, permission: 'fee.index', to: { name: 'fees' } },
-      { label: 'Expenses', icon: HandCoins, permission: 'expense.index', legacy: '/expense' },
-      { label: 'Vouchers', icon: ReceiptText, permission: 'vouchers.index', legacy: '/vouchers' },
-      { label: 'Vendors', icon: Store, permission: 'vendors.index', legacy: '/vendors' },
-      { label: 'Items', icon: Package, permission: 'items.index', legacy: '/items' },
+      { label: 'Expenses', icon: HandCoins, permission: 'expense.index', to: { name: 'expenses' } },
+      { label: 'Vouchers', icon: ReceiptText, permission: 'vouchers.index', to: { name: 'vouchers' } },
+      { label: 'Vendors', icon: Store, permission: 'vendors.index', to: { name: 'vendors' } },
+      { label: 'Items', icon: Package, permission: 'items.index', to: { name: 'items' } },
     ],
   },
   {

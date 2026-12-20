@@ -78,9 +78,9 @@ const others = computed(() => {
     { label: 'Classes', value: counts.classes, icon: School, href: '/app/classes' },
     { label: 'Users', value: counts.users, icon: UserCog, href: '/users' },
     { label: 'Library books', value: counts.books, icon: LibraryBig, href: '/library' },
-    { label: 'Items', value: counts.items, icon: Package, href: '/items' },
-    { label: 'Vendors', value: counts.vendors, icon: Store, href: '/vendors' },
-    { label: 'Vouchers', value: counts.vouchers, icon: ReceiptText, href: '/vouchers' },
+    { label: 'Items', value: counts.items, icon: Package, href: '/app/items' },
+    { label: 'Vendors', value: counts.vendors, icon: Store, href: '/app/vendors' },
+    { label: 'Vouchers', value: counts.vouchers, icon: ReceiptText, href: '/app/vouchers' },
   ]
 })
 
