@@ -164,3 +164,20 @@ export interface ParentInterview extends ParentInterviewInput {
   student: { id: number; name: string; gender: string | null }
   options: { qualifications: string[]; family_structures: string[]; parents_living: string[] }
 }
+
+export interface IdCard {
+  student: {
+    id: number
+    name: string
+    father_name: string | null
+    gr_no: string | null
+    class: string | null
+    section: string | null
+    session: string | null
+    address: string | null
+    phone: string | null
+    issued_on: string | null
+    photo_url: string | null
+  }
+  school: { name: string | null; address: string | null; phone: string | null; logo_url: string | null }
+}

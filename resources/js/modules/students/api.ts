@@ -2,7 +2,7 @@ import { http, listQuery } from '@/lib/http'
 import type { ListParams, Paginated } from '@/types/api'
 import type { ApiResource } from '@/types/api'
 import type {
-  AdmissionInfo, Certificate, CertificateTemplate, ParentInterview, ParentInterviewInput, StudentInput, StudentInvoice, StudentListItem, StudentProfile,
+  AdmissionInfo, Certificate, IdCard, CertificateTemplate, ParentInterview, ParentInterviewInput, StudentInput, StudentInvoice, StudentListItem, StudentProfile,
 } from './types'
 
 export async function listStudents(params: ListParams): Promise<Paginated<StudentListItem>> {
@@ -82,10 +82,14 @@ export async function saveInterview(studentId: number, payload: ParentInterviewI
   return data.data
 }
 
+export async function getIdCard(studentId: number): Promise<IdCard> {
+  const { data } = await http.get<ApiResource<IdCard>>(`/students/${studentId}/id-card`)
+  return data.data
+}
+
 /** Pages of the classic screens, until each is rebuilt. */
 export const classic = {
   profile: (id: number) => `/students/profile/${id}`,
-  idCard: (id: number) => `/students/id-card/${id}`,
   newInvoice: (id: number) => `/fee/create?gr_no=${id}`,
   challan: (invoiceId: number) => `/fee/chalan/${invoiceId}`,
   invoice: (invoiceId: number) => `/fee/invoice/${invoiceId}`,

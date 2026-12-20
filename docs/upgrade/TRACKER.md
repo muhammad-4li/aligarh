@@ -154,13 +154,14 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.1 | Login, password reset, user settings, session switch | `login`, `auth/passwords/*`, `user_settings` | ✅ | ✅ | ✅ | ✅ |
 | 6.2 | Dashboard | `dashboard` | ✅ | ✅ | ✅ | ✅ |
 | 6.3 | Academic setup: classes, sections, subjects, academic sessions, exam grades | `classes`, `edit_class`, `sections`, `edit_section`, `subjects`, `edit_subject`, `academic_sessions`, `exam_grades` | ⬜ | ⬜ | ⬜ | ⬜ |
-| 6.4 | Students, guardians, admission enquiries | `students`, `edit_student`, `student_profile(V2)`, `parent_interview`, `student_certificate`, `guardian`, `edit_guardian`, `guardian_profile`, `visitor_students`, `add/edit_visitor_student`, `visitor_student_profile`, ID card | 🟦 | 🟦 | 🟦 | 🟦 |
+| 6.4 | Students, guardians, admission enquiries | `students`, `edit_student`, `student_profile(V2)`, `parent_interview`, `student_certificate`, `guardian`, `edit_guardian`, `guardian_profile`, `visitor_students`, `add/edit_visitor_student`, `visitor_student_profile`, ID card | ✅ | ✅ | ✅ | ✅ |
 | 6.4a | Students list: session students (by academic_session_history), search, class/section/gender/status filters, sort, table and photo cards (`students.grid`), fee status for fee users, photo through the API, class options lookup | | ✅ | ✅ | ✅ | ✅ |
 | 6.4b | Student profile (details, guardian and brothers/sisters, fee breakdown for fee users), recording leaving the school (`students.leave`), fee invoices with challan/invoice links, printable admission form | | ✅ | ✅ | ✅ | ✅ |
 | 6.4b-2 | Certificates: start from the school's transfer or character certificate filled in for the student (or a blank page), edit, save and print; parent interview with the school's questions (Montessori questions follow the child's gender), save and print | | ✅ | ✅ | ✅ | ✅ |
 | 6.4c | Admit and edit a student: one form for both, guardian search and "add guardian" dialog, class/section with the full GR number shown before saving, fees with other fees and the monthly total, photo, school capacity warning, unsaved-changes check | | ✅ | ✅ | ✅ | ✅ |
 | 6.4d | Guardians: list with search and "with a child studying" filter, profile with children and the family's monthly fee total, invoices of all children, add and edit dialog, "Admit a child" with the guardian filled in | | ✅ | ✅ | ✅ | ✅ |
 | 6.4e | Admission enquiries: list (not admitted yet first), details page, record/edit dialog, delete with a check, and "Admit" that opens the admission form filled in from the enquiry and links the two | | ✅ | ✅ | ✅ | ✅ |
+| 6.4f | Student ID card: front and back at bank-card size in the school colours, QR code and GR barcode, print or download a picture | | ✅ | ✅ | ✅ | ✅ |
 | 6.5 | Teachers, employees | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.6 | Attendance and leave | `students_attendance`, `teachers_attendance`, `employees_attendance`, `attendance_leave`, `edit_attendance_leave` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.7 | Timetable | `routines`, `edit_routine` | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -183,6 +184,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | B23 | Phase 4's account API let any user switch session or change password; the legacy screen needs `user-settings.change.session` and `user-settings.password.update` | SPA API | ✅ 6.1 |
 | B24 | Changing a student's class wrote the new class into the session the student was admitted in, not the session being worked in; the classic edit also added the class prefix to the GR number again | Legacy student edit | ✅ new API (6.4c) |
 | B25 | The GR uniqueness check compared the typed number with stored full GR numbers, so duplicates were never caught | Legacy admission | ✅ new API (6.4c) |
+| B28 | A school's module list holds the main permissions only (e.g. "Students Edit"), so the parts they depend on (`students.edit.post`, `fee.create.store`) and the ID card (`students.card`, not in the list at all) were refused to every user except developers: saving a student edit, creating an invoice and printing an ID card returned "permission denied". Now the parts of an allowed permission are allowed too, saving module settings no longer strips them from roles, and "Students ID Card" is in the module list. Worth checking on the live server whether schools saw this | Legacy permissions | ✅ upgrade branch (6.4f); master not yet |
 | B27 | Certificates were saved and shown as raw HTML, so a script pasted into one would run for every user who opened it | Legacy certificates | ✅ new API (6.4b-2) |
 | B26 | The new list and profile showed Edit only for `students.edit.post`, which is not on the list of permissions a school can use, so Edit was hidden | SPA (6.4a/b) | ✅ 6.4c |
 
@@ -213,6 +215,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 5 | Committed (abae443) and pushed. |
 | 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |
 | 2026-12-21 | 6.4a | New students list replaces the classic list and grid; profile, edit and admit still open the classic screens. |
+| 2026-12-21 | 6.4f | Student ID card in the new UI. Phase 6.4 (students) is complete: every student, guardian and enquiry screen has a tested new page. B28 found and fixed on this branch. |
 | 2026-12-21 | 6.4b-2 | Certificates and the parent interview in the new UI. Phase 6.4 (students) is complete: every student screen has a new page. D18, B27. |
 | 2026-12-21 | 6.4e | Admission enquiries in the new UI (`/app/enquiries`); the menu item now opens it. Phase 6.4 (students) is complete apart from certificates and the parent interview (6.4b-2). D17. |
 | 2026-12-21 | 6.4d | Guardians in the new UI (`/app/guardians`); the menu item now opens it. Student pages link to the new guardian profile. |

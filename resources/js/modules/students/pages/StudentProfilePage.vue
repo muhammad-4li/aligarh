@@ -120,7 +120,7 @@ function onLeft(updated: StudentProfile): void {
             </div>
             <div class="flex flex-wrap gap-2">
               <Button v-if="auth.can('students.edit')" as-child variant="outline" size="sm"><RouterLink :to="{ name: 'student-edit', params: { id: student.id } }"><Pencil aria-hidden="true" />Edit</RouterLink></Button>
-              <Button v-if="auth.can('students.card')" as="a" :href="classic.idCard(student.id)" variant="outline" size="sm"><IdCard aria-hidden="true" />ID card</Button>
+              <Button v-if="auth.can('students.card')" as-child variant="outline" size="sm"><RouterLink :to="{ name: 'student-id-card', params: { id: student.id } }"><IdCard aria-hidden="true" />ID card</RouterLink></Button>
               <Button variant="outline" size="sm" @click="printForm"><Printer aria-hidden="true" />Admission form</Button>
               <Button v-if="student.active && auth.can('students.leave')" variant="outline" size="sm" class="text-danger" @click="leaveOpen = true"><LogOut aria-hidden="true" />Left school</Button>
             </div>

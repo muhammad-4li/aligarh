@@ -326,6 +326,10 @@ return [
             //     'label' => 'Students Update',
             //     'dependencies' => ['students.index']
             // ],
+            'students.card' => [
+                'label' => 'Students ID Card',
+                'dependencies' => ['students.index']
+            ],
             'students.profile' => [
                 'label' => 'Students Profile',
                 'dependencies' => ['students.index']

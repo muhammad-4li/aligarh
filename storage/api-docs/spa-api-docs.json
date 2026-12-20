@@ -1580,6 +1580,40 @@
                     }
                 }
             }
+        },
+        "/students/{student}/id-card": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "What the student's ID card shows",
+                "operationId": "studentIdCard",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdCardResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2509,6 +2543,93 @@
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/Guardian"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "IdCardResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "student": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "father_name": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "gr_no": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "class": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "section": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "session": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "description": "The guardian's, or else the student's",
+                                        "nullable": true
+                                    },
+                                    "issued_on": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "nullable": true
+                                    },
+                                    "photo_url": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                }
+                            },
+                            "school": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "logo_url": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                }
+                            }
+                        },
+                        "required": [
+                            "student",
+                            "school"
+                        ]
                     }
                 },
                 "required": [

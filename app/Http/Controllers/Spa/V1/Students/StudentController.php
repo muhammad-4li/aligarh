@@ -14,6 +14,8 @@ use App\Model\InvoiceMaster;
 use App\Model\Classe;
 use App\Model\Student;
 use App\OpenApi\Spa\AdmissionInfoResponse;
+use App\OpenApi\Spa\IdCardResponse;
+use App\Support\Dates;
 use App\OpenApi\Spa\StudentInvoicesResponse;
 use App\OpenApi\Spa\StudentInput;
 use App\OpenApi\Spa\StudentListResponse;
@@ -237,5 +239,37 @@ class StudentController extends Controller
         $photos->delete($student);
 
         return $this->show($request, $student->refresh());
+    }
+
+    #[OA\Operation\Get(path: '/students/{student}/id-card', operationId: 'studentIdCard', summary: 'What the student\'s ID card shows', tags: ['Students'])]
+    #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(IdCardResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    public function idCard(Student $student): JsonResponse
+    {
+        $student->load(['Guardian:id,phone', 'AcademicSession:id,title', 'StdClass:id,name', 'Section:id,name']);
+        $general = (array) (tenant('system_info')['general'] ?? []);
+
+        return response()->json(['data' => [
+            'student' => [
+                'id' => $student->id,
+                'name' => $student->name,
+                'father_name' => $student->father_name,
+                'gr_no' => $student->gr_no,
+                'class' => $student->StdClass?->name,
+                'section' => $student->Section?->name,
+                'session' => $student->AcademicSession?->title,
+                'address' => $student->address ?: null,
+                'phone' => $student->Guardian?->phone ?: ($student->phone ?: null),
+                'issued_on' => Dates::iso($student->getRawOriginal('created_at')),
+                'photo_url' => $student->image_dir ? url("spa-api/v1/students/{$student->id}/photo") : null,
+            ],
+            'school' => [
+                'name' => $general['title'] ?? $general['name'] ?? null,
+                'address' => $general['address'] ?? null,
+                'phone' => $general['contact_no'] ?? null,
+                'logo_url' => ! empty($general['logo']) ? url('system-setting/logo') : null,
+            ],
+        ]]);
     }
 }

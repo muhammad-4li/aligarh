@@ -48,4 +48,11 @@ export const studentRoutes: RouteRecordRaw[] = [
     props: (route) => ({ studentId: Number(route.params.id) }),
     meta: { title: 'Parent interview', permission: 'students.interview.get', navName: 'students' },
   },
+  {
+    path: 'students/:id(\\d+)/id-card',
+    name: 'student-id-card',
+    component: () => import('./pages/StudentIdCardPage.vue'),
+    props: (route) => ({ studentId: Number(route.params.id) }),
+    meta: { title: 'ID card', permission: 'students.card', navName: 'students' },
+  },
 ]

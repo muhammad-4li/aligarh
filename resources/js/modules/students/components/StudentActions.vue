@@ -22,7 +22,7 @@ const s = props.student
       <RouterLink :to="{ name: 'student-edit', params: { id: s.id } }"><Pencil aria-hidden="true" />Edit details</RouterLink>
     </DropdownMenuItem>
     <DropdownMenuItem v-if="auth.can('students.card')" as-child>
-      <a :href="classic.idCard(s.id)"><IdCard aria-hidden="true" />ID card</a>
+      <RouterLink :to="{ name: 'student-id-card', params: { id: s.id } }"><IdCard aria-hidden="true" />ID card</RouterLink>
     </DropdownMenuItem>
     <DropdownMenuItem v-if="s.fee_status === 'none' && auth.can('fee.create.store')" as-child>
       <a :href="classic.newInvoice(s.id)"><ReceiptText aria-hidden="true" />Create first invoice</a>

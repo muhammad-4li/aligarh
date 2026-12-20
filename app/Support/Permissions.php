@@ -38,7 +38,7 @@ class Permissions
         $names = $user->getAllPermissions()->pluck('name');
 
         if (! $this->isDeveloper($user)) {
-            $allowed = $this->modules->getTenantAllowedPermissions();
+            $allowed = $this->modules->getTenantAllowedPermissionsWithDependencies();
             $names = $names->filter(fn ($name) => in_array($name, $allowed, true));
         }
 

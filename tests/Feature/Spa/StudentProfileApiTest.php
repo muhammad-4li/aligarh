@@ -92,4 +92,15 @@ class StudentProfileApiTest extends TenantTestCase
 
         $this->as(['students.profile'])->getJson($this->tenantUrl('spa-api/v1/students/1/invoices'))->assertForbidden();
     }
+
+    public function test_id_card_details(): void
+    {
+        $this->as(['students.card'])->getJson($this->tenantUrl('spa-api/v1/students/1/id-card'))
+            ->assertOk()
+            ->assertJsonPath('data.student.name', 'Ali Tariq')
+            ->assertJsonPath('data.student.class', 'Class 1')
+            ->assertJsonStructure(['data' => ['student' => ['gr_no', 'session', 'phone', 'issued_on'], 'school' => ['name', 'address', 'phone', 'logo_url']]]);
+
+        $this->as(['students.profile'])->getJson($this->tenantUrl('spa-api/v1/students/1/id-card'))->assertForbidden();
+    }
 }
