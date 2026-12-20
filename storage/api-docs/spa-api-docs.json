@@ -1229,6 +1229,235 @@
                 "security": []
             }
         },
+        "/messages/setup": {
+            "get": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Which channels are on and the details each kind of message can fill in",
+                "operationId": "messageSetup",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageSetupResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/messages/preview": {
+            "post": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "How many people a message reaches, and how it reads for the first of them",
+                "description": "Sends nothing.",
+                "operationId": "previewMessage",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MessageInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessagePreviewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/messages": {
+            "post": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Send a message",
+                "description": "Each person gets the message with their own details filled in, by the channels that are on.",
+                "operationId": "sendMessage",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MessageInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Queued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageSentResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/message-logs": {
+            "get": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Each SMS and email sent, newest first",
+                "operationId": "listMessageLogs",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Phone, email or words in the message",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[type]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "sms",
+                                "mail",
+                                "whatsapp"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "sent",
+                                "failed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageLogListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/sms-history": {
+            "get": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "SMS sent from the classic SMS screen, newest first",
+                "operationId": "listSmsHistory",
+                "parameters": [
+                    {
+                        "name": "filter[from]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filter[to]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SmsHistoryListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
         "/notices": {
             "get": {
                 "tags": [
@@ -1328,6 +1557,85 @@
                     },
                     "404": {
                         "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/notifications": {
+            "get": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "My notifications, newest first",
+                "operationId": "listNotifications",
+                "parameters": [
+                    {
+                        "name": "filter[unread]",
+                        "in": "query",
+                        "description": "1 for unread only",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationListResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/notifications/{id}/read": {
+            "post": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Mark one of my notifications as read",
+                "operationId": "readNotification",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Done"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/notifications/read-all": {
+            "post": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Mark all my notifications as read",
+                "operationId": "readAllNotifications",
+                "responses": {
+                    "204": {
+                        "description": "Done"
                     }
                 }
             }
@@ -8612,6 +8920,250 @@
                     "message"
                 ]
             },
+            "MessageChannels": {
+                "type": "object",
+                "properties": {
+                    "sms": {
+                        "type": "boolean"
+                    },
+                    "mail": {
+                        "type": "boolean"
+                    },
+                    "whatsapp": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "sms",
+                    "mail",
+                    "whatsapp"
+                ]
+            },
+            "MessageInput": {
+                "type": "object",
+                "description": "Students: a class_id for the whole class or a person_id for one student (the message goes to the guardian). Others: a person_id for one person, none for all.",
+                "properties": {
+                    "audience": {
+                        "type": "string",
+                        "enum": [
+                            "students",
+                            "guardians",
+                            "teachers",
+                            "employees"
+                        ]
+                    },
+                    "class_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "person_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "audience",
+                    "message"
+                ]
+            },
+            "MessageLogEntry": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "sms",
+                            "mail",
+                            "whatsapp"
+                        ]
+                    },
+                    "to": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sent": {
+                        "type": "boolean"
+                    },
+                    "status_code": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "detail": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sent_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "sent_by": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "to",
+                    "message",
+                    "sent",
+                    "status_code",
+                    "detail",
+                    "sent_at",
+                    "sent_by"
+                ]
+            },
+            "MessageLogListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MessageLogEntry"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "MessagePreview": {
+                "type": "object",
+                "description": "`without_contact` = people left out because neither a phone nor an email is saved.",
+                "properties": {
+                    "recipients": {
+                        "type": "integer"
+                    },
+                    "without_contact": {
+                        "type": "integer"
+                    },
+                    "sample": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MessageSample"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "recipients",
+                    "without_contact",
+                    "sample"
+                ]
+            },
+            "MessagePreviewResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/MessagePreview"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "MessageSample": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "message"
+                ]
+            },
+            "MessageSent": {
+                "type": "object",
+                "properties": {
+                    "queued": {
+                        "type": "integer"
+                    },
+                    "without_contact": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "queued",
+                    "without_contact"
+                ]
+            },
+            "MessageSentResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/MessageSent"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "MessageSetup": {
+                "type": "object",
+                "description": "`tokens` lists, for each audience, the details a message can fill in, written in braces like {student_name}.",
+                "properties": {
+                    "channels": {
+                        "$ref": "#/components/schemas/MessageChannels"
+                    },
+                    "tokens": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "example": {
+                            "students": [
+                                "student_name",
+                                "class_name"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "channels",
+                    "tokens"
+                ]
+            },
+            "MessageSetupResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/MessageSetup"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "Money": {
                 "type": "string",
                 "description": "Money is a decimal string with two places, never a float.",
@@ -8855,6 +9407,59 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "NotificationItem": {
+                "type": "object",
+                "description": "`link` is a page of the classic screens, when there is one.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "link": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "read": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "text",
+                    "link",
+                    "read",
+                    "created_at"
+                ]
+            },
+            "NotificationListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NotificationItem"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    },
+                    "unread": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "unread"
                 ]
             },
             "OpenMonth": {
@@ -9819,6 +10424,61 @@
                 "required": [
                     "student",
                     "reason"
+                ]
+            },
+            "SmsHistoryEntry": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "recipients": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "cost": {
+                        "type": "integer"
+                    },
+                    "sent_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "sent_by": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "message",
+                    "recipients",
+                    "cost",
+                    "sent_at",
+                    "sent_by"
+                ]
+            },
+            "SmsHistoryListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SmsHistoryEntry"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
                 ]
             },
             "StaffInput": {
@@ -11489,7 +12149,7 @@
         },
         {
             "name": "Communication",
-            "description": "The notice board"
+            "description": "Notice board, messages, message logs and notifications"
         }
     ]
 }

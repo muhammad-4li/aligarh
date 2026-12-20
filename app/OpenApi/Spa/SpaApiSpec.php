@@ -43,5 +43,5 @@ use OpenApi\Spec as OA;
 #[OA\Tag(name: 'Fees', description: 'Fee invoices, payments and fee settings')]
 #[OA\Tag(name: 'Finance', description: 'Expenses, vendors, stock items and purchase vouchers')]
 #[OA\Tag(name: 'Library', description: 'Library books')]
-#[OA\Tag(name: 'Communication', description: 'The notice board')]
+#[OA\Tag(name: 'Communication', description: 'Notice board, messages, message logs and notifications')]
 class SpaApiSpec {}

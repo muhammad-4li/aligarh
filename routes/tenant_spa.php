@@ -4,7 +4,10 @@ use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\Print\FeePrintController;
 use App\Http\Controllers\Spa\Print\FeeReportPrintController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
+use App\Http\Controllers\Spa\V1\Communication\MessageController;
+use App\Http\Controllers\Spa\V1\Communication\MessageLogController;
 use App\Http\Controllers\Spa\V1\Communication\NoticeController;
+use App\Http\Controllers\Spa\V1\Communication\NotificationController;
 use App\Http\Controllers\Spa\V1\Finance\ExpenseController;
 use App\Http\Controllers\Spa\V1\Finance\ItemController;
 use App\Http\Controllers\Spa\V1\Finance\VendorController;
@@ -349,5 +352,15 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('notices', [NoticeController::class, 'index'])->middleware('permission.route:noticeboard.index')->name('notices.index');
         Route::post('notices', [NoticeController::class, 'store'])->middleware('permission.route:noticeboard.create')->name('notices.store');
         Route::delete('notices/{id}', [NoticeController::class, 'destroy'])->whereNumber('id')->middleware('permission.route:noticeboard.delete')->name('notices.destroy');
+
+        // Messages, logs and notifications (6.12)
+        Route::get('messages/setup', [MessageController::class, 'setup'])->middleware('permission.route:msg-notifications.index')->name('messages.setup');
+        Route::post('messages/preview', [MessageController::class, 'preview'])->middleware('permission.route:msg-notifications.index')->name('messages.preview');
+        Route::post('messages', [MessageController::class, 'send'])->middleware(['permission.route:msg-notifications.send', 'throttle:20,1'])->name('messages.send');
+        Route::get('message-logs', [MessageLogController::class, 'index'])->middleware('permission.route:msg-notifications.msg.log')->name('message-logs.index');
+        Route::get('sms-history', [MessageLogController::class, 'smsHistory'])->middleware('permission.route:smsnotifications.history')->name('sms-history.index');
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('notifications/{id}/read', [NotificationController::class, 'read'])->whereNumber('id')->name('notifications.read');
     });
 });

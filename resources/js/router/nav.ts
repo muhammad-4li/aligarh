@@ -4,7 +4,7 @@ import {
   CalendarOff, CalendarRange, ChartColumn, ClipboardList, HandCoins, LayoutDashboard, LayoutGrid,
   LibraryBig, ListChecks, Megaphone, MessageSquare, Package, Presentation, ReceiptText, School,
   Settings, ShieldCheck, SlidersHorizontal, Store, UserCheck, UserCog, UserPlus, Users, Wallet,
-  GraduationCap, Armchair,
+  GraduationCap, Armchair, History,
 } from '@lucide/vue'
 import type { Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
@@ -80,8 +80,11 @@ export const navigation: NavGroup[] = [
     label: 'Communication',
     items: [
       { label: 'Notice board', icon: Megaphone, permission: 'noticeboard.index', to: { name: 'notices' } },
-      { label: 'SMS and messages', icon: MessageSquare, permission: ['smsnotifications.index', 'msg-notifications.index'], legacy: '/smsnotifications' },
-      { label: 'Notifications', icon: Bell, permission: 'notifications.log', legacy: '/notifications' },
+      { label: 'Messages', icon: MessageSquare, permission: 'msg-notifications.index', to: { name: 'messages' } },
+      { label: 'Message log', icon: History, permission: ['msg-notifications.msg.log', 'smsnotifications.history'], to: { name: 'message-log' } },
+      { label: 'SMS (classic)', icon: MessageSquare, permission: 'smsnotifications.index', legacy: '/smsnotifications' },
+      // Everyone has their own notifications (the classic page needed no permission either).
+      { label: 'Notifications', icon: Bell, permission: [], to: { name: 'notifications' } },
     ],
   },
   {
