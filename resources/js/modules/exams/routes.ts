@@ -26,4 +26,17 @@ export const examRoutes: RouteRecordRaw[] = [
     component: () => import('./pages/ExamReportsPage.vue'),
     meta: { title: 'Exam reports', permission: 'exam-reports.index' },
   },
+  {
+    path: 'quizzes',
+    name: 'quizzes',
+    component: () => import('./pages/QuizzesPage.vue'),
+    meta: { title: 'Quizzes', permission: 'quizzes.index' },
+  },
+  {
+    path: 'quizzes/:id',
+    name: 'quiz-marks',
+    component: () => import('./pages/QuizMarksPage.vue'),
+    props: true,
+    meta: { title: 'Quiz marks', permission: 'quizresult.index', navName: 'quizzes' },
+  },
 ]

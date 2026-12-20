@@ -16,6 +16,7 @@ use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
 use App\Http\Controllers\Spa\V1\Exams\ExamController;
 use App\Http\Controllers\Spa\V1\Exams\MarksController;
+use App\Http\Controllers\Spa\V1\Exams\QuizController;
 use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
 use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\CertificateController;
@@ -255,5 +256,17 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:manage-result.maketranscript')->name('exams.remarks.show');
         Route::put('exams/{exam}/remarks', [MarksController::class, 'saveRemarks'])->whereNumber('exam')
             ->middleware('permission.route:manage-result.maketranscript')->name('exams.remarks.save');
+        Route::get('quizzes', [QuizController::class, 'index'])
+            ->middleware('permission.route:quizzes.index')->name('quizzes.index');
+        Route::post('quizzes', [QuizController::class, 'store'])
+            ->middleware('permission.route:quizzes.create')->name('quizzes.store');
+        Route::put('quizzes/{id}', [QuizController::class, 'update'])->whereUuid('id')
+            ->middleware('permission.route:quizzes.edit')->name('quizzes.update');
+        Route::delete('quizzes/{id}', [QuizController::class, 'destroy'])->whereUuid('id')
+            ->middleware('permission.route:quizzes.delete')->name('quizzes.destroy');
+        Route::get('quizzes/{id}/results', [QuizController::class, 'results'])->whereUuid('id')
+            ->middleware('permission.route:quizresult.index')->name('quizzes.results.show');
+        Route::put('quizzes/{id}/results', [QuizController::class, 'saveResults'])->whereUuid('id')
+            ->middleware('permission.route:quizresult.create')->name('quizzes.results.save');
     });
 });

@@ -56,3 +56,30 @@ export interface ExamRemarks {
   total_marks: number
   students: Array<{ id: number; name: string; gr_no: string | null; obtained: number; percentage: number | null; remarks: string | null }>
 }
+
+export interface Quiz {
+  id: string
+  title: string
+  date: string
+  class: IdName | null
+  /** null: the whole class. */
+  section: IdName | null
+  teacher: IdName | null
+  total_marks: number
+  /** Students with a saved mark, absent included. */
+  marked: number
+}
+
+export interface QuizInput {
+  title: string
+  date: string
+  class_id: number
+  section_id: number | null
+  teacher_id: number | null
+  total_marks: number
+}
+
+export interface QuizResults {
+  quiz: Quiz
+  students: Array<{ id: number; name: string; gr_no: string | null; present: boolean | null; marks: number | null }>
+}

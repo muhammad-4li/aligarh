@@ -53,7 +53,7 @@ export const navigation: NavGroup[] = [
       { label: 'Timetable', icon: CalendarClock, permission: 'routines.index', to: { name: 'timetable' } },
       { label: 'Exams', icon: ClipboardList, permission: 'exam.index', to: { name: 'exams' } },
       { label: 'Results', icon: Award, permission: 'manage-result.index', to: { name: 'results' } },
-      { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', legacy: '/quizzes' },
+      { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', to: { name: 'quizzes' } },
       { label: 'Promotions', icon: ArrowUpRight, permission: 'student-migrations.index', legacy: '/student-migrations' },
     ],
   },
