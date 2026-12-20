@@ -29,7 +29,8 @@ class NinjaClientWebHookController extends Controller
             $customData = [];
         }
 
-        $systemInfo = array_merge($customData['systemInfo'] ?? [], config('systemInfo'));
+        // School settings: package defaults, overridden by what the webhook sends.
+        $systemInfo = array_merge_recursive_distinct(config('systemInfo', []), $customData['systemInfo'] ?? []);
 
         // Check if tenant already exists
         $existingTenant = Tenant::find($tenantId);
@@ -53,7 +54,7 @@ class NinjaClientWebHookController extends Controller
             'contact_name'              => $data['name'] ?? null,
             'contact_number'            => $data['phone'] ?? null,
             'address'                   => $fullAddress,
-            'systemInfo'                => $systemInfo,
+            'system_info'               => $systemInfo, // the key the app reads (was 'systemInfo')
             'tenancy_db_name'           => $customData['tenancy_db_name'] ?? null,
         ]);
 
@@ -108,10 +109,7 @@ class NinjaClientWebHookController extends Controller
         $tenancyDbName = $customData['tenancy_db_name'] ?? null;
 
 
-        $defaultSystemInfo = config('systemInfo', []);
         $requestSystemInfo = $customData['systemInfo'] ?? [];
-
-        $systemInfo = array_merge_recursive_distinct($defaultSystemInfo, $requestSystemInfo);
 
         // Find tenant
         $tenant = Tenant::where('ninja_id', $data['id'])->first();
@@ -122,8 +120,12 @@ class NinjaClientWebHookController extends Controller
             ], 404);
         }
 
-        $dbSystemInfo =    $tenant->system_info ?? [];
-        $finalSystemInfo = array_merge_recursive_distinct($dbSystemInfo, $systemInfo);
+        // Defaults < settings the school saved < what the webhook sends now.
+        // (Before, the defaults overwrote the school's own saved settings on every update.)
+        $finalSystemInfo = array_merge_recursive_distinct(
+            array_merge_recursive_distinct(config('systemInfo', []), $tenant->system_info ?? []),
+            $requestSystemInfo
+        );
 
         // Update fields
         $tenant->id             = $tenantId ?? $tenant->id;
@@ -134,7 +136,7 @@ class NinjaClientWebHookController extends Controller
         $tenant->address        = ($data['address1'] ?? '') . ($data['address2'] ?? '');
 
         // Update custom data
-        $tenant->systemInfo = $finalSystemInfo;
+        $tenant->system_info = $finalSystemInfo;
         $tenant->tenancy_db_name = $tenancyDbName?? $tenant->tenancy_db_name;  
 
         $tenant->save();

@@ -14,7 +14,8 @@ Update this file in the same commit as the work it describes.
 | D4 | SPA auth | Sanctum stateful cookie auth on the tenant domain; Passport kept for mobile APIs | 2026-12-20 |
 | D5 | Permissions | Keep route-name permissions in DB; SPA routes declare the legacy name | 2026-12-20 |
 | D6 | Printables | Stay as Blade + DomPDF, including per-tenant overrides | 2026-12-20 |
-| D7 | Runtime config files | Move `feeses` and `certificates` config to a per-tenant settings table | 2026-12-20 |
+| D7 | Runtime config files | Move the `feeses` config to a per-tenant settings table (`certificates` was only read, never written) | 2026-12-20 |
+| D8 | API docs | Keep serving the committed OpenAPI file; rewrite docs as PHP attributes together with the API work in Phase 4 | 2026-12-20 |
 | Q1 | Can the live server run PHP 8.4? | Yes. VPS with Docker; PHP and Laravel can be upgraded | 2026-12-20 |
 | Q2 | Are the Guardian and TMS mobile apps in use? | Needed, but not in use today. Upgrade them with the rest; the API contract may be improved (no live clients to break) | 2026-12-20 |
 | Q3 | OK to run old and new screens side by side? | Yes, until all modules are compared and complete | 2026-12-20 |
@@ -61,7 +62,7 @@ Open (left as they are, tests record today's behaviour; fixed in the part named)
 | B5 | Bulk invoices add arrears twice to `total_amount` (once in `CreateBulkInvoice`, again in `SaveInvoice`) | Printed invoice: "Total: 12000" but "In words: nine thousand" for 6000 fee + 3000 arrears; also inflates dashboard "pending" and the yearly collection statement | ✅ Fixed on `fix/bulk-invoice-total` (from master) and cherry-picked here. Invoices created before the fix keep their old total |
 | B6 | Bulk invoice total is `student total × months`, so a one-time fee (e.g. Admission) is counted once per month in the total, while the detail line counts it once | Invoice total higher than its lines; the net ("payable" on the challan) was too high as well | ✅ Fixed with B5: bulk and group invoices use the same rules as the single invoice form. Old invoices: `php artisan fees:check-invoice-totals` (report) / `--fix` (repair unpaid) / `--include-paid` |
 | B7 | Single invoice (`POST fee/create/{id}`) saves the totals sent by the browser without recalculating | Anyone editing the form request can change amounts | 6.9 (server-side fee calculator) |
-| B8 | Landlord webhook `POST /api/client/create|update` has no authentication, and stores settings under `systemInfo` while the app reads `system_info` | New schools created by the webhook start without their settings | 3.9 |
+| B8 | Landlord webhook `POST /api/client/create|update` has no authentication, and stores settings under `systemInfo` while the app reads `system_info` | New schools created by the webhook start without their settings | ✅ 3.9 |
 | B9 | Route `users/login/{id}` ("log in as user") has no name of its own, so its permission is the generic `users` | Roles screen | 6.13 |
 | B10 | Four fee routes have a trailing space in their URI (`fee/create `, `fee/collect `, `fee/update `, `fee/invoice/{id} `) | Works today, fragile | ✅ Phase 2 |
 | B11 | Login rule `password max:12` blocks longer passwords | Login | 4.3 |
@@ -87,22 +88,30 @@ Phase 3 (Laravel 13, dompdf 3). Deploy after Phase 3.
 | B13 | `array_merge_recursive_distinct()` (used for school settings) only existed in a development package (flare client), so it was missing on a server installed with `composer install --no-dev` | ✅ Defined in `app/helpers.php` (also on `fix/bulk-invoice-total`) |
 | B14 | SMS sending called `array_pluck()`, removed from Laravel in version 6, so "send SMS" crashed | ✅ `Arr::pluck()` (also on `fix/bulk-invoice-total`) |
 | B15 | School logo is saved on the `public` disk but `system-setting/logo` reads the default disk | Open → 6.13 |
-| B16 | Passport tables (`oauth_*`) exist only in the landlord database, so Guardian/TMS app login cannot create tokens inside a school | Open → 3.5 |
+| B16 | Passport tables (`oauth_*`) exist only in the landlord database, so Guardian/TMS app login cannot create tokens inside a school | ✅ 3.5 |
 
 ## Phase 3: Laravel 11, 12, 13
 
 | Part | Work | Status |
 |---|---|---|
-| 3.1 | Laravel 11 on PHP 8.3: move to slim `bootstrap/app.php` (middleware, routes, exceptions), keep tenancy route files | ⬜ |
-| 3.2 | Laravel 12 | ⬜ |
-| 3.3 | Laravel 13 on PHP 8.4, Docker image `php:8.4-apache` | ⬜ |
-| 3.4 | spatie/laravel-permission 6 → 8 (follow UPGRADING), permission cache reset in deploy | ⬜ |
-| 3.5 | Passport 13 for Guardian/TMS, keep request/response contract; Sanctum 4 | ⬜ |
-| 3.6 | barryvdh/laravel-dompdf 3 (check remote images, fonts, `sags` printables) | ⬜ |
-| 3.7 | l5-swagger 12 + swagger-php attributes (convert 15 `@OA` files), drop doctrine/annotations | ⬜ |
-| 3.8 | Replace larapack/config-writer with per-tenant settings table + import migration | ⬜ |
-| 3.9 | Secure landlord webhook (`/api/client/*`) with shared secret | ⬜ |
-| 3.10 | Remove Laravel Mix and old npm packages; add Vite build | ⬜ |
+| 3.1 | Laravel 11 + slim app structure: `bootstrap/app.php` (routing for central domains then schools, middleware aliases, exception rendering), `bootstrap/providers.php`; removed HTTP/Console kernels, exception handler, Route/Auth/Event/Broadcast providers and 5 empty middleware; new `public/index.php` and `artisan` | ✅ |
+| 3.2 | Laravel 12; dompdf 3 (needed for 12); spatie/laravel-ignition removed (Laravel's own error page) | ✅ |
+| 3.3 | Laravel 13.48 (PHP ^8.3; Docker `php:8.4-apache`, CI PHP 8.4); PHPUnit 12, tinker 3, debugbar 4, DataTables 13 | ✅ |
+| 3.4 | spatie/laravel-permission 6 → 8 (config keys added; no custom models/contracts affected) | ✅ |
+| 3.5 | Passport 13 for Guardian/TMS: Passport tables now in each school DB (B16), keys loaded from the app's storage, `tenants:passport-clients` command + seeder, middleware aliases renamed; Sanctum 4 | ✅ |
+| 3.6 | barryvdh/laravel-dompdf 3 (system invoice PDF and printables pass) | ✅ |
+| 3.7 | API docs: swagger-php 7 no longer reads `@OA` docblocks. The committed spec (`public/api-docs/api-docs.json`) is still served; docs are rewritten as PHP attributes with the API in Phase 4 (D8) | ⏸ moved to 4.5 |
+| 3.8 | larapack/config-writer removed: fee scenario saved per school in `tenant_settings` (`App\Support\TenantSettings`), imported from today's `config/feeses.php` | ✅ |
+| 3.9 | Landlord webhook: shared-secret header (`X-Aligarh-Webhook-Secret`), closed when no secret is set; settings saved as `system_info`; updates no longer reset a school's saved settings (B8, B17); landlord migration moves old `systemInfo` | ✅ |
+| 3.10 | Laravel Mix removal and Vite: moved to Phase 5.1, together with the new front end | ⏸ moved to 5.1 |
+| 3.11 | Deploy guide [DEPLOY.md](DEPLOY.md); `composer audit`: no advisories; `php artisan optimize` passes; 49 tests green | ✅ |
+
+### Bugs found in Phase 3
+
+| # | Bug | Status |
+|---|---|---|
+| B17 | Webhook updates merged the default settings over the school's saved settings, so every Invoice Ninja update reset what the school had changed in System Settings | ✅ 3.9 |
+| B18 | `config/app.php` registered the Debugbar provider by hand, so a server installed without dev packages crashed | ✅ removed with the slim app structure (packages are auto-discovered) |
 
 ## Phase 4: API layer for the SPA
 
@@ -112,12 +121,13 @@ Phase 3 (Laravel 13, dompdf 3). Deploy after Phase 3.
 | 4.2 | `EnsurePermission` middleware (`permission.route:<legacy name>`) + tests | ⬜ |
 | 4.3 | Auth API: login, logout, forgot/reset password, `GET /me` (user, session, modules, permissions); fix password `max:12` | ⬜ |
 | 4.4 | Base pieces: list query (search/sort/filter/paginate), error format, money and date helpers | ⬜ |
+| 4.5 | OpenAPI docs as PHP attributes for the SPA API and the upgraded mobile API (from 3.7) | ⬜ |
 
 ## Phase 5: Front-end foundation
 
 | Part | Work | Status |
 |---|---|---|
-| 5.1 | Vite + Vue 3 app bootstrap, Tailwind 4 tokens, Inter, dark mode | ⬜ |
+| 5.1 | Vite + Vue 3 + TypeScript app bootstrap (replaces Laravel Mix and old npm packages, from 3.10), Tailwind 4 tokens, Inter, dark mode | ⬜ |
 | 5.2 | UI kit on Reka UI + cva (Button, Input, Select, Combobox, Dialog, Sheet, Dropdown, Tabs, Badge, Card, Tooltip, Skeleton, Pagination) | ⬜ |
 | 5.3 | App shell: sidebar (permission aware), topbar, session switcher, `Ctrl+K` search, breadcrumbs, toasts | ⬜ |
 | 5.4 | HTTP client, auth store, router guards, page titles, 403/404 pages | ⬜ |
@@ -164,3 +174,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-20 | B5, B6 | Hotfix branch `fix/bulk-invoice-total` from master; tests updated (printed total now 9000 = "nine thousand"). |
 | 2026-12-20 | fix | `fees:check-invoice-totals` added on `fix/bulk-invoice-total` and here, with tests. |
 | 2026-12-20 | 2 | Laravel 9 then 10 on PHP 8.2; 38 tests green; 2 bugs fixed (B13, B14), 2 recorded. Reviewed and committed; B13/B14 also on `fix/bulk-invoice-total`. |
+| 2026-12-20 | 3 | Laravel 11 → 12 → 13 with the slim app structure; Passport 13 per school, permission 8, dompdf 3; config-writer replaced; webhook secured; 49 tests green; no advisories. Reviewed and committed. |

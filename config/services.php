@@ -35,4 +35,9 @@ return [
         'secret' => env('STRIPE_SECRET'),
     ],
 
+    // Shared secret for POST /api/client/create|update (see App\Http\Middleware\VerifyLandlordWebhook).
+    'landlord_webhook' => [
+        'secret' => env('LANDLORD_WEBHOOK_SECRET'),
+    ],
+
 ];

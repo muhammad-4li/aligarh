@@ -1,11 +1,12 @@
 # Running the tests
 
-The suite needs PHP (8.0 today, 8.4 after Phase 3), Composer, MySQL 8 (or MariaDB 10.6+) and Node 22.
+The suite needs PHP 8.3+ (production runs 8.4), Composer, MySQL 8 (or MariaDB 10.6+) and Node 22.
 
 ```bash
 composer install
 npm ci --prefix tests/js          # jsdom, used to render printable pages
 cp .env.example .env && php artisan key:generate
+php artisan passport:keys        # mobile API tests create tokens
 composer test
 ```
 
@@ -28,7 +29,9 @@ starts MySQL on port 3306 (root / `password`).
 | Folder | What it protects |
 |---|---|
 | `tests/Feature/Smoke` | Login, school active/inactive, every legacy page opens for Developer and is refused without permission, profile/edit/print pages with data. |
-| `tests/Feature/Characterization` | Today's fee and exam-result behaviour, including the text of printed invoices, challans and result sheets. |
+| `tests/Feature/Characterization` | Today's fee and exam-result behaviour, including the text of printed invoices, challans and result sheets, and the per-school fee scenario. |
+| `tests/Feature/Api` | Guardian app login and token use; the landlord webhook (secret, settings). |
+| `tests/Feature/Commands` | `fees:check-invoice-totals`. |
 
 ## Snapshots
 

@@ -26,6 +26,9 @@ return [
 
         'role' => Spatie\Permission\Models\Role::class,
 
+        // Added in laravel-permission v7/v8 (not used: no teams, no assigned-model lookups).
+        'team' => null,
+        'default_model' => null,
     ],
 
     'table_names' => [

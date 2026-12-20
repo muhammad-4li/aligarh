@@ -1,0 +1,67 @@
+# Deploying the upgraded backend (after Phase 3)
+
+Laravel 13 on PHP 8.4. Old screens are unchanged; this deploy changes the framework, libraries
+and a few database tables. Do it first on a staging copy with a copy of the live databases.
+
+## Before
+
+1. **Back up** the landlord database and every school database.
+2. Note the current release (git commit) so you can roll back.
+3. Pick a quiet time; put the app in maintenance mode: `php artisan down`.
+
+## Server and code
+
+1. Rebuild the container with the new image (`docker/Dockerfile` now uses `php:8.4-apache`):
+   `docker compose build web && docker compose up -d web`.
+2. Check out the release and install PHP packages without dev tools:
+   `composer install --no-dev --optimize-autoloader`.
+3. `.env` changes:
+   - `MAIL_MAILER=smtp` (replaces `MAIL_DRIVER`; the old name still works).
+   - `LANDLORD_WEBHOOK_SECRET=<long random value>` (see "Invoice Ninja" below).
+   - Optional: `APP_TIMEZONE` (the old `TimeZone` still works).
+4. Passport keys (mobile apps): if `storage/oauth-private.key` and `storage/oauth-public.key`
+   are missing, run `php artisan passport:keys`.
+
+## Database
+
+Run in this order:
+
+```bash
+php artisan migrate --force                    # landlord: moves old "systemInfo" school settings to "system_info"
+php artisan tenants:migrate --force            # every school: Passport tables, tenant_settings (fee scenario)
+php artisan tenants:passport-clients           # every school: login client for the Guardian/TMS apps
+php artisan tenants:run permission:cache-reset # every school: clear cached roles/permissions
+php artisan optimize:clear && php artisan optimize
+php artisan up
+```
+
+Notes:
+- `tenant_settings` is filled from the server's current `config/feeses.php`, so every school keeps the
+  fee scenario it has today. From now on each school's fee scenario is saved separately.
+- If a school database already has old Passport tables (`oauth_clients` with an integer `id`),
+  drop the five `oauth_*` tables in that school before `tenants:migrate` (no app uses them today).
+
+## Invoice Ninja webhook
+
+The webhook that creates and updates schools (`POST /api/client/create|update` on the central domain)
+now needs a shared secret. In Invoice Ninja → Settings → Webhooks, add a header
+`X-Aligarh-Webhook-Secret` with the same value as `LANDLORD_WEBHOOK_SECRET`.
+Without it the webhook answers 401 and no school is created.
+
+## Old invoice totals (optional, any time after deploy)
+
+```bash
+php artisan fees:check-invoice-totals          # report only
+php artisan fees:check-invoice-totals --fix    # correct unpaid invoices
+```
+
+## Check after deploy
+
+- Log in on one school; open Dashboard, Students, Fees, Exams, System settings.
+- Print one fee challan and one result sheet.
+- `php artisan about` shows Laravel 13.x and PHP 8.4.x.
+
+## Roll back
+
+`php artisan down`, restore the previous release and the `php:8.2`/`8.0` image, restore the database
+backups taken above, `php artisan optimize:clear`, `php artisan up`.

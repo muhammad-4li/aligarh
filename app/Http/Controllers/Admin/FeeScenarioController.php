@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Larapack\ConfigWriter\Repository as ConfigWriter;
+use App\Support\TenantSettings;
 
 use App\Model\Student;
 use App\Model\AdditionalFee;
@@ -25,9 +25,8 @@ class FeeScenarioController extends Controller
 
 		switch ($request->input('type')) {
 			case 1:
-			$ConfigWriter = new ConfigWriter('feeses');
-			$ConfigWriter->set($this->SetFeeses($request));
-			$ConfigWriter->save();
+			// Saved for this school only (was written to config/feeses.php, shared by all schools).
+			app(TenantSettings::class)->put('feeses', $this->SetFeeses($request));
 			return redirect('fee-scenario')->with([
 				'toastrmsg' => [
 					'type' => 'success', 

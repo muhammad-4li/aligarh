@@ -1,6 +1,6 @@
 # Aligarh upgrade plan: Laravel 13 + Vue 3 SPA
 
-Status: **Phase 0 done (reviewed 20 Dec 2026). Phase 1 in progress.**
+Status: **Phases 0–3 committed (Laravel 13). Phase 4 (API for the SPA) in progress.**
 Branch: `upgrade/laravel-13-vue-spa` (never commit straight to `master`)
 Tracker: [TRACKER.md](TRACKER.md) · Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · UI design: [UI_DESIGN.md](UI_DESIGN.md)
 

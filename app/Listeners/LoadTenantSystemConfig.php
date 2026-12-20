@@ -28,6 +28,9 @@ class LoadTenantSystemConfig
 
         $tenant = $event->tenancy->tenant;
 
+        // School-specific values for config files the screens can change (e.g. fee scenario).
+        app(\App\Support\TenantSettings::class)->apply();
+
         // Get default system info and tenant system info
         $defaultSystemInfo = config('systemInfo', []);
         $tenantSystemInfo = $tenant->system_info ?? [];

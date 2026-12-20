@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Larapack\ConfigWriter\Repository as ConfigWriter;
 use App\Model\SystemInvoice;
 use PDF;
 use App\Model\NotificationsSetting;

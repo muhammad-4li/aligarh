@@ -19,7 +19,6 @@ use App\Model\AcademicSession;
 use App\Model\Classe;
 use App\Helpers\PrintableViewHelper;
 use Illuminate\Support\Facades\Validator;
-use Larapack\ConfigWriter\Repository as ConfigWriter;
 
 class FeesController extends Controller
 {

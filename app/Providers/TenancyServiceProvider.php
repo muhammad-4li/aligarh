@@ -6,15 +6,12 @@ namespace App\Providers;
 
 use App\Listeners\LoadTenantSystemConfig;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Stancl\JobPipeline\JobPipeline;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Jobs;
 use Stancl\Tenancy\Listeners;
 use Stancl\Tenancy\Middleware;
-use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
-use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 class TenancyServiceProvider extends ServiceProvider
 {
@@ -106,7 +103,7 @@ class TenancyServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->bootEvents();
-        $this->mapRoutes();
+        // Routes are registered in bootstrap/app.php (central domains first, then schools).
 
         $this->makeTenancyMiddlewareHighestPriority();
     }
@@ -122,31 +119,6 @@ class TenancyServiceProvider extends ServiceProvider
                 Event::listen($event, $listener);
             }
         }
-    }
-
-    protected function mapRoutes()
-    {
-        // if (file_exists(base_path('routes/tenant_web.php'))) {
-        //     Route::namespace(static::$controllerNamespace)
-        //         ->group(base_path('routes/tenant_web.php'));
-        // }
-        Route::middleware([
-			'web',
-			InitializeTenancyByDomain::class,
-			PreventAccessFromCentralDomains::class,
-            'tenant.active',
-		])
-		// ->namespace(static::$controllerNamespace)
-		->group(base_path('routes/tenant_web.php'));
-
-        Route::middleware([
-			'api',
-			InitializeTenancyByDomain::class,
-			PreventAccessFromCentralDomains::class,
-            'tenant.active',
-		])->prefix('api')
-		// ->namespace(static::$apiControllerNamespace)
-		->group(base_path('routes/tenant_api.php'));
     }
 
     protected function makeTenancyMiddlewareHighestPriority()

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Landlord\Api\NinjaClientWebHookController;
+use App\Http\Middleware\VerifyLandlordWebhook;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,6 +18,8 @@ Route::get('/', function(){
 	return "welcome Landlord API";
 });
 
-// need middleware for validation Peronsal Access 
-Route::post('client/create', [NinjaClientWebHookController::class, 'create']);
-Route::post('client/update', [NinjaClientWebHookController::class, 'update']);
+// Invoice Ninja webhook: creates/updates a school. Requires the shared secret header.
+Route::middleware(VerifyLandlordWebhook::class)->group(function () {
+    Route::post('client/create', [NinjaClientWebHookController::class, 'create']);
+    Route::post('client/update', [NinjaClientWebHookController::class, 'update']);
+});
