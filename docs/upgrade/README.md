@@ -118,4 +118,4 @@ and the new API controller call, so behaviour stays the same during the move.
 
 All questions and answers are in the tracker's "Decisions" section. In short: PHP 8.4 on the Docker VPS,
 Guardian/TMS APIs are upgraded with the rest (no live clients today), old screens stay until every module
-is moved and compared, TypeScript in the front end, English first (i18n-ready), indigo + amber theme.
+is moved and compared, TypeScript in the front end, English only for now, navy (from the logo) + gold theme.

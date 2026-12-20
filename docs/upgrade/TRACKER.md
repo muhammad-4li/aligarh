@@ -19,8 +19,8 @@ Update this file in the same commit as the work it describes.
 | Q2 | Are the Guardian and TMS mobile apps in use? | Needed, but not in use today. Upgrade them with the rest; the API contract may be improved (no live clients to break) | 2026-12-20 |
 | Q3 | OK to run old and new screens side by side? | Yes, until all modules are compared and complete | 2026-12-20 |
 | Q4 | TypeScript or plain JavaScript? | TypeScript (adds `typescript`, `vue-tsc` and type packages as dev dependencies) | 2026-12-20 |
-| Q5 | English only, or Urdu too? | Default: English only, i18n-ready so Urdu/RTL can be added later (not answered yet) | 2026-12-20 |
-| Q6 | Colour theme OK? | Default: indigo + amber as in UI_DESIGN.md, tokens make it easy to change (not answered yet) | 2026-12-20 |
+| Q5 | English only, or Urdu too? | English only for now; strings kept in lang files so another language can be added later | 2026-12-20 |
+| Q6 | Colour theme OK? | Claude's recommendation: navy from the logo (`#06243E`) + gold accent, see UI_DESIGN.md §2 | 2026-12-20 |
 
 ## Phase 0: Audit and plan
 
@@ -119,4 +119,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | Date | Part | Note |
 |---|---|---|
 | 2026-12-20 | 0.1, 0.2 | Audit done, plan written. |
-| 2026-12-20 | 0 | Reviewed by Muhammad; answers to Q1–Q4 recorded, defaults for Q5–Q6. |
+| 2026-12-20 | 0 | Reviewed by Muhammad; answers to Q1–Q6 recorded. |

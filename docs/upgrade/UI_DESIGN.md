@@ -19,15 +19,17 @@ jobs (mark attendance, collect a fee, find a student).
 
 ## 2. Colour theme
 
-Indigo for trust and focus (common in education), amber as a warm "school gold" highlight. Light and
-dark mode. Defined once as CSS variables in `styles/app.css` (`@theme`), so a school-specific brand colour
-can be added later by overriding `--color-primary-*`.
+Taken from the Aligarh logo (`public/img/logo-1.png`): its crest is a deep navy `#06243E`. Navy reads as
+trust and tradition, which suits a school; gold is the classic partner of navy in school crests and
+gives a warm highlight. Light and dark mode. Defined once as CSS variables in `styles/app.css` (`@theme`),
+so a school-specific brand colour can be added later by overriding `--color-primary-*`.
 
 | Token | Light | Use |
 |---|---|---|
-| `primary` | indigo 600 `#4F46E5` | Main buttons, active menu, links |
-| `primary-foreground` | white | Text on primary |
-| `accent` | amber 500 `#F59E0B` | Highlights, badges like "New admission" |
+| `brand` | navy `#06243E` (from the logo) | Sidebar background, logo area, login side panel |
+| `primary` | navy 600 `#13497A` | Main buttons, active menu item, links (white text, contrast 9:1) |
+| `primary-hover` | navy 700 `#0E3A62` | Hover / pressed |
+| `accent` | gold `#C9A13B` | Highlights, active menu marker, "New admission" badges (navy text on gold) |
 | `success` | emerald 600 `#059669` | Paid, Present, Active |
 | `warning` | amber 600 `#D97706` | Partly paid, Late, Leave |
 | `danger` | rose 600 `#E11D48` | Unpaid, Absent, Delete |
@@ -36,7 +38,10 @@ can be added later by overriding `--color-primary-*`.
 | `card` | white | Panels |
 | `muted-foreground` | slate 500 `#64748B` | Secondary text |
 | `border` | slate 200 `#E2E8F0` | Lines |
-| Sidebar | slate 900 with indigo active item | Strong contrast with content |
+| `ring` | sky 500 `#0EA5E9` | Keyboard focus ring (stands out on navy and white) |
+
+Dark mode: background navy 950 `#041628`, cards `#0A223B`, primary lightens to `#4C8BD0`, gold stays.
+The full 50–950 scales are generated in Phase 5.1 and checked for WCAG AA contrast.
 
 Font: Inter (400/500/600/700). Radius 10 px on cards, 8 px on inputs and buttons. Spacing on a 4 px grid.
 
