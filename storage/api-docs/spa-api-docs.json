@@ -222,6 +222,82 @@
                 }
             }
         },
+        "/guardians": {
+            "post": {
+                "tags": [
+                    "Guardians"
+                ],
+                "summary": "Add a guardian",
+                "operationId": "addGuardian",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "nullable": true
+                                    },
+                                    "profession": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "income": {
+                                        "type": "integer",
+                                        "description": "Monthly, whole rupees",
+                                        "nullable": true
+                                    }
+                                },
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/GuardianOption"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/lookups/classes": {
             "get": {
                 "tags": [
@@ -236,6 +312,30 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ClassOptionsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/lookups/guardians": {
+            "get": {
+                "tags": [
+                    "Lookups"
+                ],
+                "summary": "Every guardian, by name, for picking one on a form",
+                "operationId": "guardianOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuardianOptionsResponse"
                                 }
                             }
                         }
@@ -491,6 +591,52 @@
                         "$ref": "#/components/responses/Forbidden"
                     }
                 }
+            },
+            "post": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Admit a student",
+                "description": "The GR number is the class prefix, the section nick name, \"-\" and gr_number; it is kept when the class changes later. The photo is sent afterwards to /students/{student}/photo.",
+                "operationId": "admitStudent",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StudentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Admitted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentProfileResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "409": {
+                        "description": "The school has as many students as its plan allows",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
             }
         },
         "/students/{student}/photo": {
@@ -519,6 +665,93 @@
                     },
                     "404": {
                         "description": "No photo"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Set the student's photo",
+                "description": "JPG, PNG or WebP up to 8 MB; it is shrunk to fit 800 x 800.",
+                "operationId": "uploadStudentPhoto",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "photo": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "photo"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentProfileResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Remove the student's photo",
+                "operationId": "removeStudentPhoto",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentProfileResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
                     }
                 }
             }
@@ -556,6 +789,52 @@
                     },
                     "404": {
                         "description": "No such student"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Change a student's details",
+                "description": "Fees are changed in the fee module. class_id and section_id are used only for users who may change the class.",
+                "operationId": "updateStudent",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StudentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentProfileResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
                     }
                 }
             }
@@ -655,6 +934,30 @@
                     }
                 }
             }
+        },
+        "/students/admission-info": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "How many more students the school may admit",
+                "operationId": "admissionInfo",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdmissionInfoResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -689,6 +992,65 @@
                     "end"
                 ]
             },
+            "AdditionalFeeInput": {
+                "type": "object",
+                "description": "A fee on top of tuition, e.g. transport. Whole rupees.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 256
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "one_time": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "amount"
+                ]
+            },
+            "AdmissionInfo": {
+                "type": "object",
+                "description": "`capacity` and `places_left` are null when the school has no limit.",
+                "properties": {
+                    "capacity": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "studying": {
+                        "type": "integer"
+                    },
+                    "places_left": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "capacity",
+                    "studying",
+                    "places_left"
+                ]
+            },
+            "AdmissionInfoResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/AdmissionInfo"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "AttendanceDay": {
                 "type": "object",
                 "description": "One group's attendance today. `marked` 0 means attendance is not taken yet.",
@@ -715,6 +1077,7 @@
             },
             "ClassOption": {
                 "type": "object",
+                "description": "A new GR number is gr_prefix + the section's gr_part + \"-\" + the number typed.",
                 "properties": {
                     "id": {
                         "type": "integer"
@@ -722,16 +1085,20 @@
                     "name": {
                         "type": "string"
                     },
+                    "gr_prefix": {
+                        "type": "string"
+                    },
                     "sections": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/IdName"
+                            "$ref": "#/components/schemas/SectionOption"
                         }
                     }
                 },
                 "required": [
                     "id",
                     "name",
+                    "gr_prefix",
                     "sections"
                 ]
             },
@@ -934,6 +1301,45 @@
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/Dashboard"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "GuardianOption": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "email"
+                ]
+            },
+            "GuardianOptionsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GuardianOption"
+                        }
                     }
                 },
                 "required": [
@@ -1161,6 +1567,153 @@
                     "last_page",
                     "per_page",
                     "total"
+                ]
+            },
+            "SectionOption": {
+                "type": "object",
+                "description": "`gr_part` is the section's nick name, the middle of a new GR number.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gr_part": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_part"
+                ]
+            },
+            "StudentInput": {
+                "type": "object",
+                "description": "A student's details. Admitting needs gr_number and the fee fields; editing needs gr_no (the full GR\nnumber) and ignores the fee fields.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 256
+                    },
+                    "father_name": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "Male",
+                            "Female"
+                        ]
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "place_of_birth": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "religion": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "guardian_id": {
+                        "type": "integer"
+                    },
+                    "guardian_relation": {
+                        "type": "string",
+                        "example": "Father"
+                    },
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "section_id": {
+                        "type": "integer"
+                    },
+                    "gr_number": {
+                        "type": "string",
+                        "description": "Admitting only: the number typed after the class prefix and section",
+                        "nullable": true,
+                        "pattern": "^[A-Za-z0-9]+$",
+                        "example": "15"
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "description": "Editing only: the full GR number",
+                        "nullable": true
+                    },
+                    "date_of_admission": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "date_of_enrolled": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "receipt_no": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 11
+                    },
+                    "last_school": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "seeking_class": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 32
+                    },
+                    "tuition_fee": {
+                        "type": "integer",
+                        "description": "Admitting only, whole rupees",
+                        "nullable": true,
+                        "minimum": 0
+                    },
+                    "late_fee": {
+                        "type": "integer",
+                        "description": "Admitting only, whole rupees",
+                        "nullable": true,
+                        "minimum": 0
+                    },
+                    "discount": {
+                        "type": "integer",
+                        "description": "Admitting only, whole rupees",
+                        "nullable": true,
+                        "minimum": 0
+                    },
+                    "additional_fees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalFeeInput"
+                        }
+                    }
+                },
+                "required": [
+                    "name",
+                    "father_name",
+                    "gender",
+                    "date_of_birth",
+                    "guardian_id",
+                    "guardian_relation",
+                    "class_id",
+                    "section_id",
+                    "date_of_admission",
+                    "date_of_enrolled"
                 ]
             },
             "StudentInvoice": {
@@ -1658,6 +2211,10 @@
         {
             "name": "Lookups",
             "description": "Option lists for filters and forms"
+        },
+        {
+            "name": "Guardians",
+            "description": "Parents and other guardians"
         }
     ]
 }

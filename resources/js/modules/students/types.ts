@@ -78,3 +78,44 @@ export interface StudentInvoice {
   status: 'paid' | 'partly_paid' | 'unpaid'
   paid_on: string | null
 }
+
+export interface AdditionalFeeInput {
+  name: string
+  amount: number
+  one_time: boolean
+  active: boolean
+}
+
+/** What the admit and edit forms send. Admitting uses gr_number and the fees; editing uses gr_no. */
+export interface StudentInput {
+  name: string
+  father_name: string
+  gender: 'Male' | 'Female'
+  date_of_birth: string
+  place_of_birth: string | null
+  religion: string | null
+  phone: string | null
+  email: string | null
+  address: string | null
+  guardian_id: number
+  guardian_relation: string
+  class_id?: number
+  section_id?: number
+  gr_number?: string
+  gr_no?: string
+  date_of_admission: string
+  date_of_enrolled: string
+  receipt_no: string | null
+  last_school: string | null
+  seeking_class: string | null
+  tuition_fee?: number
+  late_fee?: number
+  discount?: number
+  additional_fees?: AdditionalFeeInput[]
+}
+
+export interface AdmissionInfo {
+  capacity: number | null
+  studying: number
+  places_left: number | null
+}

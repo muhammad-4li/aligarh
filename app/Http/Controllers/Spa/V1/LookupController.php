@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Spa\V1;
 
 use App\Http\Controllers\Controller;
 use App\Model\Classe;
+use App\Model\Guardian;
+use App\OpenApi\Spa\GuardianOptionsResponse;
 use App\OpenApi\Spa\ClassOptionsResponse;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Spec as OA;
@@ -17,15 +19,35 @@ class LookupController extends Controller
     public function classes(): JsonResponse
     {
         $classes = Classe::query()
-            ->with(['Section' => fn ($query) => $query->select('id', 'class_id', 'name')->orderBy('name')])
+            ->with(['Section' => fn ($query) => $query->select('id', 'class_id', 'name', 'nick_name')->orderBy('name')])
             ->orderBy('numeric_name')
             ->orderBy('name')
-            ->get(['id', 'name', 'numeric_name']);
+            ->get(['id', 'name', 'numeric_name', 'prifix']);
 
         return response()->json(['data' => $classes->map(fn ($class) => [
             'id' => $class->id,
             'name' => $class->name,
-            'sections' => $class->Section->map(fn ($section) => ['id' => $section->id, 'name' => $section->name])->values(),
+            'gr_prefix' => (string) $class->prifix,
+            'sections' => $class->Section->map(fn ($section) => [
+                'id' => $section->id,
+                'name' => $section->name,
+                'gr_part' => (string) $section->nick_name,
+            ])->values(),
+        ])]);
+    }
+
+    #[OA\Operation\Get(path: '/lookups/guardians', operationId: 'guardianOptions', summary: 'Every guardian, by name, for picking one on a form', tags: ['Lookups'])]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(GuardianOptionsResponse::class))]
+    #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
+    public function guardians(): JsonResponse
+    {
+        $guardians = Guardian::query()->orderBy('name')->get(['id', 'name', 'phone', 'email']);
+
+        return response()->json(['data' => $guardians->map(fn ($guardian) => [
+            'id' => $guardian->id,
+            'name' => $guardian->name,
+            'phone' => $guardian->phone ?: null,
+            'email' => $guardian->email ?: null,
         ])]);
     }
 }

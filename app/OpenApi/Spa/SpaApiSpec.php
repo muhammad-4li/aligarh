@@ -33,4 +33,5 @@ use OpenApi\Spec as OA;
 #[OA\Tag(name: 'Dashboard', description: 'Figures for the start page')]
 #[OA\Tag(name: 'Students', description: 'Students of the academic session')]
 #[OA\Tag(name: 'Lookups', description: 'Option lists for filters and forms')]
+#[OA\Tag(name: 'Guardians', description: 'Parents and other guardians')]
 class SpaApiSpec {}

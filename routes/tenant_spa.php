@@ -3,6 +3,7 @@
 use App\Http\Controllers\Spa\SpaController;
 use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
+use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
 use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\StudentController;
 use App\Http\Controllers\Spa\V1\MeController;
@@ -41,9 +42,21 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:dashboard')->name('dashboard.show');
 
         Route::get('lookups/classes', [LookupController::class, 'classes'])->name('lookups.classes');
+        // The classic student form loads the same list for every signed-in user (students.guardians.list).
+        Route::get('lookups/guardians', [LookupController::class, 'guardians'])->name('lookups.guardians');
 
         Route::get('students', [StudentController::class, 'index'])
             ->middleware('permission.route:students.index')->name('students.index');
+        Route::get('students/admission-info', [StudentController::class, 'admissionInfo'])
+            ->middleware('permission.route:students.add')->name('students.admission-info');
+        Route::post('students', [StudentController::class, 'store'])
+            ->middleware('permission.route:students.add')->name('students.store');
+        Route::put('students/{student}', [StudentController::class, 'update'])
+            ->middleware('permission.route:students.edit')->name('students.update');
+        Route::post('students/{student}/photo', [StudentController::class, 'uploadPhoto'])
+            ->middleware('permission.route:students.edit,students.add')->name('students.photo.upload');
+        Route::delete('students/{student}/photo', [StudentController::class, 'removePhoto'])
+            ->middleware('permission.route:students.edit')->name('students.photo.remove');
         Route::get('students/{student}/photo', [StudentController::class, 'photo'])
             ->middleware('permission.route:students.index')->name('students.photo');
         Route::get('students/{student}', [StudentController::class, 'show'])
@@ -52,5 +65,8 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:students.leave')->name('students.leave');
         Route::get('students/{student}/invoices', [StudentController::class, 'invoices'])
             ->middleware('permission.route:fee.index')->name('students.invoices');
+
+        Route::post('guardians', [GuardianController::class, 'store'])
+            ->middleware('permission.route:guardian.add')->name('guardians.store');
     });
 });

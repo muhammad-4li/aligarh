@@ -4,7 +4,8 @@ namespace App\OpenApi\Spa;
 
 use OpenApi\Spec as OA;
 
-#[OA\Schema(component: 'ClassOption', required: ['id', 'name', 'sections'])]
+/** A new GR number is gr_prefix + the section's gr_part + "-" + the number typed. */
+#[OA\Schema(component: 'ClassOption', required: ['id', 'name', 'gr_prefix', 'sections'])]
 class ClassOption
 {
     #[OA\Property]
@@ -13,6 +14,9 @@ class ClassOption
     #[OA\Property]
     public string $name;
 
-    #[OA\Schema\Items(ref: IdName::class)]
+    #[OA\Property]
+    public string $gr_prefix;
+
+    #[OA\Schema\Items(ref: SectionOption::class)]
     public array $sections;
 }

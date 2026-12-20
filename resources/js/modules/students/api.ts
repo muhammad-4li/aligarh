@@ -1,7 +1,7 @@
 import { http, listQuery } from '@/lib/http'
 import type { ListParams, Paginated } from '@/types/api'
 import type { ApiResource } from '@/types/api'
-import type { StudentInvoice, StudentListItem, StudentProfile } from './types'
+import type { AdmissionInfo, StudentInput, StudentInvoice, StudentListItem, StudentProfile } from './types'
 
 export async function listStudents(params: ListParams): Promise<Paginated<StudentListItem>> {
   const { data } = await http.get<Paginated<StudentListItem>>('/students', { params: listQuery({ ...params }) })
@@ -23,11 +23,36 @@ export async function listInvoices(id: number): Promise<StudentInvoice[]> {
   return data.data
 }
 
+export async function getAdmissionInfo(): Promise<AdmissionInfo> {
+  const { data } = await http.get<ApiResource<AdmissionInfo>>('/students/admission-info')
+  return data.data
+}
+
+export async function admitStudent(payload: StudentInput): Promise<StudentProfile> {
+  const { data } = await http.post<ApiResource<StudentProfile>>('/students', payload)
+  return data.data
+}
+
+export async function updateStudent(id: number, payload: StudentInput): Promise<StudentProfile> {
+  const { data } = await http.put<ApiResource<StudentProfile>>(`/students/${id}`, payload)
+  return data.data
+}
+
+export async function uploadPhoto(id: number, photo: File): Promise<StudentProfile> {
+  const body = new FormData()
+  body.append('photo', photo)
+  const { data } = await http.post<ApiResource<StudentProfile>>(`/students/${id}/photo`, body)
+  return data.data
+}
+
+export async function removePhoto(id: number): Promise<StudentProfile> {
+  const { data } = await http.delete<ApiResource<StudentProfile>>(`/students/${id}/photo`)
+  return data.data
+}
+
 /** Pages of the classic screens, until each is rebuilt. */
 export const classic = {
-  admit: '/students',
   profile: (id: number) => `/students/profile/${id}`,
-  edit: (id: number) => `/students/edit/${id}`,
   idCard: (id: number) => `/students/id-card/${id}`,
   newInvoice: (id: number) => `/fee/create?gr_no=${id}`,
   guardian: (id: number) => `/guardians/profile/${id}`,

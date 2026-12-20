@@ -33,7 +33,7 @@ function onInput(event: Event): void {
     <input
       v-bind="$attrs"
       :value="model ?? ''"
-      inputmode="decimal"
+      :inputmode="decimals > 0 ? 'decimal' : 'numeric'"
       autocomplete="off"
       :class="cn(fieldClass, 'pl-10 text-right tabular-nums', props.class)"
       @input="onInput"

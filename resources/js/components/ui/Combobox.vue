@@ -17,6 +17,8 @@ const props = defineProps<{
   disabled?: boolean
   invalid?: boolean
   emptyText?: string
+  /** Most options drawn at once; long lists (hundreds of guardians) stay quick. Typing narrows the rest. */
+  limit?: number
   class?: HTMLAttributes['class']
 }>()
 const model = defineModel<T | undefined>()
@@ -26,6 +28,14 @@ const filtered = computed(() => {
   const words = search.value.toLowerCase().split(/\s+/).filter(Boolean)
   return words.length === 0 ? props.options : props.options.filter((option) => words.every((word) => option.label.toLowerCase().includes(word)))
 })
+const shown = computed(() => {
+  const limit = props.limit ?? 100
+  const first = filtered.value.slice(0, limit)
+  // Keep the chosen option in the list so it stays highlighted.
+  const chosen = filtered.value.find((option) => option.value === model.value)
+  return chosen && !first.includes(chosen) ? [chosen, ...first] : first
+})
+const hidden = computed(() => filtered.value.length - shown.value.length)
 const labelOf = (value: unknown) => props.options.find((option) => option.value === value)?.label ?? ''
 </script>
 
@@ -50,7 +60,7 @@ const labelOf = (value: unknown) => props.options.find((option) => option.value 
         <ComboboxViewport class="p-1">
           <ComboboxEmpty class="px-2 py-6 text-center text-sm text-muted-foreground">{{ emptyText ?? 'No match.' }}</ComboboxEmpty>
           <ComboboxItem
-            v-for="option in filtered"
+            v-for="option in shown"
             :key="String(option.value)"
             :value="option.value"
             :disabled="option.disabled"
@@ -59,6 +69,7 @@ const labelOf = (value: unknown) => props.options.find((option) => option.value 
             {{ option.label }}
             <ComboboxItemIndicator class="absolute right-2 inline-flex"><Check class="size-4 text-primary" aria-hidden="true" /></ComboboxItemIndicator>
           </ComboboxItem>
+          <p v-if="hidden > 0" class="px-2 py-1.5 text-xs text-muted-foreground">{{ hidden.toLocaleString() }} more. Keep typing to narrow the list.</p>
         </ComboboxViewport>
       </ComboboxContent>
     </ComboboxPortal>

@@ -18,8 +18,8 @@ const s = props.student
     <DropdownMenuItem v-if="auth.can('students.profile')" as-child>
       <RouterLink :to="{ name: 'student', params: { id: s.id } }"><UserRound aria-hidden="true" />Profile</RouterLink>
     </DropdownMenuItem>
-    <DropdownMenuItem v-if="auth.can('students.edit.post')" as-child>
-      <a :href="classic.edit(s.id)"><Pencil aria-hidden="true" />Edit details</a>
+    <DropdownMenuItem v-if="auth.can('students.edit')" as-child>
+      <RouterLink :to="{ name: 'student-edit', params: { id: s.id } }"><Pencil aria-hidden="true" />Edit details</RouterLink>
     </DropdownMenuItem>
     <DropdownMenuItem v-if="auth.can('students.card')" as-child>
       <a :href="classic.idCard(s.id)"><IdCard aria-hidden="true" />ID card</a>

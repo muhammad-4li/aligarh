@@ -2,10 +2,12 @@ import { ref } from 'vue'
 import { http } from '@/lib/http'
 import type { ApiResource } from '@/types/api'
 
+/** A new GR number is gr_prefix + the section's gr_part + "-" + the number typed. */
 export interface ClassOption {
   id: number
   name: string
-  sections: Array<{ id: number; name: string }>
+  gr_prefix: string
+  sections: Array<{ id: number; name: string; gr_part: string }>
 }
 
 const classes = ref<ClassOption[]>([])

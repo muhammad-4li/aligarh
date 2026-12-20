@@ -22,6 +22,7 @@ Update this file in the same commit as the work it describes.
 | D13 | Forms | vee-validate 4 with a small zod 4 adapter in `lib/form.ts` (the official `@vee-validate/zod` supports zod 3 only); server 422 messages show under the same fields | 2026-12-21 |
 | D14 | Removing old screens (Phase 7) | Muhammad: an old screen is removed only after its new screen exists, does everything the old one did, and is tested. Any old screen without a new one is built first, then removed. Checked screen by screen with the list in 7.0 | 2026-12-21 |
 | D15 | GR number | Muhammad: set once at admission (class prefix + section + the number typed, as today) and kept when the class or section changes later; duplicates are refused on the full GR number | 2026-12-21 |
+| D16 | Student form details | The edit form shows the full GR number and lets it be corrected by hand (still unique). Photos: JPG, PNG or WebP up to 8 MB, shrunk to fit 800 × 800 and saved as JPEG (the classic form refused anything over 100 KB). Fees are set at admission only, as before; later changes stay with the fee screens. Admitting and editing use the `students.add` and `students.edit` permissions | 2026-12-21 |
 | D10 | Mobile API docs | The Guardian and TMS docs (old `@OA` comments) are rewritten as spec attributes when those APIs are upgraded in Phase 6 (6.14); until then the committed `api-docs.json` is served | 2026-12-20 |
 | Q1 | Can the live server run PHP 8.4? | Yes. VPS with Docker; PHP and Laravel can be upgraded | 2026-12-20 |
 | Q2 | Are the Guardian and TMS mobile apps in use? | Needed, but not in use today. Upgrade them with the rest; the API contract may be improved (no live clients to break) | 2026-12-20 |
@@ -155,7 +156,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.4a | Students list: session students (by academic_session_history), search, class/section/gender/status filters, sort, table and photo cards (`students.grid`), fee status for fee users, photo through the API, class options lookup | | ✅ | ✅ | ✅ | ✅ |
 | 6.4b | Student profile (details, guardian and brothers/sisters, fee breakdown for fee users), recording leaving the school (`students.leave`), fee invoices with challan/invoice links, printable admission form | | ✅ | ✅ | ✅ | ✅ |
 | 6.4b-2 | Certificates editor and parent interview pages (profile links to the classic screens until then) | | ⬜ | ⬜ | ⬜ | ⬜ |
-| 6.4c | Admit and edit a student (needs the GR number decision) | | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4c | Admit and edit a student: one form for both, guardian search and "add guardian" dialog, class/section with the full GR number shown before saving, fees with other fees and the monthly total, photo, school capacity warning, unsaved-changes check | | ✅ | ✅ | ✅ | ✅ |
 | 6.4d | Guardians | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4e | Admission enquiries (visitors) and turning an enquiry into an admission | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.5 | Teachers, employees | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -178,6 +179,9 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | B21 | Expense chart only knew Salary, Utilities, Maintenance and Others, but the expense form offers "Bills", so bills never appeared | Dashboard | ✅ 6.2: every type used is shown |
 | B22 | Notice timeline showed any 5 notices, expired ones included, in no set order | Dashboard | ✅ 6.2: running notices, soonest end first |
 | B23 | Phase 4's account API let any user switch session or change password; the legacy screen needs `user-settings.change.session` and `user-settings.password.update` | SPA API | ✅ 6.1 |
+| B24 | Changing a student's class wrote the new class into the session the student was admitted in, not the session being worked in; the classic edit also added the class prefix to the GR number again | Legacy student edit | ✅ new API (6.4c) |
+| B25 | The GR uniqueness check compared the typed number with stored full GR numbers, so duplicates were never caught | Legacy admission | ✅ new API (6.4c) |
+| B26 | The new list and profile showed Edit only for `students.edit.post`, which is not on the list of permissions a school can use, so Edit was hidden | SPA (6.4a/b) | ✅ 6.4c |
 
 ## Phase 7: Cutover and clean-up
 
@@ -206,4 +210,5 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 5 | Committed (abae443) and pushed. |
 | 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |
 | 2026-12-21 | 6.4a | New students list replaces the classic list and grid; profile, edit and admit still open the classic screens. |
+| 2026-12-21 | 6.4c | Admit and edit forms in the new UI (`/app/students/new`, `/app/students/{id}/edit`), with photo upload, guardian quick add and the classes lookup now giving the GR prefix parts. D16, B24 to B26. |
 | 2026-12-21 | 6.4b | New student profile at `/app/students/{id}`: leaving the school, fee invoices and the printable admission form. Certificates, parent interview, edit and admit still open the classic screens. D15 recorded. |

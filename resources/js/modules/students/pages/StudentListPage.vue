@@ -85,7 +85,7 @@ const total = computed(() => table.meta.value?.total)
             <Button variant="ghost" size="icon-sm" :aria-pressed="layout === 'cards'" :class="layout === 'cards' && 'bg-muted'" aria-label="Show as cards" @click="layout = 'cards'"><LayoutGrid aria-hidden="true" /></Button>
           </Tooltip>
         </div>
-        <Button v-if="auth.can('students.add')" as="a" :href="classic.admit"><Plus aria-hidden="true" />Admit a student</Button>
+        <Button v-if="auth.can('students.add')" as-child><RouterLink :to="{ name: 'student-new' }"><Plus aria-hidden="true" />Admit a student</RouterLink></Button>
       </template>
     </PageHeader>
 

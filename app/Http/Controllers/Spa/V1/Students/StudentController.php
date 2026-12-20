@@ -3,22 +3,32 @@
 namespace App\Http\Controllers\Spa\V1\Students;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Spa\Students\AdmitStudentRequest;
 use App\Http\Requests\Spa\Students\LeaveSchoolRequest;
+use App\Http\Requests\Spa\Students\StudentPhotoRequest;
+use App\Http\Requests\Spa\Students\UpdateStudentRequest;
 use App\Http\Resources\Spa\Students\StudentInvoiceResource;
 use App\Http\Resources\Spa\Students\StudentListResource;
 use App\Http\Resources\Spa\Students\StudentProfileResource;
 use App\Model\InvoiceMaster;
 use App\Model\Classe;
 use App\Model\Student;
+use App\OpenApi\Spa\AdmissionInfoResponse;
 use App\OpenApi\Spa\StudentInvoicesResponse;
+use App\OpenApi\Spa\StudentInput;
 use App\OpenApi\Spa\StudentListResponse;
 use App\OpenApi\Spa\StudentProfileResponse;
+use App\Services\Students\StudentAdmission;
+use App\Services\Students\StudentPhoto;
 use App\Support\ListQuery;
 use App\Support\Permissions;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use OpenApi\Spec as OA;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Students of the academic session the user works in. */
@@ -149,5 +159,83 @@ class StudentController extends Controller
             ->get();
 
         return StudentInvoiceResource::collection($invoices);
+    }
+
+    #[OA\Operation\Get(path: '/students/admission-info', operationId: 'admissionInfo', summary: 'How many more students the school may admit', tags: ['Students'])]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(AdmissionInfoResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    public function admissionInfo(): JsonResponse
+    {
+        $left = StudentAdmission::placesLeft();
+        $capacity = $left === null ? null : (int) tenant('system_info')['general']['student_capacity'];
+
+        return response()->json(['data' => [
+            'capacity' => $capacity,
+            'studying' => Student::active()->count(),
+            'places_left' => $left,
+        ]]);
+    }
+
+    #[OA\Operation\Post(path: '/students', operationId: 'admitStudent', summary: 'Admit a student', description: 'The GR number is the class prefix, the section nick name, "-" and gr_number; it is kept when the class changes later. The photo is sent afterwards to /students/{student}/photo.', tags: ['Students'])]
+    #[OA\RequestBody(required: true, content: new OA\Schema\Ref(StudentInput::class))]
+    #[OA\Response(response: 201, description: 'Admitted', content: new OA\Schema\Ref(StudentProfileResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 409, description: 'The school has as many students as its plan allows', content: new OA\Schema\Ref(\App\OpenApi\Spa\Message::class))]
+    #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
+    public function store(AdmitStudentRequest $request, StudentAdmission $admission): JsonResponse
+    {
+        if (StudentAdmission::placesLeft() === 0) {
+            return response()->json(['message' => 'The school is full: it has as many students as its plan allows. Ask the school owner to raise the limit.'], 409);
+        }
+
+        $student = $admission->admit($request->validated(), $request->user());
+
+        return $this->show($request, $student)->response()->setStatusCode(201);
+    }
+
+    #[OA\Operation\Put(path: '/students/{student}', operationId: 'updateStudent', summary: 'Change a student\'s details', description: 'Fees are changed in the fee module. class_id and section_id are used only for users who may change the class.', tags: ['Students'])]
+    #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
+    #[OA\RequestBody(required: true, content: new OA\Schema\Ref(StudentInput::class))]
+    #[OA\Response(response: 200, description: 'Saved', content: new OA\Schema\Ref(StudentProfileResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
+    public function update(UpdateStudentRequest $request, Student $student, StudentAdmission $admission): StudentProfileResource
+    {
+        $mayChangeClass = $this->permissions->allows($request->user(), 'students.class_edit');
+        $admission->update($student, $request->validated(), $request->user(), $mayChangeClass);
+
+        return $this->show($request, $student->refresh());
+    }
+
+    #[OA\Operation\Post(path: '/students/{student}/photo', operationId: 'uploadStudentPhoto', summary: 'Set the student\'s photo', description: 'JPG, PNG or WebP up to 8 MB; it is shrunk to fit 800 x 800.', tags: ['Students'])]
+    #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
+    #[OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(
+        type: 'object',
+        required: ['photo'],
+        properties: [new OA\Property(property: 'photo', schema: new OA\Schema(type: 'string', format: 'binary'))],
+    )))]
+    #[OA\Response(response: 200, description: 'Saved', content: new OA\Schema\Ref(StudentProfileResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
+    public function uploadPhoto(StudentPhotoRequest $request, Student $student, StudentPhoto $photos): StudentProfileResource
+    {
+        try {
+            $photos->save($student, $request->file('photo'));
+        } catch (RuntimeException $failure) {
+            throw ValidationException::withMessages(['photo' => $failure->getMessage()]);
+        }
+
+        return $this->show($request, $student->refresh());
+    }
+
+    #[OA\Operation\Delete(path: '/students/{student}/photo', operationId: 'removeStudentPhoto', summary: 'Remove the student\'s photo', tags: ['Students'])]
+    #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Response(response: 200, description: 'Removed', content: new OA\Schema\Ref(StudentProfileResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    public function removePhoto(Request $request, Student $student, StudentPhoto $photos): StudentProfileResource
+    {
+        $photos->delete($student);
+
+        return $this->show($request, $student->refresh());
     }
 }
