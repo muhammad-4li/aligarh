@@ -38,8 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
             SubstituteBindings::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo('/dashboard');
+        // 7.1: signed-out people go to the new sign-in page, signed-in ones to the new interface.
+        $middleware->redirectGuestsTo('/app/login');
+        $middleware->redirectUsersTo('/app');
 
         $middleware->alias([
             'auth.active' => \App\Http\Middleware\AuthActive::class,

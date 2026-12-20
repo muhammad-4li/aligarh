@@ -6,9 +6,17 @@ use Tests\TenantTestCase;
 
 class AuthenticationTest extends TenantTestCase
 {
-    public function test_login_page_renders_on_tenant_domain(): void
+    public function test_the_new_interface_is_the_default(): void
     {
-        $this->get($this->tenantUrl('login'))->assertOk();
+        // 7.1: sign-in, the start page and reset links open the new interface (the classic files stay).
+        $this->get($this->tenantUrl('login'))->assertRedirect('/app/login');
+        $this->get($this->tenantUrl('app/login'))->assertOk();
+        $this->get($this->tenantUrl('password/reset/abc123?email=dev%40dev.com'))->assertRedirect('/app/reset-password/abc123?email=dev%40dev.com');
+
+        $this->actingAs($this->developer());
+        $this->get($this->tenantUrl('/'))->assertRedirect('/app');
+        $this->get($this->tenantUrl('login'))->assertRedirect('/app');
+        $this->get($this->tenantUrl('dashboard'))->assertOk();
     }
 
     public function test_guest_is_redirected_to_login(): void

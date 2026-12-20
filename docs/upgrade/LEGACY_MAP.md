@@ -7,7 +7,7 @@ cannot remove anything that is not mapped.
 Status: **covered** = the new UI does it (checked against the Phase 6 tests); **kept** = still needed
 after the cutover or until 7.1; **decision** = waits on Muhammad; **dead** = broken already, safe to delete.
 
-Counts: covered 190, dead 1, kept 10 (of 201).
+Counts: covered 191, dead 1, kept 9 (of 201).
 
 | Route name | Method and path | Status | New place / note |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Counts: covered 190, dead 1, kept 10 (of 201).
 | `attendance-leave.index` | GET `attendance-leave` | covered | `/app/attendance/leave` |
 | `attendance-leave.make` | POST `attendance-leave/make` | covered | `/app/attendance/leave` |
 | `attendance-leave.update` | POST `attendance-leave/update/{id}` | covered | `/app/attendance/leave` |
-| `dashboard` | GET `dashboard` | covered | `/app` |
+| `dashboard` | GET `dashboard` | covered | `/app`; `/` now opens `/app` (7.1), the classic dashboard stays at `/dashboard` |
 | `employee-attendance.index` | GET `employee-attendance` | covered | `/app/attendance/employees` |
 | `employee-attendance.make` | GET `employee-attendance/make` | covered | `/app/attendance/employees` |
 | `employee-attendance.make.post` | POST `employee-attendance/make` | covered | `/app/attendance/employees` |
@@ -89,7 +89,7 @@ Counts: covered 190, dead 1, kept 10 (of 201).
 | `library.edit` | GET `library/edit/{id}` | covered | `/app/library` |
 | `library.edit.post` | POST `library/edit/{id}` | covered | `/app/library` |
 | `library.index` | GET `library` | covered | `/app/library` |
-| `login` | GET `login` | kept | Until 7.1: the new UI has `/app/login` |
+| `login` | GET `login` | covered | Redirects to `/app/login` (7.1) |
 | `login.post` | POST `login` | kept | Until 7.1 |
 | `logout` | GET `logout` | kept | Until 7.1 |
 | `manage-classes.add` | POST `manage-classes/add` | covered | `/app/classes` |
@@ -123,7 +123,7 @@ Counts: covered 190, dead 1, kept 10 (of 201).
 | `notifications.log` | GET `notifications` | covered | `/app/notifications` |
 | `notifications.log.read` | POST `notifications/{id}` | covered | `/app/notifications` |
 | `password.email` | POST `password/email` | kept | Until 7.1: `/app/forgot-password` |
-| `password.reset` | GET `password/reset/{token}` | kept | Until 7.1: `/app/reset-password/:token`; reset emails link here |
+| `password.reset` | GET `password/reset/{token}` | kept | Reset emails link here; it redirects to `/app/reset-password/:token` (7.1) |
 | `password.update` | POST `password/reset` | kept | Until 7.1 |
 | `quizresult.create` | POST `quizresult/create` | covered | `/app/quizzes/:id` (marks) |
 | `quizresult.index` | GET `quizresult/{id}` | covered | `/app/quizzes/:id` (marks) |

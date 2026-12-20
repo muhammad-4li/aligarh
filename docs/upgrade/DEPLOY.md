@@ -84,8 +84,9 @@ docker compose exec web php artisan up
 
 ### 8. Check
 
-- Sign in on one school with the classic screens; open Dashboard, Students, Fees, Exams, System settings.
-- Open `https://<school domain>/app` and go through the new screens; the menu has the same items.
+- Open `https://<school domain>/`: it now opens the new interface (`/app`) and its sign-in page.
+  Go through the new screens; the menu has the same items. The classic screens still open by their own
+  addresses, for example `/dashboard` or `/students`, if you want to compare.
 - Print one fee challan and one result card.
 - Under Roles, give **Log in as another user** to the roles that should have it (only Developer has it at
   first). If the school limits its modules, tick it first under System settings, Modules.

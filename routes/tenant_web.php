@@ -61,13 +61,15 @@ Route::get('/inactive-tenant', function () {
 })->name('tenant.inactive');
 
 Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
-Route::get('/password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+// 7.1: the new interface is the default. Reset emails still link here, so pass the link on to it.
+Route::get('/password/reset/{token}', fn (\Illuminate\Http\Request $request, string $token) => redirect('/app/reset-password/' . rawurlencode($token) . ($request->filled('email') ? '?' . http_build_query(['email' => $request->query('email')]) : '')))->name('password.reset');
 Route::post('/password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 
 Route::get('logout', [UserController::class,'LogOut'])->name('logout');
 
 Route::group(['middleware' => 'guest'], function(){
-	Route::get('login', [UserController::class, 'GetLogin'])->name('login');
+	// 7.1: signing in happens in the new interface; the classic sign-in form still accepts POSTs.
+	Route::get('login', fn () => redirect('/app/login'))->name('login');
 	Route::post('login', [UserController::class, 'PostLogin'])->name('login.post');
 });
 
@@ -83,7 +85,8 @@ Route::get('/api/documentation/api-docs.json', function() {
 Route::group(['middleware' => ['auth', 'auth.active', 'route_has_permission']], function(){
 
     // Route::get('id-card/student', [IdcardController::class, 'StudentIdcard'])->name('student.card');
-    Route::get('/', [DashboardController::class, 'GetDashboard']);
+    // 7.1: the new interface opens by default. The classic dashboard stays at /dashboard for now.
+    Route::get('/', fn () => redirect('/app'));
     Route::get('/dashboard', [DashboardController::class, 'GetDashboard'])->name('dashboard');
 
     Route::prefix('user-settings')->name('user-settings')->group(function(){
