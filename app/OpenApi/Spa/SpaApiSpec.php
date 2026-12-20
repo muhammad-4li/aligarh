@@ -39,4 +39,5 @@ use OpenApi\Spec as OA;
 #[OA\Tag(name: 'Staff', description: 'Teachers and employees')]
 #[OA\Tag(name: 'Attendance', description: 'Daily attendance, monthly sheets and leave')]
 #[OA\Tag(name: 'Timetable', description: 'Weekly periods of each section and teacher')]
+#[OA\Tag(name: 'Exams', description: 'Exams, marks, results and quizzes')]
 class SpaApiSpec {}

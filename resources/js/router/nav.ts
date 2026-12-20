@@ -51,7 +51,7 @@ export const navigation: NavGroup[] = [
       { label: 'Classes and sections', icon: School, permission: ['manage-classes.index', 'manage-sections.index'], to: { name: 'classes' } },
       { label: 'Subjects', icon: BookOpen, permission: 'manage-subjects.index', to: { name: 'subjects' } },
       { label: 'Timetable', icon: CalendarClock, permission: 'routines.index', to: { name: 'timetable' } },
-      { label: 'Exams', icon: ClipboardList, permission: 'exam.index', legacy: '/exam' },
+      { label: 'Exams', icon: ClipboardList, permission: 'exam.index', to: { name: 'exams' } },
       { label: 'Results', icon: Award, permission: 'manage-result.index', legacy: '/manage-result' },
       { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', legacy: '/quizzes' },
       { label: 'Promotions', icon: ArrowUpRight, permission: 'student-migrations.index', legacy: '/student-migrations' },

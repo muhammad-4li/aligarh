@@ -1479,6 +1479,115 @@
                 }
             }
         },
+        "/exams": {
+            "get": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "Exams of the academic session, by start date",
+                "operationId": "listExams",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "Add an exam to the academic session",
+                "operationId": "addExam",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExamInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/exams/{id}": {
+            "put": {
+                "tags": [
+                    "Exams"
+                ],
+                "summary": "Change an exam",
+                "operationId": "updateExam",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExamInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/guardians": {
             "get": {
                 "tags": [
@@ -4429,6 +4538,118 @@
                     "data"
                 ]
             },
+            "Exam": {
+                "type": "object",
+                "description": "`kind` is one of the school's exam kinds (one exam of each kind per session). `has_results` is true once marks are entered.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": "Only active exams take marks and show in reports"
+                    },
+                    "has_results": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "description",
+                    "start_date",
+                    "end_date",
+                    "active",
+                    "has_results"
+                ]
+            },
+            "ExamInput": {
+                "type": "object",
+                "properties": {
+                    "kind_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 1024
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "kind_id",
+                    "name",
+                    "start_date",
+                    "end_date",
+                    "active"
+                ]
+            },
+            "ExamListResponse": {
+                "type": "object",
+                "description": "`kinds` are the exam kinds the school uses.",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Exam"
+                        }
+                    },
+                    "kinds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdName"
+                        }
+                    }
+                },
+                "required": [
+                    "data",
+                    "kinds"
+                ]
+            },
+            "ExamResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Exam"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "GradeRow": {
                 "type": "object",
                 "properties": {
@@ -6899,6 +7120,10 @@
         {
             "name": "Timetable",
             "description": "Weekly periods of each section and teacher"
+        },
+        {
+            "name": "Exams",
+            "description": "Exams, marks, results and quizzes"
         }
     ]
 }

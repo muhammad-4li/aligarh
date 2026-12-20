@@ -13,6 +13,7 @@ use App\Http\Controllers\Spa\V1\Attendance\TeacherAttendanceController;
 use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
+use App\Http\Controllers\Spa\V1\Exams\ExamController;
 use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
 use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\CertificateController;
@@ -217,5 +218,13 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:routines.edit')->name('timetable.periods.update');
         Route::delete('timetable/periods/{id}', [TimetableController::class, 'destroy'])->whereNumber('id')
             ->middleware('permission.route:routines.delete')->name('timetable.periods.destroy');
+
+        // Exams (6.8). Same permissions as the classic screens.
+        Route::get('exams', [ExamController::class, 'index'])
+            ->middleware('permission.route:exam.index')->name('exams.index');
+        Route::post('exams', [ExamController::class, 'store'])
+            ->middleware('permission.route:exam.add')->name('exams.store');
+        Route::put('exams/{id}', [ExamController::class, 'update'])->whereNumber('id')
+            ->middleware('permission.route:exam.edit')->name('exams.update');
     });
 });
