@@ -10,12 +10,15 @@ use Illuminate\Support\Facades\Validator;
 
 class StudentController extends Controller
 {
+    use OwnStudents;
+
     public function getStudents(Request $request)
     {
         $validator = Validator::make(
             $request->all(),
             [
-                'guardian_id' => 'required|exists:guardians,id',
+                // Kept for older app builds; only the signed-in guardian's own id is accepted.
+                'guardian_id' => 'nullable|integer',
             ],
         );
 
@@ -26,7 +29,11 @@ class StudentController extends Controller
             ], 422);
         }
 
-        $students = Student::with('StdClass:id,name')->where('guardian_id', $request->input('guardian_id'))->get();
+        if ($request->filled('guardian_id') && (int) $request->input('guardian_id') !== $this->guardianId($request)) {
+            return response()->json(['message' => 'Guardian not found.'], 404);
+        }
+
+        $students = Student::with('StdClass:id,name')->where('guardian_id', $this->guardianId($request))->get();
         
         // Dynamically append only the attributes you need
         $students->each->append(['current_month_fee', 'attendance_percentage', 'last_exam_grade']);

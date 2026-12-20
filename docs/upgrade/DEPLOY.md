@@ -47,6 +47,9 @@ Notes:
   `/spa-api/v1`; `/app` shows a blank page until the Vue app is built in Phase 5.
 - API docs: `/spa-api/documentation` reads the committed `storage/api-docs/spa-api-docs.json`.
   After changing the API, run `php artisan l5-swagger:generate spa` and commit the file.
+- Mobile API docs (6.14): `/api/documentation` (developers only) reads `storage/api-docs/api-docs.json`.
+  After changing the guardian or TMS API, run `php artisan l5-swagger:generate default` and commit the file.
+  The public file `public/api-docs/api-docs.json` was removed.
 - Passwords longer than 12 characters now work on the old login, the mobile logins and the users screen.
 
 ## New screens' front end (Phase 5)

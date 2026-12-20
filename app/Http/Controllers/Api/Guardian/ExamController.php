@@ -13,13 +13,14 @@ use Illuminate\Support\Facades\Validator;
 
 class ExamController extends Controller
 {
+	use OwnStudents;
 
 	public function GetExams(Request $request)
 	{
 		$validator = Validator::make(
 			$request->all(),
 			[
-				'student_id'	=> 'required|exists:students,id',
+				'student_id'	=> 'required|integer',
 				'session_id'	=> 'required|exists:academic_sessions,id',
 			],
 		);
@@ -31,7 +32,7 @@ class ExamController extends Controller
 			], 422);
 		}
 
-		$student_id =	$request->input('student_id');
+		$student_id =	$this->ownStudent($request, $request->input('student_id'))->id;
 		$session_id =	$request->input('session_id');
 
 		$exams = Exam::where('academic_session_id', $session_id)

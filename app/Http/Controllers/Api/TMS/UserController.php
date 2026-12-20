@@ -52,9 +52,7 @@ class UserController extends Controller
 
 
     public function Logout(Request $request){
-        $this->validate($request, [
-            'token' =>  'required'
-        ]);
+        // The bearer token is the one signed out; the old 'token' field is no longer needed.
         $request->user()->token()->delete();
         return response()->json(['msg' => "Logout"]);
     }

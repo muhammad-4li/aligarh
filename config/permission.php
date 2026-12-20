@@ -211,6 +211,7 @@ return [
         'debugbar.cache.delete',
         'guardian.login',
         'tms.login',
+        'tenant.api.documentation.json',
         'login',
         'logout',
         'login.post',

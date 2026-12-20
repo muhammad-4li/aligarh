@@ -34,7 +34,7 @@ class HomeController extends Controller
         }])->first();
 
         foreach ($guardian->Students as $key => $student) {
-			if($student->image_dir){
+			if($student->image_dir && Storage::exists($student->image_dir)){
 				$image = Storage::get($student->image_dir);
 				$type = pathinfo($student->image_dir, PATHINFO_EXTENSION);
 				$images_base64[$student->id] = 'data:image/' . $type . ';base64,' . base64_encode($image);

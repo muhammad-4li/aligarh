@@ -8,10 +8,11 @@ use App\Http\Controllers\Controller;
 
 class QuizController extends Controller
 {
-    public function GetQuiz($student_id)
-    {
+    use OwnStudents;
 
-        $student = Student::with('quizResults')->findOrFail($student_id);
+    public function GetQuiz(Request $request, $student_id)
+    {
+        $student = $this->ownStudent($request, $student_id)->load('quizResults');
 
         $quizzes = $student->quizResults;
 

@@ -1,356 +1,134 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Aligarh API Documentation",
-        "description": "Educational Institution Management System - Multi-tenant API",
-        "version": "1.0.0"
+        "title": "Aligarh mobile API",
+        "description": "API for the guardian app (parents) and the TMS app (attendance by teachers and staff),\non each school's own domain.\n\nSign in with POST /guardian/login or POST /tms/login, then send the token as\n`Authorization: Bearer <token>`. A guardian token works only on /guardian endpoints\nand a TMS token only on /tms endpoints (403 otherwise).\n\nA guardian sees only their own children: another family's student answers 404,\nthe same as a student that does not exist.",
+        "version": "2.0.0"
     },
     "servers": [
         {
-            "url": "/",
-            "description": "Current Tenant API Server"
+            "url": "/api",
+            "description": "The school's own domain"
         }
     ],
     "paths": {
         "/guardian/login": {
             "post": {
                 "tags": [
-                    "Guardian Authentication"
+                    "Guardian"
                 ],
-                "summary": "Guardian Login",
-                "description": "Authenticate a guardian user with credentials and receive an access token",
+                "summary": "Sign in as a guardian",
                 "operationId": "guardianLogin",
                 "requestBody": {
-                    "description": "Guardian login credentials",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "required": [
-                                    "user_id",
-                                    "password"
-                                ],
-                                "properties": {
-                                    "user_id": {
-                                        "description": "Guardian username or ID",
-                                        "type": "string",
-                                        "example": "guardian_name"
-                                    },
-                                    "password": {
-                                        "description": "Guardian password",
-                                        "type": "string",
-                                        "format": "password",
-                                        "example": "password123"
-                                    }
-                                },
-                                "type": "object"
+                                "$ref": "#/components/schemas/LoginInput"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "200": {
-                        "description": "Login successful - Returns access token",
+                        "description": "Signed in",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "User": {
+                                            "type": "object",
+                                            "properties": {
+                                                "User": {
+                                                    "$ref": "#/components/schemas/User"
+                                                },
+                                                "Profile": {
+                                                    "$ref": "#/components/schemas/Guardian"
+                                                }
+                                            }
                                         },
                                         "token": {
-                                            "description": "Bearer access token",
-                                            "type": "string",
-                                            "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."
-                                        },
-                                        "name": {
-                                            "type": "string",
-                                            "example": "Guardian Name"
+                                            "type": "string"
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Invalid credentials or inactive account",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "example": "unauthorized"
-                                        },
-                                        "msg": {
-                                            "type": "string",
-                                            "example": "Invalid credentials"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/LoginRefused"
                     },
                     "422": {
-                        "description": "Validation error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "example": "validation_error"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/ValidationFailed"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/guardian/logout": {
             "post": {
                 "tags": [
-                    "Guardian Authentication"
+                    "Guardian"
                 ],
-                "summary": "Guardian Logout",
-                "description": "Revoke the current access token and logout the guardian user",
+                "summary": "Sign out this token",
                 "operationId": "guardianLogout",
                 "responses": {
                     "200": {
-                        "description": "Logout successful",
+                        "description": "Signed out",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
+                                        "msg": {
                                             "type": "string",
-                                            "example": "Successfully logged out"
+                                            "example": "Logout"
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated - Invalid or missing token",
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/guardian/user": {
+            "get": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "The signed-in guardian",
+                "operationId": "guardianUser",
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Unauthenticated"
+                                        "User": {
+                                            "$ref": "#/components/schemas/User"
+                                        },
+                                        "Profile": {
+                                            "$ref": "#/components/schemas/Guardian"
                                         }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/exams": {
-            "post": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Exams",
-                "description": "Retrieve exam information and results for guardian's students",
-                "operationId": "guardianGetExams",
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "student_id": {
-                                        "description": "Filter by student ID",
-                                        "type": "integer",
-                                        "example": 1
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Exam data retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "properties": {
-                                            "exam_id": {
-                                                "type": "integer",
-                                                "example": 1
-                                            },
-                                            "exam_name": {
-                                                "type": "string",
-                                                "example": "Mid Term"
-                                            },
-                                            "student_results": {
-                                                "type": "array",
-                                                "items": {
-                                                    "type": "object"
-                                                }
-                                            }
-                                        },
-                                        "type": "object"
                                     }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/fee": {
-            "post": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Fee Invoices",
-                "description": "Retrieve fee invoices and payment history for guardian's students",
-                "operationId": "guardianGetFeeInvoices",
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "student_id": {
-                                        "description": "Filter by student ID",
-                                        "type": "integer",
-                                        "example": 1
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Fee invoices retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "properties": {
-                                            "invoice_id": {
-                                                "type": "integer",
-                                                "example": 100
-                                            },
-                                            "student_id": {
-                                                "type": "integer",
-                                                "example": 1
-                                            },
-                                            "amount": {
-                                                "type": "number",
-                                                "format": "float",
-                                                "example": 5000
-                                            },
-                                            "paid": {
-                                                "type": "number",
-                                                "format": "float",
-                                                "example": 3000
-                                            },
-                                            "balance": {
-                                                "type": "number",
-                                                "format": "float",
-                                                "example": 2000
-                                            },
-                                            "month": {
-                                                "type": "string",
-                                                "example": "January"
-                                            }
-                                        },
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/Unauthenticated"
                     },
-                    "401": {
-                        "description": "Unauthenticated"
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
                     }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/student-invoices": {
-            "post": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Student Invoices",
-                "description": "Get detailed invoice information for a specific student",
-                "operationId": "guardianGetStudentInvoices",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "student_id"
-                                ],
-                                "properties": {
-                                    "student_id": {
-                                        "type": "integer",
-                                        "example": 1
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Student invoices retrieved"
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
+                }
             }
         },
         "/guardian/home": {
@@ -358,103 +136,586 @@
                 "tags": [
                     "Guardian"
                 ],
-                "summary": "Get Guardian Dashboard",
-                "description": "Retrieve guardian's home dashboard with profile information, students list, and student images in base64 format",
+                "summary": "Start screen: the guardian, their studying children and their photos",
                 "operationId": "guardianHome",
                 "responses": {
                     "200": {
-                        "description": "Dashboard data retrieved successfully",
+                        "description": "OK",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
                                         "User": {
-                                            "description": "User and profile information",
+                                            "type": "object",
                                             "properties": {
                                                 "User": {
-                                                    "description": "Authenticated user details",
-                                                    "type": "object"
+                                                    "$ref": "#/components/schemas/User"
                                                 },
                                                 "Profile": {
-                                                    "description": "Guardian profile data",
-                                                    "type": "object"
+                                                    "$ref": "#/components/schemas/Guardian"
                                                 }
-                                            },
-                                            "type": "object"
+                                            }
                                         },
                                         "Students": {
-                                            "description": "List of students associated with the guardian",
                                             "type": "array",
+                                            "description": "Studying children with their class and active additional fees",
                                             "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "name": {
-                                                        "type": "string",
-                                                        "example": "John Doe"
-                                                    },
-                                                    "gr_no": {
-                                                        "type": "string",
-                                                        "example": "GR001"
-                                                    },
-                                                    "class_id": {
-                                                        "type": "integer",
-                                                        "example": 5
-                                                    },
-                                                    "StdClass": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 5
-                                                            },
-                                                            "name": {
-                                                                "type": "string",
-                                                                "example": "Grade 5"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    }
-                                                },
-                                                "type": "object"
+                                                "$ref": "#/components/schemas/Student"
                                             }
                                         },
                                         "ImagesBase64": {
-                                            "description": "Student images in base64 format (key: student_id, value: base64 image)",
                                             "type": "object",
-                                            "example": {
-                                                "1": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+                                            "description": "Photo of each child as a data URL, by student id",
+                                            "additionalProperties": {
+                                                "type": "string"
                                             }
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated - Invalid or missing token",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Unauthenticated"
-                                        }
-                                    },
-                                    "type": "object"
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    }
+                }
+            }
+        },
+        "/guardian/students": {
+            "post": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "All the guardian's children, with this month's fee, attendance and last grade",
+                "operationId": "guardianStudents",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "guardian_id": {
+                                        "type": "integer",
+                                        "description": "Optional, kept for older app builds. Only the signed-in guardian's own id is accepted (404 otherwise)."
+                                    }
                                 }
                             }
                         }
-                    }
+                    },
+                    "required": false
                 },
-                "security": [
-                    {
-                        "bearerToken": []
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "students": {
+                                            "type": "array",
+                                            "items": {
+                                                "allOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/Student"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "current_month_fee": {
+                                                                "type": "number",
+                                                                "nullable": true
+                                                            },
+                                                            "attendance_percentage": {
+                                                                "type": "number",
+                                                                "nullable": true
+                                                            },
+                                                            "last_exam_grade": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "404": {
+                        "description": "Another guardian's id was sent"
                     }
-                ]
+                }
+            }
+        },
+        "/guardian/attendance/{student_id}": {
+            "get": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "A child's attendance this month",
+                "operationId": "guardianAttendance",
+                "parameters": [
+                    {
+                        "name": "student_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Attendance fetched successfully."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "date": {
+                                                        "type": "string",
+                                                        "format": "date"
+                                                    },
+                                                    "status": {
+                                                        "type": "boolean",
+                                                        "description": "true present, false absent"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/StudentNotFound"
+                    }
+                }
+            }
+        },
+        "/guardian/student-profile": {
+            "post": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "A child's attendance, this week, fee due and last exam result",
+                "operationId": "guardianStudentProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "Student id"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "Profile": {
+                                            "type": "object",
+                                            "properties": {
+                                                "Attendance": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "date": {
+                                                                "type": "string",
+                                                                "format": "date"
+                                                            },
+                                                            "status": {
+                                                                "type": "boolean"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "WeekAttendance": {
+                                                    "type": "array",
+                                                    "description": "Monday to Friday of the last week with attendance (this week if none yet); a day without a mark has only `day`",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "day": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "mon",
+                                                                    "tue",
+                                                                    "wed",
+                                                                    "thu",
+                                                                    "fri"
+                                                                ]
+                                                            },
+                                                            "date": {
+                                                                "type": "string",
+                                                                "format": "date"
+                                                            },
+                                                            "status": {
+                                                                "type": "boolean"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "Fees": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "Amount": {
+                                                            "type": "number",
+                                                            "description": "Fee due since the last invoice, or the monthly fee when nothing is due"
+                                                        },
+                                                        "Paid": {
+                                                            "type": "boolean"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "ExamResults": {
+                                            "type": "object",
+                                            "description": "The latest exam remark with its subject results",
+                                            "nullable": true
+                                        },
+                                        "ExamGrades": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "A+"
+                                                    },
+                                                    "from_percent": {
+                                                        "type": "number"
+                                                    },
+                                                    "to_percent": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/StudentNotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/guardian/fee": {
+            "post": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "A child's latest fee invoice",
+                "operationId": "guardianFee",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "student_id": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "student_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "The invoice, or an empty object when there is none",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Invoice"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/StudentNotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/guardian/student-invoices": {
+            "post": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "Same as POST /guardian/fee (older name)",
+                "operationId": "guardianStudentInvoices",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "student_id": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "student_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "The invoice, or an empty object when there is none",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Invoice"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/StudentNotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/guardian/exams": {
+            "post": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "A child's results in each exam of a session",
+                "operationId": "guardianExams",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "student_id": {
+                                        "type": "integer"
+                                    },
+                                    "session_id": {
+                                        "type": "integer",
+                                        "description": "Academic session id"
+                                    }
+                                },
+                                "required": [
+                                    "student_id",
+                                    "session_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Exams, newest first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "First Term Exam"
+                                            },
+                                            "student_results": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "subject": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "total_obtain_marks": {
+                                                            "type": "number",
+                                                            "nullable": true
+                                                        },
+                                                        "percentage": {
+                                                            "type": "number"
+                                                        },
+                                                        "grade": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "total_obtain_marks": {
+                                                "type": "number"
+                                            },
+                                            "total_marks": {
+                                                "type": "number"
+                                            },
+                                            "percentage": {
+                                                "type": "number"
+                                            },
+                                            "grade": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/StudentNotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/guardian/quiz/{student_id}": {
+            "get": {
+                "tags": [
+                    "Guardian"
+                ],
+                "summary": "A child's quiz results",
+                "operationId": "guardianQuiz",
+                "parameters": [
+                    {
+                        "name": "student_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/StudentNotFound"
+                    }
+                }
             }
         },
         "/guardian/students/image/{image}": {
@@ -462,26 +723,24 @@
                 "tags": [
                     "Guardian"
                 ],
-                "summary": "Get Student Image",
-                "description": "Retrieve student profile image",
-                "operationId": "guardianGetStudentImage",
+                "summary": "A child's photo",
+                "operationId": "guardianStudentPhoto",
                 "parameters": [
                     {
                         "name": "image",
                         "in": "path",
-                        "description": "Image filename",
+                        "description": "Student id",
                         "required": true,
                         "schema": {
-                            "type": "string",
-                            "example": "student_101.jpg"
+                            "type": "integer"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Image retrieved",
+                        "description": "The picture",
                         "content": {
-                            "image/jpeg": {
+                            "image/*": {
                                 "schema": {
                                     "type": "string",
                                     "format": "binary"
@@ -490,156 +749,15 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
                     },
                     "404": {
-                        "description": "Image not found"
+                        "description": "No such child, or the child has no photo"
                     }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/noticeboard": {
-            "get": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Notice Board",
-                "description": "Get notice board announcements and notifications",
-                "operationId": "guardianGetNotices",
-                "responses": {
-                    "200": {
-                        "description": "Notices retrieved",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "notices": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "title": {
-                                                        "type": "string",
-                                                        "example": "Parent-Teacher Meeting"
-                                                    },
-                                                    "description": {
-                                                        "type": "string",
-                                                        "example": "PTM scheduled for December 20, 2024"
-                                                    },
-                                                    "date": {
-                                                        "type": "string",
-                                                        "format": "date",
-                                                        "example": "2024-12-14"
-                                                    },
-                                                    "priority": {
-                                                        "type": "string",
-                                                        "example": "high"
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/quiz/{student_id}": {
-            "get": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Student Quiz",
-                "description": "Get quiz information for a specific student",
-                "operationId": "guardianGetQuiz",
-                "parameters": [
-                    {
-                        "name": "student_id",
-                        "in": "path",
-                        "description": "Student ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 101
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Quiz data retrieved",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "quizzes": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "example": 10
-                                                    },
-                                                    "subject": {
-                                                        "type": "string",
-                                                        "example": "Mathematics"
-                                                    },
-                                                    "date": {
-                                                        "type": "string",
-                                                        "format": "date",
-                                                        "example": "2024-12-14"
-                                                    },
-                                                    "score": {
-                                                        "type": "integer",
-                                                        "example": 18
-                                                    },
-                                                    "total": {
-                                                        "type": "integer",
-                                                        "example": 20
-                                                    },
-                                                    "percentage": {
-                                                        "type": "number",
-                                                        "format": "float",
-                                                        "example": 90
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
+                }
             }
         },
         "/guardian/routines": {
@@ -647,513 +765,236 @@
                 "tags": [
                     "Guardian"
                 ],
-                "summary": "Get Class Routines",
-                "description": "Get class routines/timetables for guardian's students",
-                "operationId": "guardianGetRoutines",
+                "summary": "The weekly timetable of every class",
+                "operationId": "guardianRoutines",
                 "responses": {
                     "200": {
-                        "description": "Routines retrieved",
+                        "description": "OK",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
-                                        "routines": {
+                                        "Routines": {
                                             "type": "array",
                                             "items": {
+                                                "type": "object",
                                                 "properties": {
+                                                    "class_id": {
+                                                        "type": "integer"
+                                                    },
                                                     "day": {
                                                         "type": "string",
                                                         "example": "Monday"
                                                     },
-                                                    "periods": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "properties": {
-                                                                "time": {
-                                                                    "type": "string",
-                                                                    "example": "08:00-09:00"
-                                                                },
-                                                                "subject": {
-                                                                    "type": "string",
-                                                                    "example": "Mathematics"
-                                                                },
-                                                                "teacher": {
-                                                                    "type": "string",
-                                                                    "example": "Mr. Ali"
-                                                                }
+                                                    "from_time": {
+                                                        "type": "string",
+                                                        "example": "08:00"
+                                                    },
+                                                    "to_time": {
+                                                        "type": "string",
+                                                        "example": "08:40"
+                                                    },
+                                                    "subject": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
                                                             },
-                                                            "type": "object"
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
                                                         }
                                                     }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/students": {
-            "post": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Students List",
-                "description": "Retrieve list of students associated with the authenticated guardian",
-                "operationId": "guardianGetStudents",
-                "responses": {
-                    "200": {
-                        "description": "Students list retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "properties": {
-                                            "id": {
-                                                "type": "integer",
-                                                "example": 1
-                                            },
-                                            "name": {
-                                                "type": "string",
-                                                "example": "John Doe"
-                                            },
-                                            "gr_no": {
-                                                "type": "string",
-                                                "example": "GR001"
+                                                }
                                             }
                                         },
-                                        "type": "object"
+                                        "Classes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
                     }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
+                }
             }
         },
-        "/guardian/attendance/{student_id}": {
+        "/guardian/noticeboard": {
             "get": {
                 "tags": [
                     "Guardian"
                 ],
-                "summary": "Get Student Attendance",
-                "description": "Retrieve attendance records for a specific student",
-                "operationId": "guardianGetAttendance",
+                "summary": "Notice board, newest first",
+                "operationId": "guardianNotices",
                 "parameters": [
                     {
-                        "name": "student_id",
-                        "in": "path",
-                        "description": "Student ID",
-                        "required": true,
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
                         "schema": {
                             "type": "integer",
-                            "example": 1
+                            "default": 15
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Attendance records retrieved",
+                        "description": "One page (no total count)",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "properties": {
-                                            "date": {
-                                                "type": "string",
-                                                "format": "date",
-                                                "example": "2024-01-15"
-                                            },
-                                            "status": {
-                                                "type": "string",
-                                                "example": "present"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "notice": {
+                                                        "type": "string"
+                                                    },
+                                                    "till_date": {
+                                                        "type": "string",
+                                                        "format": "date"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string"
+                                                    }
+                                                }
                                             }
                                         },
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    },
-                    "404": {
-                        "description": "Student not found"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/student-profile": {
-            "post": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Student Profile",
-                "description": "Retrieve detailed profile information for a student",
-                "operationId": "guardianGetStudentProfile",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "id"
-                                ],
-                                "properties": {
-                                    "id": {
-                                        "description": "Student ID",
-                                        "type": "integer",
-                                        "example": 1
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Student profile retrieved"
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/guardian/user": {
-            "get": {
-                "tags": [
-                    "Guardian"
-                ],
-                "summary": "Get Guardian User Info",
-                "description": "Get authenticated guardian user and profile information",
-                "operationId": "guardianGetUser",
-                "responses": {
-                    "200": {
-                        "description": "User information retrieved",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "User": {
-                                            "properties": {
-                                                "id": {
-                                                    "type": "integer",
-                                                    "example": 15
-                                                },
-                                                "name": {
-                                                    "type": "string",
-                                                    "example": "Ahmed Khan"
-                                                },
-                                                "email": {
-                                                    "type": "string",
-                                                    "example": "ahmed@example.com"
-                                                },
-                                                "user_type": {
-                                                    "type": "string",
-                                                    "example": "guardian"
-                                                },
-                                                "foreign_id": {
-                                                    "type": "integer",
-                                                    "example": 10
-                                                }
-                                            },
-                                            "type": "object"
+                                        "current_page": {
+                                            "type": "integer"
                                         },
-                                        "Profile": {
-                                            "properties": {
-                                                "id": {
-                                                    "type": "integer",
-                                                    "example": 10
-                                                },
-                                                "name": {
-                                                    "type": "string",
-                                                    "example": "Ahmed Khan"
-                                                },
-                                                "phone": {
-                                                    "type": "string",
-                                                    "example": "03001234567"
-                                                },
-                                                "address": {
-                                                    "type": "string",
-                                                    "example": "House 123, Block A, Aligarh"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/tms/attendance": {
-            "post": {
-                "tags": [
-                    "TMS"
-                ],
-                "summary": "Record Attendance",
-                "description": "Record student attendance via Teacher Management System",
-                "operationId": "tmsRecordAttendance",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "attendance_data"
-                                ],
-                                "properties": {
-                                    "attendance_data": {
-                                        "description": "Array of attendance records",
-                                        "type": "array",
-                                        "items": {
-                                            "properties": {
-                                                "student_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "present",
-                                                        "absent",
-                                                        "leave"
-                                                    ],
-                                                    "example": "present"
-                                                },
-                                                "date": {
-                                                    "type": "string",
-                                                    "format": "date",
-                                                    "example": "2024-01-15"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Attendance recorded successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "per_page": {
+                                            "type": "integer"
                                         },
-                                        "message": {
+                                        "next_page_url": {
                                             "type": "string",
-                                            "example": "Attendance recorded"
+                                            "nullable": true
+                                        },
+                                        "prev_page_url": {
+                                            "type": "string",
+                                            "nullable": true
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "$ref": "#/components/responses/Unauthenticated"
                     },
-                    "422": {
-                        "description": "Validation error"
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
                     }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
-            }
-        },
-        "/tms/cachedata": {
-            "post": {
-                "tags": [
-                    "TMS"
-                ],
-                "summary": "Cache Attendance Data",
-                "description": "Cache attendance data for offline sync",
-                "operationId": "tmsCacheData",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "data": {
-                                        "description": "Data to cache",
-                                        "type": "object"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Data cached successfully"
-                    },
-                    "401": {
-                        "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
+                }
             }
         },
         "/tms/login": {
             "post": {
                 "tags": [
-                    "TMS Authentication"
+                    "TMS"
                 ],
-                "summary": "TMS Login",
-                "description": "Authenticate a TMS (Teacher Management System) user with credentials",
+                "summary": "Sign in as a teacher or employee",
                 "operationId": "tmsLogin",
                 "requestBody": {
-                    "description": "TMS login credentials",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "required": [
-                                    "user_id",
-                                    "password"
-                                ],
-                                "properties": {
-                                    "user_id": {
-                                        "description": "Teacher/Employee username",
-                                        "type": "string",
-                                        "example": "teacher_name"
-                                    },
-                                    "password": {
-                                        "description": "User password",
-                                        "type": "string",
-                                        "format": "password",
-                                        "example": "password123"
-                                    }
-                                },
-                                "type": "object"
+                                "$ref": "#/components/schemas/LoginInput"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "200": {
-                        "description": "Login successful",
+                        "description": "Signed in",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "User": {
+                                            "$ref": "#/components/schemas/User"
                                         },
                                         "token": {
-                                            "type": "string",
-                                            "example": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+                                            "type": "string"
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Invalid credentials"
+                        "$ref": "#/components/responses/LoginRefused"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/tms/logout": {
             "post": {
                 "tags": [
-                    "TMS Authentication"
+                    "TMS"
                 ],
-                "summary": "TMS Logout",
-                "description": "Logout the TMS user and revoke access token",
+                "summary": "Sign out this token",
                 "operationId": "tmsLogout",
                 "responses": {
                     "200": {
-                        "description": "Logout successful",
+                        "description": "Signed out",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "msg": {
+                                            "type": "string",
+                                            "example": "Logout"
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "$ref": "#/components/responses/Unauthenticated"
                     }
-                },
-                "security": [
-                    {
-                        "bearerToken": []
-                    }
-                ]
+                }
             }
         },
         "/tms/user": {
@@ -1161,84 +1002,519 @@
                 "tags": [
                     "TMS"
                 ],
-                "summary": "Get TMS User Info",
-                "description": "Get authenticated TMS user information",
-                "operationId": "tmsGetUser",
+                "summary": "The signed-in teacher or employee",
+                "operationId": "tmsUser",
                 "responses": {
                     "200": {
-                        "description": "User information retrieved",
+                        "description": "OK",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
                                         "User": {
-                                            "properties": {
-                                                "id": {
-                                                    "type": "integer",
-                                                    "example": 25
-                                                },
-                                                "name": {
-                                                    "type": "string",
-                                                    "example": "Ali Hassan"
-                                                },
-                                                "email": {
-                                                    "type": "string",
-                                                    "example": "ali.hassan@school.com"
-                                                },
-                                                "user_type": {
-                                                    "type": "string",
-                                                    "example": "teacher"
-                                                },
-                                                "foreign_id": {
-                                                    "type": "integer",
-                                                    "example": 5
-                                                }
-                                            },
-                                            "type": "object"
+                                            "$ref": "#/components/schemas/User"
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
                     }
+                }
+            }
+        },
+        "/tms/attendance": {
+            "post": {
+                "tags": [
+                    "TMS"
+                ],
+                "summary": "Mark a student, teacher or employee present today",
+                "description": "Used when a card or code is scanned. Marking again on the same day changes nothing.",
+                "operationId": "tmsAttendance",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "student",
+                                            "teacher",
+                                            "employee"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
                 },
-                "security": [
-                    {
-                        "bearerToken": []
+                "responses": {
+                    "200": {
+                        "description": "Marked present",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceMark"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "422": {
+                        "description": "Wrong type or id, or the student is not studying",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
-                ]
+                }
+            }
+        },
+        "/tms/cachedata": {
+            "post": {
+                "tags": [
+                    "TMS"
+                ],
+                "summary": "Send scans saved while offline",
+                "description": "Everyone listed is marked present today. Items that cannot be read are skipped.",
+                "operationId": "tmsSync",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "type": "array",
+                                        "description": "Each item is {\"type\": \"student\", \"id\": 1}, as an object or as a JSON string",
+                                        "items": {
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "example": "{\"type\":\"student\",\"id\":1}"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "student",
+                                                                "teacher",
+                                                                "employee"
+                                                            ]
+                                                        },
+                                                        "id": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "data"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Synced",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string",
+                                            "example": "Sync Successfull"
+                                        },
+                                        "saved": {
+                                            "type": "integer"
+                                        },
+                                        "skipped": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/WrongApp"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
             }
         }
     },
     "components": {
+        "schemas": {
+            "LoginInput": {
+                "type": "object",
+                "properties": {
+                    "user_id": {
+                        "type": "string",
+                        "description": "The sign-in name given by the school",
+                        "minLength": 4,
+                        "maxLength": 255,
+                        "example": "tariq.guardian"
+                    },
+                    "password": {
+                        "type": "string",
+                        "minLength": 6,
+                        "maxLength": 255,
+                        "example": "secret123"
+                    }
+                },
+                "required": [
+                    "user_id",
+                    "password"
+                ]
+            },
+            "User": {
+                "type": "object",
+                "description": "The sign-in. The password is never included.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Sign-in name"
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "user_type": {
+                        "type": "string",
+                        "enum": [
+                            "guardian",
+                            "teacher",
+                            "employee"
+                        ]
+                    },
+                    "foreign_id": {
+                        "type": "integer",
+                        "description": "The guardian, teacher or employee the sign-in belongs to"
+                    },
+                    "active": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ]
+                    }
+                }
+            },
+            "Guardian": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Tariq Mehmood"
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Digits; older records send it as a number",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "profession": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "Student": {
+                "type": "object",
+                "description": "The student record",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Ali Tariq"
+                    },
+                    "father_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "example": "GR-101"
+                    },
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "section_id": {
+                        "type": "integer"
+                    },
+                    "guardian_id": {
+                        "type": "integer"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "description": "DD/MM/YYYY",
+                        "nullable": true,
+                        "example": "10/03/2017"
+                    },
+                    "tuition_fee": {
+                        "type": "number"
+                    },
+                    "net_amount": {
+                        "type": "number",
+                        "description": "Monthly fee after discount"
+                    },
+                    "discount": {
+                        "type": "number"
+                    },
+                    "active": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ]
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "std_class": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Class 1"
+                            }
+                        }
+                    }
+                }
+            },
+            "Invoice": {
+                "type": "object",
+                "description": "A fee invoice with its lines",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "student_id": {
+                        "type": "integer"
+                    },
+                    "payment_month": {
+                        "type": "string"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "net_amount": {
+                        "type": "number"
+                    },
+                    "paid_amount": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "invoice_detail": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "fee_name": {
+                                    "type": "string"
+                                },
+                                "amount": {
+                                    "type": "number"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "AttendanceMark": {
+                "type": "object",
+                "description": "Answer to a scan: who was marked present and when",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "description": "The student, teacher or employee record"
+                    },
+                    "time_stamp": {
+                        "type": "string",
+                        "example": "2025-10-20 08:05:12"
+                    },
+                    "image_base64": {
+                        "type": "string",
+                        "description": "Photo as a data URL, or empty"
+                    }
+                }
+            }
+        },
+        "responses": {
+            "Unauthenticated": {
+                "description": "No token, or the token was signed out.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Unauthenticated."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "WrongApp": {
+                "description": "The token belongs to the other app, or the account was switched off.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "StudentNotFound": {
+                "description": "No such student among the guardian's children.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Student not found."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "ValidationFailed": {
+                "description": "Some fields are wrong.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "LoginRefused": {
+                "description": "Wrong user ID or password, or the account is switched off.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string",
+                                    "example": "unauthorized"
+                                },
+                                "msg": {
+                                    "type": "string",
+                                    "example": "Invalid UserID or Password"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "securitySchemes": {
             "bearerToken": {
                 "type": "http",
-                "bearerFormat": "JWT",
+                "description": "Token from POST /guardian/login or POST /tms/login",
                 "scheme": "bearer"
             }
         }
     },
+    "security": [
+        {
+            "bearerToken": []
+        }
+    ],
     "tags": [
         {
-            "name": "Guardian Authentication",
-            "description": "Guardian Authentication"
-        },
-        {
             "name": "Guardian",
-            "description": "Guardian"
+            "description": "Guardian app: children, attendance, fees, exams, timetable and notices"
         },
         {
             "name": "TMS",
-            "description": "TMS"
-        },
-        {
-            "name": "TMS Authentication",
-            "description": "TMS Authentication"
+            "description": "Attendance app for teachers and staff"
         }
     ]
 }

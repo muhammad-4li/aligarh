@@ -20,14 +20,16 @@ use App\Model\Grade;
 
 class StudentProfileController extends Controller
 {
+    use OwnStudents;
 
     protected $academic_session, $student, $attendance, $week_attend, $fees, $additional_fee, $tot_fee = 0, $exam_short_result;
 
     public function GetShortProfile(Request $request){
 
-        $this->student = Student::where('id', $request->input('id'))->with(['AdditionalFee' => function($qry){
+        $request->validate(['id' => ['required', 'integer']]);
+        $this->student = $this->ownStudent($request, $request->input('id'))->load(['AdditionalFee' => function($qry){
             $qry->Active();
-        }])->first();
+        }]);
 
         $this->academic_session = AcademicSession::where('start', '<=', Carbon::now()->toDateString())
                                 ->where('end', '>=', Carbon::now()->toDateString())->first();
@@ -80,7 +82,10 @@ class StudentProfileController extends Controller
 
     protected function LoadWeekAttendance(){
 
-        $last_attendance = Carbon::createFromFormat('Y-m-d', $this->attendance[0]->date);
+        // With no attendance yet, show the current week (empty days) instead of failing.
+        $last_attendance = $this->attendance->isNotEmpty()
+            ? Carbon::createFromFormat('Y-m-d', $this->attendance[0]->date)
+            : Carbon::now();
 
         if($last_attendance->dayOfWeek >= 5){
             $week_start = $last_attendance->subDays(($last_attendance->dayOfWeek==5)? 4 : 5);
@@ -104,6 +109,11 @@ class StudentProfileController extends Controller
 
     protected function LoadFeeCalculation(){
         $last_invoice = InvoiceMaster::where('student_id', $this->student->id)->orderBy('id', 'desc')->first();
+        if (! $last_invoice) {
+            // No invoice yet: this month's fee is due.
+            $this->tot_fee = $this->CalculateFee($this->student, false);
+            return;
+        }
         $betweendates	=	[
             'start'	=>	Carbon::createFromFormat('Y-m-d', $last_invoice->getRawOriginal('payment_month'))->endOfMonth()->toDateString(),
             'end'	=>	Carbon::now()->endOfMonth()->toDateString()
@@ -135,9 +145,13 @@ class StudentProfileController extends Controller
                                             ->first();
     }
 
-	public function GetImage($image){
-        $student  = Student::findorfail($image);
-        return response()->download(storage_path('app\\'.str_replace('/', '\\', $student->image_dir)))->header('Content-Type', 'image');
+	public function GetImage(Request $request, $image){
+        $student = $this->ownStudent($request, $image);
+        if (! $student->image_dir || ! Storage::exists($student->image_dir)) {
+            return response()->json(['message' => 'This student has no photo.'], 404);
+        }
+        // The old code built a Windows path (storage\app\...), so photos never loaded on Linux.
+        return response()->file(Storage::path($student->image_dir));
         //        $type = pathinfo($student->image_dir, PATHINFO_EXTENSION);
         //		$image = Storage::get($student->image_dir);
 //        return Response('data:image/' . $type . ';base64,' . base64_encode($image))->header('Content-Type', 'image');

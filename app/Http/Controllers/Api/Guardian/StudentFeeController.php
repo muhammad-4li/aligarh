@@ -9,13 +9,15 @@ use Illuminate\Support\Facades\Validator;
 
 class StudentFeeController extends Controller
 {
+    use OwnStudents;
+
     public function GetFeeInvoices(Request $request)
     {
 
         $validator = Validator::make(
             $request->all(),
             [
-                'student_id' => 'required|exists:students,id',
+                'student_id' => 'required|integer',
             ],
         );
 
@@ -26,7 +28,8 @@ class StudentFeeController extends Controller
             ], 422);
         }
 
-        $Invoice = InvoiceMaster::where('student_id', $request->input('student_id'))->with('InvoiceDetail')->orderBy('payment_month', 'desc')->first();
+        $student = $this->ownStudent($request, $request->input('student_id'));
+        $Invoice = InvoiceMaster::where('student_id', $student->id)->with('InvoiceDetail')->orderBy('payment_month', 'desc')->first();
         return response()->json($Invoice);
     }
 }
