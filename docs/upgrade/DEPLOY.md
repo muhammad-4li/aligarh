@@ -1,9 +1,117 @@
-# Deploying the upgraded backend (after Phase 3)
+# Deploying the upgrade branch (`upgrade/laravel-13-vue-spa`)
 
-Laravel 13 on PHP 8.4. Old screens are unchanged; this deploy changes the framework, libraries
-and a few database tables. Do it first on a staging copy with a copy of the live databases.
+Laravel 13 on PHP 8.4, the new Vue interface at `/app`, and the classic screens still in place.
+Part 1 is the whole deploy, in order, for the Docker server. Part 2 explains each step.
+Try it first on a staging copy with a copy of the live databases if you can.
 
-## Before
+Every `php` and `npm` command runs inside the `web` container, so each one starts with
+`docker compose exec web`. Run them from the project folder on the server.
+
+# Part 1: step by step
+
+### 1. Before you start
+
+```bash
+cd /path/to/aligarh
+git rev-parse HEAD > ~/aligarh-before-upgrade.txt      # the release to roll back to
+docker compose exec web php artisan down                # maintenance mode
+```
+
+Back up the landlord database and **every** school database (for example with `mysqldump`,
+one file per database), and keep a copy of `.env`.
+
+### 2. Get the code and rebuild the container
+
+```bash
+git fetch origin
+git checkout upgrade/laravel-13-vue-spa
+git pull origin upgrade/laravel-13-vue-spa
+docker compose up -d --build web                        # new image: PHP 8.4 + Node
+```
+
+### 3. Edit `.env`
+
+Add or change these lines (keep everything else):
+
+```env
+MAIL_MAILER=smtp                                        # replaces MAIL_DRIVER (the old name still works)
+LANDLORD_WEBHOOK_SECRET=<a long random value>           # e.g. from: openssl rand -hex 32
+```
+
+Then add the same secret in Invoice Ninja → Settings → Webhooks as the header
+`X-Aligarh-Webhook-Secret`, or new schools will not be created (see Part 2).
+
+### 4. Install packages and build the new interface
+
+```bash
+docker compose exec web composer install --no-dev --optimize-autoloader
+docker compose exec web npm ci
+docker compose exec web npm run build                   # writes public/build
+```
+
+If `node_modules` or `public/build` end up owned by root, run the two npm lines as your user:
+`docker compose exec -u "$(id -u):$(id -g)" -e npm_config_cache=/tmp/.npm web npm ci` (same for `npm run build`).
+
+### 5. Passport keys (guardian and TMS apps)
+
+Only if `storage/oauth-private.key` or `storage/oauth-public.key` is missing:
+
+```bash
+docker compose exec web php artisan passport:keys
+```
+
+### 6. Update the databases, in this order
+
+```bash
+docker compose exec web php artisan migrate --force                                    # landlord
+docker compose exec web php artisan tenants:migrate --force                            # every school: new tables and indexes
+docker compose exec web php artisan tenants:passport-clients                           # every school: login client for the apps
+docker compose exec web php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # every school: new and retired permissions
+docker compose exec web php artisan tenants:run permission:cache-reset                 # every school: clear cached permissions
+```
+
+If `tenants:migrate` stops on a school that already has old Passport tables (`oauth_clients` with a
+number `id`), drop that school's five `oauth_*` tables and run it again; no app uses them today.
+
+### 7. Clear caches and go live
+
+```bash
+docker compose exec web php artisan optimize:clear
+docker compose exec web php artisan optimize
+docker compose exec web php artisan queue:restart       # if you run a queue worker
+docker compose exec web php artisan up
+```
+
+### 8. Check
+
+- Sign in on one school with the classic screens; open Dashboard, Students, Fees, Exams, System settings.
+- Open `https://<school domain>/app` and go through the new screens; the menu has the same items.
+- Print one fee challan and one result card.
+- Under Roles, give **Log in as another user** to the roles that should have it (only Developer has it at
+  first). If the school limits its modules, tick it first under System settings, Modules.
+- `docker compose exec web php artisan about` shows Laravel 13.x and PHP 8.4.x.
+
+### Optional, any time later
+
+```bash
+docker compose exec web php artisan fees:check-invoice-totals          # report old wrong invoice totals
+docker compose exec web php artisan fees:check-invoice-totals --fix    # correct the unpaid ones
+```
+
+### If something goes wrong: roll back
+
+```bash
+docker compose exec web php artisan down
+git checkout "$(cat ~/aligarh-before-upgrade.txt)"
+docker compose up -d --build web                        # the old image again
+```
+
+Restore the database backups from step 1 and the old `.env`, then
+`docker compose exec web php artisan optimize:clear` and `docker compose exec web php artisan up`.
+
+# Part 2: details
+
+## Backups and maintenance mode
 
 1. **Back up** the landlord database and every school database.
 2. Note the current release (git commit) so you can roll back.
@@ -99,7 +207,7 @@ php artisan fees:check-invoice-totals          # report only
 php artisan fees:check-invoice-totals --fix    # correct unpaid invoices
 ```
 
-## Phase 6 and 7 (new screens for everything, mobile APIs, indexes)
+## New screens for everything, mobile APIs, indexes (Phases 6 and 7)
 
 ```bash
 php artisan tenants:migrate --force              # adds indexes on the busiest tables (skips ones a school already has)
@@ -114,16 +222,3 @@ php artisan optimize:clear
 - Adding the indexes takes a few seconds per school on large attendance tables; run it in a quiet hour.
 - The guardian and TMS apps keep working with their old builds. A parent now sees only their own children.
 - Mobile API docs: `/api/documentation` (developers only); the old public file `public/api-docs/api-docs.json` is gone.
-
-## Check after deploy
-
-- Log in on one school; open Dashboard, Students, Fees, Exams, System settings.
-- Open `/app` and walk through the new screens; the menu shows the same items as before.
-- As a user with Log in as, sign in as a teacher from Users and use "Back to my account".
-- Print one fee challan and one result sheet.
-- `php artisan about` shows Laravel 13.x and PHP 8.4.x.
-
-## Roll back
-
-`php artisan down`, restore the previous release and the `php:8.2`/`8.0` image, restore the database
-backups taken above, `php artisan optimize:clear`, `php artisan up`.
