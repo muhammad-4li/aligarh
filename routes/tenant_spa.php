@@ -18,6 +18,7 @@ use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\CertificateController;
 use App\Http\Controllers\Spa\V1\Students\ParentInterviewController;
 use App\Http\Controllers\Spa\V1\Students\StudentController;
+use App\Http\Controllers\Spa\V1\Timetable\TimetableController;
 use App\Http\Controllers\Spa\V1\MeController;
 use App\Http\Controllers\Spa\V1\Staff\EmployeeController;
 use App\Http\Controllers\Spa\V1\Staff\TeacherController;
@@ -204,5 +205,17 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:attendance-leave.edit')->name('attendance.leaves.update');
         Route::delete('attendance/leaves/{id}', [LeaveController::class, 'destroy'])->whereNumber('id')
             ->middleware('permission.route:attendance-leave.delete')->name('attendance.leaves.destroy');
+
+        // Timetable (6.7). Same permissions as the classic "routines" screen.
+        Route::get('timetable', [TimetableController::class, 'show'])
+            ->middleware('permission.route:routines.index')->name('timetable.show');
+        Route::get('timetable/teachers/{id}', [TimetableController::class, 'teacher'])->whereNumber('id')
+            ->middleware('permission.route:routines.index')->name('timetable.teacher');
+        Route::post('timetable/periods', [TimetableController::class, 'store'])
+            ->middleware('permission.route:routines.add')->name('timetable.periods.store');
+        Route::put('timetable/periods/{id}', [TimetableController::class, 'update'])->whereNumber('id')
+            ->middleware('permission.route:routines.edit')->name('timetable.periods.update');
+        Route::delete('timetable/periods/{id}', [TimetableController::class, 'destroy'])->whereNumber('id')
+            ->middleware('permission.route:routines.delete')->name('timetable.periods.destroy');
     });
 });

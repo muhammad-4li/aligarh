@@ -3290,6 +3290,203 @@
                     }
                 }
             }
+        },
+        "/timetable": {
+            "get": {
+                "tags": [
+                    "Timetable"
+                ],
+                "summary": "A class's week, section by section",
+                "operationId": "classTimetable",
+                "parameters": [
+                    {
+                        "name": "class_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "section_id",
+                        "in": "query",
+                        "description": "Only this section",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TimetableResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/timetable/teachers/{id}": {
+            "get": {
+                "tags": [
+                    "Timetable"
+                ],
+                "summary": "A teacher's week across classes",
+                "operationId": "teacherTimetable",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeacherTimetableResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/timetable/periods": {
+            "post": {
+                "tags": [
+                    "Timetable"
+                ],
+                "summary": "Add a period",
+                "operationId": "addPeriod",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PeriodInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PeriodResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/timetable/periods/{id}": {
+            "put": {
+                "tags": [
+                    "Timetable"
+                ],
+                "summary": "Change a period",
+                "operationId": "updatePeriod",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PeriodInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PeriodResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Timetable"
+                ],
+                "summary": "Remove a period",
+                "operationId": "deletePeriod",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removed"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -5193,6 +5390,150 @@
                     "data"
                 ]
             },
+            "Period": {
+                "type": "object",
+                "description": "`from_time` and `to_time` are 24-hour HH:MM (null if an old entry cannot be read). `class` and `section` come with a teacher's week and after saving.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "day": {
+                        "type": "string",
+                        "enum": [
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday",
+                            "Sunday"
+                        ]
+                    },
+                    "from_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "pattern": "^\\d{2}:\\d{2}$",
+                        "example": "08:00"
+                    },
+                    "to_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "pattern": "^\\d{2}:\\d{2}$",
+                        "example": "08:00"
+                    },
+                    "subject": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "teacher": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "class": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "section": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "day",
+                    "from_time",
+                    "to_time",
+                    "subject",
+                    "teacher"
+                ]
+            },
+            "PeriodInput": {
+                "type": "object",
+                "properties": {
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "section_id": {
+                        "type": "integer"
+                    },
+                    "subject_id": {
+                        "type": "integer",
+                        "description": "One of the subjects of the class"
+                    },
+                    "teacher_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "day": {
+                        "type": "string",
+                        "enum": [
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday",
+                            "Sunday"
+                        ]
+                    },
+                    "from_time": {
+                        "type": "string",
+                        "example": "08:00"
+                    },
+                    "to_time": {
+                        "type": "string",
+                        "example": "08:40"
+                    }
+                },
+                "required": [
+                    "class_id",
+                    "section_id",
+                    "subject_id",
+                    "day",
+                    "from_time",
+                    "to_time"
+                ]
+            },
+            "PeriodResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Period"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "PersonOption": {
                 "type": "object",
                 "properties": {
@@ -6311,6 +6652,124 @@
                     "data"
                 ]
             },
+            "TeacherTimetable": {
+                "type": "object",
+                "properties": {
+                    "teacher": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "periods": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Period"
+                        }
+                    }
+                },
+                "required": [
+                    "teacher",
+                    "periods"
+                ]
+            },
+            "TeacherTimetableResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/TeacherTimetable"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "Timetable": {
+                "type": "object",
+                "description": "`subjects` are the class's subjects (with their usual teacher), for adding periods.",
+                "properties": {
+                    "class": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "subjects": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TimetableSubject"
+                        }
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TimetableSection"
+                        }
+                    }
+                },
+                "required": [
+                    "class",
+                    "subjects",
+                    "sections"
+                ]
+            },
+            "TimetableResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Timetable"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "TimetableSection": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "periods": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Period"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "periods"
+                ]
+            },
+            "TimetableSubject": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "teacher": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "teacher"
+                ]
+            },
             "ValidationError": {
                 "type": "object",
                 "properties": {
@@ -6436,6 +6895,10 @@
         {
             "name": "Attendance",
             "description": "Daily attendance, monthly sheets and leave"
+        },
+        {
+            "name": "Timetable",
+            "description": "Weekly periods of each section and teacher"
         }
     ]
 }

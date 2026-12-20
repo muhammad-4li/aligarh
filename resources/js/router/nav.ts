@@ -50,7 +50,7 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Classes and sections', icon: School, permission: ['manage-classes.index', 'manage-sections.index'], to: { name: 'classes' } },
       { label: 'Subjects', icon: BookOpen, permission: 'manage-subjects.index', to: { name: 'subjects' } },
-      { label: 'Timetable', icon: CalendarClock, permission: 'routines.index', legacy: '/routines' },
+      { label: 'Timetable', icon: CalendarClock, permission: 'routines.index', to: { name: 'timetable' } },
       { label: 'Exams', icon: ClipboardList, permission: 'exam.index', legacy: '/exam' },
       { label: 'Results', icon: Award, permission: 'manage-result.index', legacy: '/manage-result' },
       { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', legacy: '/quizzes' },

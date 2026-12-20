@@ -23,7 +23,7 @@ class ManageRoutine extends Controller
 				'monday'	=> 'Monday',
 				'tuesday'	=> 'Tuesday',
 				'wednesday'	=> 'Wednesday',
-				'thrusday'	=> 'Thrusday',
+				'thursday'	=> 'Thursday',
 				'friday'	=> 'Friday',
 				'saturday'	=> 'Saturday',
 				'sunday'	=> 'Sunday',
