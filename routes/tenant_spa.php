@@ -5,6 +5,8 @@ use App\Http\Controllers\Spa\Print\FeePrintController;
 use App\Http\Controllers\Spa\Print\FeeReportPrintController;
 use App\Http\Controllers\Spa\Print\ReportPrintController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
+use App\Http\Controllers\Spa\V1\Admin\RoleController;
+use App\Http\Controllers\Spa\V1\Admin\UserController;
 use App\Http\Controllers\Spa\V1\Communication\MessageController;
 use App\Http\Controllers\Spa\V1\Communication\MessageLogController;
 use App\Http\Controllers\Spa\V1\Communication\NoticeController;
@@ -371,5 +373,16 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('reports/seats', SeatsController::class)->middleware('permission.route:seatsreport')->name('reports.seats');
         Route::get('promotions/students', [PromotionController::class, 'students'])->middleware('permission.route:student-migrations.get,student-migrations.index')->name('promotions.students');
         Route::post('promotions', [PromotionController::class, 'store'])->middleware('permission.route:student-migrations.create')->name('promotions.store');
+
+        // Users and roles (6.13b)
+        Route::get('users', [UserController::class, 'index'])->middleware('permission.route:users.index')->name('users.index');
+        Route::get('users/options', [UserController::class, 'options'])->middleware('permission.route:users.create,users.edit')->name('users.options');
+        Route::post('users', [UserController::class, 'store'])->middleware('permission.route:users.create')->name('users.store');
+        Route::put('users/{id}', [UserController::class, 'update'])->whereNumber('id')->middleware('permission.route:users.edit')->name('users.update');
+        Route::get('roles', [RoleController::class, 'index'])->middleware('permission.route:roles.index')->name('roles.index');
+        Route::get('roles/permissions', [RoleController::class, 'catalogue'])->middleware('permission.route:roles.create,roles.edit')->name('roles.permissions');
+        Route::get('roles/{id}', [RoleController::class, 'show'])->whereNumber('id')->middleware('permission.route:roles.index')->name('roles.show');
+        Route::post('roles', [RoleController::class, 'store'])->middleware('permission.route:roles.create')->name('roles.store');
+        Route::put('roles/{id}', [RoleController::class, 'update'])->whereNumber('id')->middleware('permission.route:roles.edit')->name('roles.update');
     });
 });

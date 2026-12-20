@@ -480,6 +480,365 @@
                 }
             }
         },
+        "/roles": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Roles with how many people have each",
+                "operationId": "listRoles",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RoleListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Add a role",
+                "operationId": "addRole",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RoleInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RoleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/roles/permissions": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Every permission that can be given, by module, with what each needs",
+                "operationId": "permissionCatalogue",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PermissionCatalogueResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "One role with its permissions",
+                "operationId": "showRole",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RoleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Change a role's permissions",
+                "description": "apply_to_all_roles (developers only) gives every role except Developer the same permissions.",
+                "operationId": "updateRole",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RoleInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RoleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/users": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Staff sign-ins",
+                "operationId": "listUsers",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Sign-in name or email",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[type]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "teacher",
+                                "employee"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[active]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "0",
+                                "1"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[role_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffUserListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Give a teacher or employee a sign-in",
+                "operationId": "addUser",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffUserInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffUserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/users/options": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Roles, sessions and staff without a sign-in, for the user form",
+                "operationId": "userOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffUserOptionsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/users/{id}": {
+            "put": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Change a sign-in: on or off, role, sessions and password",
+                "operationId": "updateUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffUserUpdateInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffUserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/attendance/employees": {
             "get": {
                 "tags": [
@@ -9984,6 +10343,61 @@
                     "data"
                 ]
             },
+            "PermissionCatalogueResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PermissionGroup"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PermissionGroup": {
+                "type": "object",
+                "properties": {
+                    "module": {
+                        "type": "string"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PermissionItem"
+                        }
+                    }
+                },
+                "required": [
+                    "module",
+                    "permissions"
+                ]
+            },
+            "PermissionItem": {
+                "type": "object",
+                "description": "`needs` = permissions given along with this one.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "name",
+                    "label",
+                    "needs"
+                ]
+            },
             "PersonOption": {
                 "type": "object",
                 "properties": {
@@ -10017,6 +10431,26 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "PersonWithEmail": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "email"
                 ]
             },
             "PromotionInput": {
@@ -10426,6 +10860,107 @@
                     "gr_no",
                     "present",
                     "marks"
+                ]
+            },
+            "RoleDetail": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "users": {
+                        "type": "integer"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "users",
+                    "permissions"
+                ]
+            },
+            "RoleInput": {
+                "type": "object",
+                "description": "`name` is used only when adding a role. The permissions each ticked one needs are added too.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "apply_to_all_roles": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "permissions"
+                ]
+            },
+            "RoleListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RoleSummary"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "RoleResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/RoleDetail"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "RoleSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "users": {
+                        "type": "integer"
+                    },
+                    "permissions": {
+                        "type": "integer"
+                    },
+                    "created_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "users",
+                    "permissions",
+                    "created_on"
                 ]
             },
             "SchoolClass": {
@@ -11068,6 +11603,233 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "StaffUser": {
+                "type": "object",
+                "description": "`name` is the sign-in name. `person` is the teacher or employee it belongs to. `allow_session` = the sessions this sign-in may open.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "teacher",
+                            "employee"
+                        ]
+                    },
+                    "person": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "role": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "allow_session": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "type",
+                    "person",
+                    "role",
+                    "active",
+                    "allow_session"
+                ]
+            },
+            "StaffUserInput": {
+                "type": "object",
+                "description": "`name` is one word with no spaces. The role cannot be Developer.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "teacher",
+                            "employee"
+                        ]
+                    },
+                    "person_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "password_confirmation": {
+                        "type": "string"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "role_id": {
+                        "type": "integer"
+                    },
+                    "allow_session": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "type",
+                    "person_id",
+                    "name",
+                    "email",
+                    "password",
+                    "password_confirmation",
+                    "active",
+                    "role_id",
+                    "allow_session"
+                ]
+            },
+            "StaffUserListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StaffUser"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "StaffUserOptions": {
+                "type": "object",
+                "description": "`teachers` and `employees` are those without a sign-in yet.",
+                "properties": {
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdName"
+                        }
+                    },
+                    "sessions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdTitle"
+                        }
+                    },
+                    "teachers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonWithEmail"
+                        }
+                    },
+                    "employees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonWithEmail"
+                        }
+                    }
+                },
+                "required": [
+                    "roles",
+                    "sessions",
+                    "teachers",
+                    "employees"
+                ]
+            },
+            "StaffUserOptionsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/StaffUserOptions"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "StaffUserResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/StaffUser"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "StaffUserUpdateInput": {
+                "type": "object",
+                "description": "Leave `password` out to keep it; changing it needs the \"update password\" permission.",
+                "properties": {
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "role_id": {
+                        "type": "integer"
+                    },
+                    "allow_session": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "password": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "active",
+                    "role_id",
+                    "allow_session"
                 ]
             },
             "StockItem": {
@@ -12510,6 +13272,10 @@
         {
             "name": "Communication",
             "description": "Notice board, messages, message logs and notifications"
+        },
+        {
+            "name": "Administration",
+            "description": "Staff sign-ins and roles"
         }
     ]
 }

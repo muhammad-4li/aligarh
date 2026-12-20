@@ -1,0 +1,43 @@
+import { http, listQuery } from '@/lib/http'
+import type { ApiResource, ListParams, Paginated } from '@/types/api'
+import type { PermissionGroup, RoleDetail, RoleSummary, StaffUser, StaffUserInput, StaffUserOptions, StaffUserUpdate } from './types'
+
+export async function listUsers(params: ListParams): Promise<Paginated<StaffUser>> {
+  const { data } = await http.get<Paginated<StaffUser>>('/users', { params: listQuery({ ...params }) })
+  return data
+}
+
+export async function getUserOptions(): Promise<StaffUserOptions> {
+  const { data } = await http.get<ApiResource<StaffUserOptions>>('/users/options')
+  return data.data
+}
+
+export async function addUser(payload: StaffUserInput): Promise<StaffUser> {
+  const { data } = await http.post<ApiResource<StaffUser>>('/users', payload)
+  return data.data
+}
+
+export async function updateUser(id: number, payload: StaffUserUpdate): Promise<StaffUser> {
+  const { data } = await http.put<ApiResource<StaffUser>>(`/users/${id}`, payload)
+  return data.data
+}
+
+export async function listRoles(): Promise<RoleSummary[]> {
+  const { data } = await http.get<ApiResource<RoleSummary[]>>('/roles')
+  return data.data
+}
+
+export async function getRole(id: number): Promise<RoleDetail> {
+  const { data } = await http.get<ApiResource<RoleDetail>>(`/roles/${id}`)
+  return data.data
+}
+
+export async function getPermissionCatalogue(): Promise<PermissionGroup[]> {
+  const { data } = await http.get<ApiResource<PermissionGroup[]>>('/roles/permissions')
+  return data.data
+}
+
+export async function saveRole(id: number | null, payload: { name?: string; permissions: string[]; apply_to_all_roles?: boolean }): Promise<RoleDetail> {
+  const { data } = id ? await http.put<ApiResource<RoleDetail>>(`/roles/${id}`, payload) : await http.post<ApiResource<RoleDetail>>('/roles', payload)
+  return data.data
+}

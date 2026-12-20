@@ -102,8 +102,8 @@ export const navigation: NavGroup[] = [
   {
     label: 'Administration',
     items: [
-      { label: 'Users', icon: UserCog, permission: 'users.index', legacy: '/users' },
-      { label: 'Roles', icon: ShieldCheck, permission: 'roles.index', legacy: '/roles' },
+      { label: 'Users', icon: UserCog, permission: 'users.index', to: { name: 'users' } },
+      { label: 'Roles', icon: ShieldCheck, permission: 'roles.index', to: { name: 'roles' } },
       { label: 'Academic sessions', icon: CalendarRange, permission: DEVELOPER, to: { name: 'academic-sessions' } },
       { label: 'Default fees', icon: SlidersHorizontal, permission: 'fee-scenario.index', to: { name: 'fee-scenario' } },
       { label: 'Exam grades', icon: BadgePercent, permission: 'exam-grades.index', to: { name: 'grades' } },

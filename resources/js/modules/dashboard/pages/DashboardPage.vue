@@ -76,7 +76,7 @@ const others = computed(() => {
   if (!counts) return []
   return [
     { label: 'Classes', value: counts.classes, icon: School, href: '/app/classes' },
-    { label: 'Users', value: counts.users, icon: UserCog, href: '/users' },
+    { label: 'Users', value: counts.users, icon: UserCog, href: '/app/users' },
     { label: 'Library books', value: counts.books, icon: LibraryBig, href: '/app/library' },
     { label: 'Items', value: counts.items, icon: Package, href: '/app/items' },
     { label: 'Vendors', value: counts.vendors, icon: Store, href: '/app/vendors' },
