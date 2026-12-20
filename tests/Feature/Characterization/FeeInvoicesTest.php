@@ -53,10 +53,8 @@ class FeeInvoicesTest extends TenantTestCase
         $aliInvoice = InvoiceMaster::where('student_id', $ali->id)->latest('id')->first();
         $this->assertSame(0, (int) $aliInvoice->discount);
         $this->assertSame(9000, (int) $aliInvoice->net_amount);
-        // Current behaviour (looks wrong, tracked in TRACKER "Bugs found"): bulk invoices add the
-        // arrears twice to total_amount (once in CreateBulkInvoice, again in SaveInvoice):
-        // 2 × 3000 + 3000 + 3000 = 12000, while net_amount (9000) counts them once.
-        $this->assertSame(12000, (int) $aliInvoice->total_amount);
+        // Total = 2 × 3000 + 3000 arrears (B5: arrears used to be added twice → 12000).
+        $this->assertSame(9000, (int) $aliInvoice->total_amount);
         $this->assertSame(200, (int) $aliInvoice->late_fee);
         $this->assertSame(['Tuition Fee' => 6000, 'Arrears' => 3000], $this->details($aliInvoice));
         $this->assertSame(
@@ -100,10 +98,10 @@ class FeeInvoicesTest extends TenantTestCase
             ['Tuition Fee' => 6000, 'Arrears' => 0, 'Transport' => 1000, 'Admission' => 1000],
             $this->details($invoice)
         );
-        // Current behaviour (looks wrong, tracked in TRACKER "Bugs found"): the invoice total is
-        // student total × months, so the one-time Admission fee is counted twice (9000, not 8000),
-        // while the detail lines add up to 8000.
-        $this->assertSame(9000, (int) $invoice->total_amount);
+        // Total matches the detail lines: one-time Admission once, Transport per month
+        // (B6: the one-time fee used to be counted per month → 9000).
+        $this->assertSame(8000, (int) $invoice->total_amount);
+        $this->assertSame(8000, (int) $invoice->net_amount);
 
         // The one-time fee is switched off and removed from the student's monthly total.
         $this->assertSame(0, (int) DB::table('additional_fees')->where('fee_name', 'Admission')->value('active'));
@@ -138,7 +136,7 @@ class FeeInvoicesTest extends TenantTestCase
         $october = InvoiceMaster::where('student_id', $hamza->id)->latest('id')->first();
         $this->assertSame(['Tuition Fee' => 3000, 'Arrears' => 200], $this->details($october));
         $this->assertSame(3200, (int) $october->net_amount);
-        $this->assertSame(3400, (int) $october->total_amount); // arrears counted twice, see above
+        $this->assertSame(3200, (int) $october->total_amount);
     }
 
     public function test_collecting_an_invoice_records_the_payment(): void

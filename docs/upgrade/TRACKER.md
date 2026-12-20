@@ -58,8 +58,8 @@ Open (left as they are, tests record today's behaviour; fixed in the part named)
 
 | # | Bug | Where it shows | Plan |
 |---|---|---|---|
-| B5 | Bulk invoices add arrears twice to `total_amount` (once in `CreateBulkInvoice`, again in `SaveInvoice`) | Printed invoice: "Total: 12000" but "In words: nine thousand" for 6000 fee + 3000 arrears | Hotfix on its own branch from master (decided 20 Dec) |
-| B6 | Bulk invoice total is `student total × months`, so a one-time fee (e.g. Admission) is counted once per month in the total, while the detail line counts it once | Invoice total higher than its lines | With B5 |
+| B5 | Bulk invoices add arrears twice to `total_amount` (once in `CreateBulkInvoice`, again in `SaveInvoice`) | Printed invoice: "Total: 12000" but "In words: nine thousand" for 6000 fee + 3000 arrears; also inflates dashboard "pending" and the yearly collection statement | ✅ Fixed on `fix/bulk-invoice-total` (from master) and cherry-picked here. Invoices created before the fix keep their old total |
+| B6 | Bulk invoice total is `student total × months`, so a one-time fee (e.g. Admission) is counted once per month in the total, while the detail line counts it once | Invoice total higher than its lines | ✅ Fixed with B5: bulk and group invoices use the same rules as the single invoice form |
 | B7 | Single invoice (`POST fee/create/{id}`) saves the totals sent by the browser without recalculating | Anyone editing the form request can change amounts | 6.9 (server-side fee calculator) |
 | B8 | Landlord webhook `POST /api/client/create|update` has no authentication, and stores settings under `systemInfo` while the app reads `system_info` | New schools created by the webhook start without their settings | 3.9 |
 | B9 | Route `users/login/{id}` ("log in as user") has no name of its own, so its permission is the generic `users` | Roles screen | 6.13 |
@@ -147,3 +147,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-20 | 0.1, 0.2 | Audit done, plan written. |
 | 2026-12-20 | 0 | Reviewed by Muhammad; answers to Q1–Q6 recorded. |
 | 2026-12-20 | 1 | Safety net built: 29 tests (153 assertions) green on Laravel 8.83; 4 small bugs fixed, 8 recorded. Reviewed and committed. |
+| 2026-12-20 | B5, B6 | Hotfix branch `fix/bulk-invoice-total` from master; tests updated (printed total now 9000 = "nine thousand"). |
