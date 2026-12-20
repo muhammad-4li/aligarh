@@ -223,6 +223,78 @@
             }
         },
         "/guardians": {
+            "get": {
+                "tags": [
+                    "Guardians"
+                ],
+                "summary": "Guardians, with how many children they have",
+                "operationId": "listGuardians",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Name, phone, email or occupation",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name",
+                                "children",
+                                "-children"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[studying]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "description": "1 with a child studying, 0 with none",
+                            "enum": [
+                                "1",
+                                "0"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuardianListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
             "post": {
                 "tags": [
                     "Guardians"
@@ -233,38 +305,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "maxLength": 255
-                                    },
-                                    "phone": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "email": {
-                                        "type": "string",
-                                        "format": "email",
-                                        "nullable": true
-                                    },
-                                    "profession": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "address": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "income": {
-                                        "type": "integer",
-                                        "description": "Monthly, whole rupees",
-                                        "nullable": true
-                                    }
-                                },
-                                "required": [
-                                    "name"
-                                ]
+                                "$ref": "#/components/schemas/GuardianInput"
                             }
                         }
                     },
@@ -294,6 +335,122 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/guardians/{guardian}": {
+            "get": {
+                "tags": [
+                    "Guardians"
+                ],
+                "summary": "A guardian and their children",
+                "operationId": "showGuardian",
+                "parameters": [
+                    {
+                        "name": "guardian",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuardianResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No such guardian"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Guardians"
+                ],
+                "summary": "Change a guardian's details",
+                "operationId": "updateGuardian",
+                "parameters": [
+                    {
+                        "name": "guardian",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardianInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuardianResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/guardians/{guardian}/invoices": {
+            "get": {
+                "tags": [
+                    "Guardians"
+                ],
+                "summary": "Fee invoices of all the guardian's children, newest first",
+                "operationId": "guardianInvoices",
+                "parameters": [
+                    {
+                        "name": "guardian",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentInvoicesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
                     }
                 }
             }
@@ -1307,6 +1464,228 @@
                     "data"
                 ]
             },
+            "Guardian": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "profession": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "income": {
+                        "$ref": "#/components/schemas/Money"
+                    },
+                    "children": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GuardianChild"
+                        }
+                    },
+                    "monthly_fee_total": {
+                        "$ref": "#/components/schemas/Money"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "email",
+                    "address",
+                    "profession",
+                    "income",
+                    "children"
+                ]
+            },
+            "GuardianChild": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "relation": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Father"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "class": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "section": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "photo_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "monthly_fee": {
+                        "$ref": "#/components/schemas/Money"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_no",
+                    "relation",
+                    "gender",
+                    "class",
+                    "section",
+                    "active",
+                    "photo_url"
+                ]
+            },
+            "GuardianInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 32
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "profession": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Teacher"
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "income": {
+                        "type": "integer",
+                        "description": "Monthly, whole rupees",
+                        "nullable": true,
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "GuardianListItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "profession": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "children_studying": {
+                        "type": "integer",
+                        "description": "Children studying now"
+                    },
+                    "children": {
+                        "type": "integer",
+                        "description": "All children, including those who left"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "email",
+                    "address",
+                    "profession",
+                    "children_studying",
+                    "children"
+                ]
+            },
+            "GuardianListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GuardianListItem"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
             "GuardianOption": {
                 "type": "object",
                 "properties": {
@@ -1340,6 +1719,17 @@
                         "items": {
                             "$ref": "#/components/schemas/GuardianOption"
                         }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "GuardianResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Guardian"
                     }
                 },
                 "required": [
@@ -1775,6 +2165,9 @@
                         "type": "string",
                         "format": "date",
                         "nullable": true
+                    },
+                    "student": {
+                        "$ref": "#/components/schemas/IdName"
                     }
                 },
                 "required": [

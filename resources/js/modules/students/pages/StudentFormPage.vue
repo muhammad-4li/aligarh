@@ -3,7 +3,7 @@ import { Plus, RefreshCw, Save, Trash2, TriangleAlert, UserPlus } from '@lucide/
 import { useHead } from '@unhead/vue'
 import { useFieldArray } from 'vee-validate'
 import { computed, onMounted, ref, watch } from 'vue'
-import { onBeforeRouteLeave, RouterLink, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
@@ -22,7 +22,7 @@ import { guardianLabel, useGuardianOptions, type GuardianOption } from '@/lib/lo
 import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import { admitStudent, getAdmissionInfo, getStudent, removePhoto, updateStudent, uploadPhoto } from '../api'
-import AddGuardianDialog from '../components/AddGuardianDialog.vue'
+import GuardianFormDialog from '@/modules/guardians/components/GuardianFormDialog.vue'
 import PhotoPicker from '../components/PhotoPicker.vue'
 import type { AdmissionInfo, StudentInput, StudentProfile } from '../types'
 
@@ -31,6 +31,7 @@ const props = defineProps<{ id?: number }>()
 const editing = computed(() => props.id !== undefined)
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const confirm = useConfirm()
 
 const today = dayjs().format('YYYY-MM-DD')
@@ -268,6 +269,11 @@ async function load(): Promise<void> {
     } else {
       const [info] = await Promise.all([auth.can('students.add') ? getAdmissionInfo() : Promise.resolve(null), lookups])
       admissionInfo.value = info
+      // "Admit a brother or sister" from a guardian's page fills in the guardian.
+      const guardianFromLink = Number(route.query.guardian)
+      if (guardians.value.some((item) => item.id === guardianFromLink)) {
+        form.resetForm({ values: { ...blank, guardian_id: guardianFromLink } as never })
+      }
     }
   } catch (failure) {
     loadError.value = toApiError(failure)
@@ -521,6 +527,6 @@ const cancelTarget = computed(() => (props.id !== undefined ? { name: 'student',
       </div>
     </form>
 
-    <AddGuardianDialog v-model:open="guardianOpen" @added="onGuardianAdded" />
+    <GuardianFormDialog v-model:open="guardianOpen" @added="onGuardianAdded" />
   </div>
 </template>

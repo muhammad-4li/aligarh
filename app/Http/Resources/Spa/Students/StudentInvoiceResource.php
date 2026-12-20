@@ -34,6 +34,8 @@ class StudentInvoiceResource extends JsonResource
             'balance' => Money::toApi(max($net - $paid, 0)),
             'status' => $paid <= 0 ? 'unpaid' : ($paid < $net ? 'partly_paid' : 'paid'),
             'paid_on' => $paid > 0 ? $paidOn : null,
+            // Only on lists that mix students (a guardian's invoices).
+            'student' => $this->whenLoaded('Student', fn () => $this->Student ? ['id' => $this->Student->id, 'name' => $this->Student->name] : null),
         ];
     }
 }

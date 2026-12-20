@@ -7,10 +7,11 @@ import { dayjs, formatDate } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
-import { classic, listInvoices } from '../api'
+import { classic } from '../api'
 import type { StudentInvoice } from '../types'
 
-const props = defineProps<{ studentId: number; canCreate: boolean }>()
+/** A student's (or a family's) fee invoices. `newInvoiceHref` shows a "New invoice" button. */
+const props = defineProps<{ load: () => Promise<StudentInvoice[]>; newInvoiceHref?: string; showStudent?: boolean }>()
 const auth = useAuthStore()
 const invoices = ref<StudentInvoice[]>([])
 const loading = ref(true)
@@ -18,7 +19,7 @@ const error = ref<string | null>(null)
 
 onMounted(async () => {
   try {
-    invoices.value = await listInvoices(props.studentId)
+    invoices.value = await props.load()
   } catch (failure) {
     error.value = toApiError(failure).message
   } finally {
@@ -38,8 +39,8 @@ const label = { paid: 'Paid', partly_paid: 'Partly paid', unpaid: 'Unpaid' } as 
 <template>
   <Card>
     <CardHeader title="Fee invoices" description="Newest first">
-      <template v-if="canCreate" #actions>
-        <Button as="a" :href="classic.newInvoice(studentId)" variant="outline" size="sm"><ReceiptText aria-hidden="true" />New invoice</Button>
+      <template v-if="newInvoiceHref" #actions>
+        <Button as="a" :href="newInvoiceHref" variant="outline" size="sm"><ReceiptText aria-hidden="true" />New invoice</Button>
       </template>
     </CardHeader>
     <div class="mt-4">
@@ -63,7 +64,9 @@ const label = { paid: 'Paid', partly_paid: 'Partly paid', unpaid: 'Unpaid' } as 
             <tr v-for="invoice in invoices" :key="invoice.id">
               <td class="px-5 py-2.5">
                 <span class="font-medium">{{ months(invoice) }}</span>
-                <span class="block text-xs text-muted-foreground">No. {{ invoice.id }}</span>
+                <span class="block text-xs text-muted-foreground">
+                  No. {{ invoice.id }}<template v-if="showStudent && invoice.student"> · {{ invoice.student.name }}</template>
+                </span>
               </td>
               <td class="hidden px-3 py-2.5 sm:table-cell">{{ formatDate(invoice.due_date) || '–' }}</td>
               <td class="px-3 py-2.5 text-right tabular-nums">{{ formatMoney(invoice.net) }}</td>

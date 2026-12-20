@@ -77,6 +77,8 @@ export interface StudentInvoice {
   balance: string
   status: 'paid' | 'partly_paid' | 'unpaid'
   paid_on: string | null
+  /** Only on a guardian's invoices. */
+  student?: IdName | null
 }
 
 export interface AdditionalFeeInput {

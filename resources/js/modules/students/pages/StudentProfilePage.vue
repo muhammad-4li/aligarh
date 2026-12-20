@@ -12,7 +12,7 @@ import { formatDate } from '@/lib/dates'
 import { toApiError, type ApiError } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
-import { classic, getStudent } from '../api'
+import { classic, getStudent, listInvoices } from '../api'
 import AdmissionFormPrint from '../components/AdmissionFormPrint.vue'
 import InvoicesCard from '../components/InvoicesCard.vue'
 import LeaveSchoolDialog from '../components/LeaveSchoolDialog.vue'
@@ -156,7 +156,11 @@ function onLeft(updated: StudentProfile): void {
               </CardContent>
             </Card>
 
-            <InvoicesCard v-if="auth.can('fee.index')" :student-id="student.id" :can-create="auth.can('fee.create.store')" />
+            <InvoicesCard
+              v-if="auth.can('fee.index')"
+              :load="() => listInvoices(student!.id)"
+              :new-invoice-href="auth.can('fee.create.store') ? classic.newInvoice(student.id) : undefined"
+            />
           </div>
 
           <div class="grid content-start gap-6">
@@ -167,7 +171,7 @@ function onLeft(updated: StudentProfile): void {
                   <div class="flex items-start gap-3">
                     <span class="grid size-10 shrink-0 place-items-center rounded-full bg-navy-50 text-primary dark:bg-navy-800/60"><UserRound class="size-5" aria-hidden="true" /></span>
                     <div class="min-w-0">
-                      <a v-if="auth.can('guardian.profile')" :href="classic.guardian(student.guardian.id)" class="font-medium hover:underline">{{ student.guardian.name }}</a>
+                      <RouterLink v-if="auth.can('guardian.profile')" :to="{ name: 'guardian', params: { id: student.guardian.id } }" class="font-medium hover:underline">{{ student.guardian.name }}</RouterLink>
                       <p v-else class="font-medium">{{ student.guardian.name }}</p>
                       <p class="text-sm text-muted-foreground">{{ [student.guardian.relation, student.guardian.profession].filter(Boolean).join(' · ') || '–' }}</p>
                       <a v-if="student.guardian.phone" :href="`tel:${student.guardian.phone}`" class="mt-1 inline-flex items-center gap-1.5 text-sm hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ student.guardian.phone }}</a>

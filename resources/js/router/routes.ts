@@ -1,5 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { dashboardRoutes } from '@/modules/dashboard/routes'
+import { guardianRoutes } from '@/modules/guardians/routes'
 import { studentRoutes } from '@/modules/students/routes'
 
 declare module 'vue-router' {
@@ -37,6 +38,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       ...dashboardRoutes,
       ...studentRoutes,
+      ...guardianRoutes,
       { path: 'account', name: 'account', component: () => import('@/pages/account/AccountPage.vue'), meta: { title: 'My account' } },
       { path: 'forbidden', name: 'forbidden', component: () => import('@/pages/errors/ForbiddenPage.vue'), meta: { title: 'No access' } },
       { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/errors/NotFoundPage.vue'), meta: { title: 'Page not found' } },

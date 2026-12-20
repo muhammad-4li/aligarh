@@ -157,7 +157,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.4b | Student profile (details, guardian and brothers/sisters, fee breakdown for fee users), recording leaving the school (`students.leave`), fee invoices with challan/invoice links, printable admission form | | ✅ | ✅ | ✅ | ✅ |
 | 6.4b-2 | Certificates editor and parent interview pages (profile links to the classic screens until then) | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4c | Admit and edit a student: one form for both, guardian search and "add guardian" dialog, class/section with the full GR number shown before saving, fees with other fees and the monthly total, photo, school capacity warning, unsaved-changes check | | ✅ | ✅ | ✅ | ✅ |
-| 6.4d | Guardians | | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4d | Guardians: list with search and "with a child studying" filter, profile with children and the family's monthly fee total, invoices of all children, add and edit dialog, "Admit a child" with the guardian filled in | | ✅ | ✅ | ✅ | ✅ |
 | 6.4e | Admission enquiries (visitors) and turning an enquiry into an admission | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.5 | Teachers, employees | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.6 | Attendance and leave | `students_attendance`, `teachers_attendance`, `employees_attendance`, `attendance_leave`, `edit_attendance_leave` | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -210,5 +210,6 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 5 | Committed (abae443) and pushed. |
 | 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |
 | 2026-12-21 | 6.4a | New students list replaces the classic list and grid; profile, edit and admit still open the classic screens. |
+| 2026-12-21 | 6.4d | Guardians in the new UI (`/app/guardians`); the menu item now opens it. Student pages link to the new guardian profile. |
 | 2026-12-21 | 6.4c | Admit and edit forms in the new UI (`/app/students/new`, `/app/students/{id}/edit`), with photo upload, guardian quick add and the classes lookup now giving the GR prefix parts. D16, B24 to B26. |
 | 2026-12-21 | 6.4b | New student profile at `/app/students/{id}`: leaving the school, fee invoices and the printable admission form. Certificates, parent interview, edit and admit still open the classic screens. D15 recorded. |

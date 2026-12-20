@@ -39,7 +39,7 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Admission enquiries', icon: UserPlus, permission: 'visitors.index', legacy: '/visitors' },
       { label: 'Students', icon: GraduationCap, permission: 'students.index', to: { name: 'students' } },
-      { label: 'Guardians', icon: Users, permission: 'guardian.index', legacy: '/guardians' },
+      { label: 'Guardians', icon: Users, permission: 'guardian.index', to: { name: 'guardians' } },
       { label: 'Teachers', icon: Presentation, permission: 'teacher.index', legacy: '/teacher' },
       { label: 'Employees', icon: BriefcaseBusiness, permission: 'employee.index', legacy: '/employee' },
     ],

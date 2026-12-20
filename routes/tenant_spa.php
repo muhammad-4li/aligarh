@@ -66,7 +66,15 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('students/{student}/invoices', [StudentController::class, 'invoices'])
             ->middleware('permission.route:fee.index')->name('students.invoices');
 
+        Route::get('guardians', [GuardianController::class, 'index'])
+            ->middleware('permission.route:guardian.index')->name('guardians.index');
         Route::post('guardians', [GuardianController::class, 'store'])
             ->middleware('permission.route:guardian.add')->name('guardians.store');
+        Route::get('guardians/{guardian}', [GuardianController::class, 'show'])
+            ->middleware('permission.route:guardian.profile')->name('guardians.show');
+        Route::put('guardians/{guardian}', [GuardianController::class, 'update'])
+            ->middleware('permission.route:guardian.edit')->name('guardians.update');
+        Route::get('guardians/{guardian}/invoices', [GuardianController::class, 'invoices'])
+            ->middleware('permission.route:fee.index')->name('guardians.invoices');
     });
 });

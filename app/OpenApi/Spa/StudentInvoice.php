@@ -43,4 +43,7 @@ class StudentInvoice
 
     #[OA\Schema(format: 'date')]
     public ?string $paid_on;
+
+    #[OA\Schema(ref: IdName::class, description: 'Only on a guardian\'s invoices')]
+    public ?IdName $student;
 }

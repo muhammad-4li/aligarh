@@ -28,7 +28,7 @@ const s = props.student
       <a :href="classic.newInvoice(s.id)"><ReceiptText aria-hidden="true" />Create first invoice</a>
     </DropdownMenuItem>
     <DropdownMenuItem v-if="s.guardian && auth.can('guardian.profile')" as-child>
-      <a :href="classic.guardian(s.guardian.id)"><Users aria-hidden="true" />Guardian: {{ s.guardian.name }}</a>
+      <RouterLink :to="{ name: 'guardian', params: { id: s.guardian.id } }"><Users aria-hidden="true" />Guardian: {{ s.guardian.name }}</RouterLink>
     </DropdownMenuItem>
   </DropdownMenu>
 </template>

@@ -55,7 +55,6 @@ export const classic = {
   profile: (id: number) => `/students/profile/${id}`,
   idCard: (id: number) => `/students/id-card/${id}`,
   newInvoice: (id: number) => `/fee/create?gr_no=${id}`,
-  guardian: (id: number) => `/guardians/profile/${id}`,
   interview: (id: number) => `/students/interview/${id}`,
   newCertificate: (id: number) => `/students/certificate/new?student_id=${id}`,
   certificate: (id: number) => `/students/certificate/update?certificate_id=${id}`,
