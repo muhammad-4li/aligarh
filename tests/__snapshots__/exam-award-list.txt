@@ -1,0 +1,35 @@
+(campus I)
+AWARD LIST
+First Term Exam, 2025-2026
+Subject: English
+Maximum Marks: 100
+Class: Class 1
+SI No
+GR No
+Student Name
+Obtain Marks
+Total Marks
+Grade
+Written
+Oral
+1
+GR-101
+Ali Tariq
+72
+18
+90
+A+
+2
+GR-103
+Hamza Hussain
+55.5
+12
+67.5
+B
+Total No Of Student: 2
+Total No Of Student Passed: 2
+Net Result: 100.00 %
+__________________
+Teacher's Sign
+__________________
+Rechecker's Sign

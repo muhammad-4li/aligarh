@@ -33,13 +33,39 @@ Update this file in the same commit as the work it describes.
 
 | Part | Work | Status |
 |---|---|---|
-| 1.1 | Docker dev setup: PHP 8.0 image for baseline, MySQL 8, Redis; `.env.example` complete | ⬜ |
-| 1.2 | Commit `composer.lock` and `package-lock.json`; remove from `.gitignore` | ⬜ |
-| 1.3 | Test base: landlord + tenant test databases, tenant factory, user/role factories, `actingAsRole()` helper | ⬜ |
-| 1.4 | Smoke tests: login, logout, inactive tenant, every legacy index route returns 200 for Developer and 403 without permission | ⬜ |
-| 1.5 | Characterization tests for money and grades: fee invoice totals, collection, result/grade calculation, promotion | ⬜ |
-| 1.6 | GitHub Actions CI | ⬜ |
-| 1.7 | Remove dead `/cmd` route and duplicate/backup files (`app - Copy.js`, `notice_board-with-lifetimesmsapi`) after check | ⬜ |
+| 1.1 | Dev services: optional MySQL 8.4 + Redis in `docker-compose.yml` (`--profile services`) | ✅ |
+| 1.2 | `composer.lock` committed (resolved for PHP 8.0, the current server); `.gitignore` updated | ✅ |
+| 1.3 | Test base `tests/TenantTestCase.php`: fresh landlord + demo tenant DB per run, every test in a rolled-back transaction, fixed clock (20 Oct 2025), `DemoSchoolSeeder` with a small realistic school | ✅ |
+| 1.4 | Smoke tests: login/logout/inactive user/inactive school/central domain; all 62 legacy index pages open for Developer and are refused (403) without permission; 25 profile/edit/print pages open with demo data | ✅ |
+| 1.5 | Characterization tests: fee invoices (bulk, arrears, late fee, discount, additional fees, duplicates, collection) and exam results (marks entry, tabulation sheet, average result, award list, transcript). Printed pages are rendered with their own Vue code in jsdom (`tests/js`) and snapshotted in `tests/__snapshots__` | ✅ |
+| 1.6 | GitHub Actions CI (`.github/workflows/tests.yml`): PHP 8.0 + MySQL 8.4 + Node 22 | ✅ (runs once the branch can be pushed) |
+| 1.7 | Removed `/cmd` route, `app - Copy.js`, `notice_board-with-lifetimesmsapi.blade.php` (no references) | ✅ |
+
+Run the tests: see [TESTING.md](TESTING.md).
+
+### Bugs found in Phase 1
+
+Fixed now (needed for the tests, no behaviour change for users beyond the fix):
+
+| # | Bug | Fix |
+|---|---|---|
+| B1 | `PermissionsSeeder` read `config('DefaultPermissions')`, so seeding a new school failed with "There is no permission named dashboard.timeline" | Reads `config('permission.default_permissions')` |
+| B2 | Quizzes page crashed ("Undefined array key sections") for a school with no classes | Empty sections list by default |
+| B3 | 403 page opened `@section('content')` twice (left an output buffer open) and was titled "404 error" | One section, title "403 error" |
+| B4 | Tenant migrations `create_jobs_table` / `create_failed_jobs_table` used the same class names as the landlord ones, so both cannot run in one process | Anonymous migration classes |
+
+Open (left as they are, tests record today's behaviour; fixed in the part named):
+
+| # | Bug | Where it shows | Plan |
+|---|---|---|---|
+| B5 | Bulk invoices add arrears twice to `total_amount` (once in `CreateBulkInvoice`, again in `SaveInvoice`) | Printed invoice: "Total: 12000" but "In words: nine thousand" for 6000 fee + 3000 arrears | Hotfix on its own branch from master (decided 20 Dec) |
+| B6 | Bulk invoice total is `student total × months`, so a one-time fee (e.g. Admission) is counted once per month in the total, while the detail line counts it once | Invoice total higher than its lines | With B5 |
+| B7 | Single invoice (`POST fee/create/{id}`) saves the totals sent by the browser without recalculating | Anyone editing the form request can change amounts | 6.9 (server-side fee calculator) |
+| B8 | Landlord webhook `POST /api/client/create|update` has no authentication, and stores settings under `systemInfo` while the app reads `system_info` | New schools created by the webhook start without their settings | 3.9 |
+| B9 | Route `users/login/{id}` ("log in as user") has no name of its own, so its permission is the generic `users` | Roles screen | 6.13 |
+| B10 | Four fee routes have a trailing space in their URI (`fee/create `, `fee/collect `, `fee/update `, `fee/invoice/{id} `) | Works today, fragile | Phase 2 |
+| B11 | Login rule `password max:12` blocks longer passwords | Login | 4.3 |
+| B12 | `.env.example` contains a real-looking `APP_KEY` | Setup | Phase 2 |
 
 ## Phase 2: Laravel 9 and 10
 
@@ -120,3 +146,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 |---|---|---|
 | 2026-12-20 | 0.1, 0.2 | Audit done, plan written. |
 | 2026-12-20 | 0 | Reviewed by Muhammad; answers to Q1–Q6 recorded. |
+| 2026-12-20 | 1 | Safety net built: 29 tests (153 assertions) green on Laravel 8.83; 4 small bugs fixed, 8 recorded. Reviewed and committed. |

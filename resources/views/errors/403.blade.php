@@ -1,8 +1,6 @@
 @extends('layouts/errormaster')
 
-@section('title', 'School Management System | 404 error')
-
-@section('content')
+@section('title', 'School Management System | 403 error')
 
 @section('content')
     <div class="middle-box text-center animated fadeInDown">

@@ -185,6 +185,7 @@ class QuizController extends Controller
     private function getClassWithSections()
     {
         $data['classes'] = Classe::select('id', 'name')->get();
+        $data['sections'] = [];
         foreach ($data['classes'] as $class) {
             $data['sections']['class_' . $class->id] = Section::select('name', 'id')->where(['class_id' => $class->id])->get();
         }

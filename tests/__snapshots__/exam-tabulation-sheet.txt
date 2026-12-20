@@ -1,0 +1,68 @@
+(campus I)
+First Term Exam
+Session: 2025-2026, Class Class 1
+Date: 20-Oct-2025
+SI No
+GR No
+Student Name
+Atten
+English
+Mathematics
+Urdu
+Obtain Marks
+% age
+Grade
+Rank
+Remarks
+Written
+Oral
+Total
+Grade
+Written
+Oral
+Total
+Grade
+Written
+Oral
+Total
+Grade
+1
+GR-101
+Ali Tariq
+0/0
+72
+18
+90
+A+
+78
+19
+97
+A+
+60
+15
+75
+A
+262
+87.33
+A+
+1
+2
+GR-103
+Hamza Hussain
+0/0
+55.5
+12
+67.5
+B
+40
+10
+50
+C
+A
+A
+0
+-
+117.5
+-
+F
+-

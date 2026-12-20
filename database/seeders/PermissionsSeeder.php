@@ -96,7 +96,7 @@ class PermissionsSeeder extends Seeder
 
 
         $ignored = config('permission.ignore_routes', []);
-        $default_permissions = config('DefaultPermissions') ?? [];
+        $default_permissions = config('permission.default_permissions', []);
         
         $Permissions = collect(Route::getRoutes())
             ->filter(fn ($route) => !is_null($route->getName()) && !in_array($route->getName(), $ignored))

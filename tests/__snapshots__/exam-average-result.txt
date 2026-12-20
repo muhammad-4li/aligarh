@@ -1,0 +1,35 @@
+(campus I)
+AVERAGE RESULT
+First Term Exam
+Session: 2025-2026
+Class: Class 1
+Date: 20-Oct-2025
+SI No
+GR No
+Student Name
+First Term Exam
+G.Total
+Avg %
+Grade
+Rank
+Remarks
+1
+GR-101
+Ali Tariq
+262
+262
+87.33
+A+
+1
+2
+GR-103
+Hamza Hussain
+117.5
+117.5
+39.17
+F
+2
+__________________
+Teacher's Sign
+__________________
+Rechecker's Sign

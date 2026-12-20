@@ -1,0 +1,38 @@
+(campus I)
+First Term Exam Result 2025-2026
+Student Name: Ali Tariq
+Class: C1
+Father Name: Tariq Mehmood
+G.R.No: GR-101
+Subject
+Max Marks
+Obtain Marks
+Grade
+English
+100
+90
+A+
+Mathematics
+100
+97
+A+
+Urdu
+100
+75
+A
+Grand Total:
+300
+262
+A+
+Percentage:
+87.33%
+Attendance
+0/0
+Result
+Passed, Grade: A+,
+Rank: - (-)
+Remarks:
+__________________
+Principal Sign
+__________________
+Teacher's Sign

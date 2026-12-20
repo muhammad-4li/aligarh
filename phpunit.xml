@@ -27,5 +27,16 @@
         <env name="CACHE_DRIVER" value="array"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="QUEUE_DRIVER" value="sync"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="MAIL_DRIVER" value="array"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CENTRAL_DOMAIN" value="aligarh.test"/>
+        <env name="DB_CONNECTION" value="mysql_landlord"/>
+        <env name="DB_DATABASE" value="aligarh_test_landlord"/>
+        <env name="LANDLORD_DB_DATABASE" value="aligarh_test_landlord"/>
+        <env name="TENANT_PREFIX" value="aligarh_test_"/>
+        <env name="DEBUGBAR_ENABLED" value="false"/>
+        <env name="APP_SSL" value="false"/>
     </php>
 </phpunit>

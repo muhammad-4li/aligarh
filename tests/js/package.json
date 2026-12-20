@@ -1,0 +1,9 @@
+{
+  "name": "aligarh-test-renderer",
+  "private": true,
+  "description": "Runs the client-side (Vue 2) part of legacy printable pages in jsdom, so PHP characterization tests can snapshot the numbers users actually see.",
+  "type": "module",
+  "devDependencies": {
+    "jsdom": "^30.0.1"
+  }
+}

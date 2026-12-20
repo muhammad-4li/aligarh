@@ -1,0 +1,20 @@
+Invoice #{invoice_id}
+Name : Ali Tariq
+GR-No : GR-101
+Date : 20-10-2025
+Unpaid
+Payment Month : Oct-2025, Nov-2025,
+Sno
+Particulars
+Amount
+1
+Tuition Fee
+6000
+2
+Arrears
+3000
+Total :
+12000
+In Words : nine thousand
+Payment Type:
+Chalan No:
