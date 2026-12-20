@@ -87,3 +87,27 @@ export interface InvoiceEditInput {
   discount: number
   late_fee: number
 }
+
+export interface FeeScenarioFee {
+  name: string
+  amount: number
+  one_time: boolean
+  active: boolean
+}
+
+/** The school's default fees. Whole rupees; total = tuition + the other fees that are on. */
+export interface FeeScenario {
+  tuition_fee: number
+  late_fee: number
+  additional_fees: FeeScenarioFee[]
+  total: number
+  /** Students studying now. */
+  studying: number
+}
+
+export interface FeeScenarioInput {
+  apply_to: 'new' | 'all'
+  tuition_fee: number
+  late_fee: number
+  additional_fees: FeeScenarioFee[]
+}

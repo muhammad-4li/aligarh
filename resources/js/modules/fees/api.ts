@@ -1,6 +1,6 @@
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
-import type { BulkInvoiceResult, FeeInvoice, FeeInvoiceSummary, InvoiceEditInput, NewInvoicePreview, PaymentInput, StudentFee, StudentFeeInput } from './types'
+import type { BulkInvoiceResult, FeeInvoice, FeeScenario, FeeScenarioInput, FeeInvoiceSummary, InvoiceEditInput, NewInvoicePreview, PaymentInput, StudentFee, StudentFeeInput } from './types'
 
 export async function listInvoices(params: ListParams): Promise<Paginated<FeeInvoiceSummary>> {
   const { data } = await http.get<Paginated<FeeInvoiceSummary>>('/invoices', { params: listQuery({ ...params }) })
@@ -26,6 +26,13 @@ export async function removePayment(id: number): Promise<FeeInvoice> {
 export const printLinks = {
   challan: (id: number) => `/print/fees/chalan/${id}`,
   receipt: (id: number) => `/print/fees/invoice/${id}`,
+  /** A class's invoices on one page, optionally only paid, unpaid or overdue ones. */
+  classInvoices: (classId: number | string, status?: string) => `/print/fees/invoices?${new URLSearchParams({ class_id: String(classId), ...(status ? { status } : {}) })}`,
+  familyChallan: (guardianId: number | string) => `/print/fees/family-chalan/${guardianId}`,
+  report: (name: 'receipts' | 'daily' | 'freeship' | 'unpaid' | 'yearly', params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams(Object.entries(params).filter((entry): entry is [string, string | number] => entry[1] !== undefined && entry[1] !== '').map(([key, value]) => [key, String(value)]))
+    return `/print/fees/reports/${name}${query.size ? `?${query}` : ''}`
+  },
 }
 
 export async function previewInvoice(studentId: number, months: string[], overrides: { tuition?: number | null; discount?: number | null } = {}): Promise<NewInvoicePreview> {
@@ -59,4 +66,14 @@ export async function getStudentFee(studentId: number): Promise<StudentFee> {
 export async function saveStudentFee(studentId: number, payload: StudentFeeInput): Promise<StudentFee> {
   const { data } = await http.put<ApiResource<StudentFee>>(`/students/${studentId}/fees`, payload)
   return data.data
+}
+
+export async function getFeeScenario(): Promise<FeeScenario> {
+  const { data } = await http.get<ApiResource<FeeScenario>>('/fees/scenario')
+  return data.data
+}
+
+export async function saveFeeScenario(payload: FeeScenarioInput): Promise<{ scenario: FeeScenario; studentsUpdated: number | null }> {
+  const { data } = await http.put<ApiResource<FeeScenario> & { students_updated?: number }>('/fees/scenario', payload)
+  return { scenario: data.data, studentsUpdated: data.students_updated ?? null }
 }

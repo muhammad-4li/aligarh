@@ -20,6 +20,7 @@ use App\OpenApi\Spa\StudentInvoicesResponse;
 use App\OpenApi\Spa\StudentInput;
 use App\OpenApi\Spa\StudentListResponse;
 use App\OpenApi\Spa\StudentProfileResponse;
+use App\Services\Fees\FeeScenario;
 use App\Services\Students\StudentAdmission;
 use App\Services\Students\StudentPhoto;
 use App\Support\ListQuery;
@@ -175,6 +176,7 @@ class StudentController extends Controller
             'capacity' => $capacity,
             'studying' => Student::active()->count(),
             'places_left' => $left,
+            'default_fees' => ($fees = app(FeeScenario::class)->current()) + ['total' => FeeScenario::total($fees), 'studying' => Student::active()->count()],
         ]]);
     }
 

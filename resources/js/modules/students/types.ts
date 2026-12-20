@@ -121,6 +121,8 @@ export interface AdmissionInfo {
   capacity: number | null
   studying: number
   places_left: number | null
+  /** The school's default fees for a new student (whole rupees). */
+  default_fees?: { tuition_fee: number; late_fee: number; additional_fees: Array<{ name: string; amount: number; one_time: boolean; active: boolean }> }
 }
 
 export interface CertificateTemplate {

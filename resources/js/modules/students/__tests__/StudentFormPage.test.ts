@@ -110,6 +110,16 @@ describe('StudentFormPage', () => {
     expect(wrapper.find<HTMLInputElement>('input[autocomplete="off"]').element.value).toBe('Ayesha Khan')
   })
 
+  it("starts a new admission with the school's default fees", async () => {
+    vi.spyOn(api, 'getAdmissionInfo').mockResolvedValue({
+      capacity: null, studying: 4, places_left: null,
+      default_fees: { tuition_fee: 4200, late_fee: 300, additional_fees: [{ name: 'Admission Fee', amount: 9000, one_time: true, active: true }] },
+    })
+    const { wrapper } = await mountPage(['students.add'])
+    expect(wrapper.text()).toContain('4,200')
+    expect(wrapper.findAll<HTMLInputElement>('input').some((input) => input.element.value === 'Admission Fee')).toBe(true)
+  })
+
   it('asks users who may only admit from enquiries to start from one', async () => {
     vi.spyOn(api, 'getAdmissionInfo').mockResolvedValue({ capacity: null, studying: 4, places_left: null })
     const { wrapper } = await mountPage(['students.create.visitor'])

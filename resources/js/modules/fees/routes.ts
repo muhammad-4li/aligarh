@@ -33,4 +33,16 @@ export const feeRoutes: RouteRecordRaw[] = [
     props: (route) => ({ id: Number(route.params.id) }),
     meta: { title: 'Edit invoice', permission: 'fee.edit.invoice.post', navName: 'fees' },
   },
+  {
+    path: 'fees/reports',
+    name: 'fee-reports',
+    component: () => import('./pages/FeeReportsPage.vue'),
+    meta: { title: 'Fee reports', permission: 'fee-collection-reports.index' },
+  },
+  {
+    path: 'fees/default-fees',
+    name: 'fee-scenario',
+    component: () => import('./pages/FeeScenarioPage.vue'),
+    meta: { title: 'Default fees', permission: 'fee-scenario.index' },
+  },
 ]

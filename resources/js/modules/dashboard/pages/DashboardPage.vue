@@ -51,10 +51,10 @@ const subtitle = computed(() => {
 
 const quickActions = computed(() =>
   [
-    { label: 'Mark attendance', href: '/student-attendance', icon: CalendarCheck, permission: 'student-attendance.index' },
-    { label: 'Collect a fee', href: '/fee', icon: Wallet, permission: 'fee.index' },
+    { label: 'Mark attendance', href: '/app/attendance/students', icon: CalendarCheck, permission: 'student-attendance.index' },
+    { label: 'Collect a fee', href: '/app/fees', icon: Wallet, permission: 'fee.index' },
     { label: 'Find a student', href: '/app/students', icon: GraduationCap, permission: 'students.index' },
-    { label: 'Admission enquiry', href: '/visitors', icon: UserPlus, permission: 'visitors.index' },
+    { label: 'Admission enquiry', href: '/app/enquiries', icon: UserPlus, permission: 'visitors.index' },
   ].filter((action) => auth.can(action.permission)),
 )
 
@@ -65,9 +65,9 @@ const people = computed(() => {
   const capacity = counts.student_capacity ? `${counts.students.toLocaleString()} of ${counts.student_capacity.toLocaleString()} seats` : undefined
   return [
     { label: 'Students', value: counts.students.toLocaleString(), icon: GraduationCap, hint: today?.students.marked ? `${today.students.present} present today` : capacity, href: '/app/students' },
-    { label: 'Teachers', value: counts.teachers.toLocaleString(), icon: Presentation, hint: today?.teachers.marked ? `${today.teachers.present} present today` : undefined, href: '/teacher' },
-    { label: 'Employees', value: counts.employees.toLocaleString(), icon: BriefcaseBusiness, hint: today?.employees.marked ? `${today.employees.present} present today` : undefined, href: '/employee' },
-    { label: 'Guardians', value: counts.guardians.toLocaleString(), icon: Users, href: '/guardians' },
+    { label: 'Teachers', value: counts.teachers.toLocaleString(), icon: Presentation, hint: today?.teachers.marked ? `${today.teachers.present} present today` : undefined, href: '/app/teachers' },
+    { label: 'Employees', value: counts.employees.toLocaleString(), icon: BriefcaseBusiness, hint: today?.employees.marked ? `${today.employees.present} present today` : undefined, href: '/app/employees' },
+    { label: 'Guardians', value: counts.guardians.toLocaleString(), icon: Users, href: '/app/guardians' },
   ]
 })
 
@@ -75,7 +75,7 @@ const others = computed(() => {
   const counts = data.value?.counts
   if (!counts) return []
   return [
-    { label: 'Classes', value: counts.classes, icon: School, href: '/manage-classes' },
+    { label: 'Classes', value: counts.classes, icon: School, href: '/app/classes' },
     { label: 'Users', value: counts.users, icon: UserCog, href: '/users' },
     { label: 'Library books', value: counts.books, icon: LibraryBig, href: '/library' },
     { label: 'Items', value: counts.items, icon: Package, href: '/items' },
@@ -130,8 +130,8 @@ const nothingToShow = computed(
       <section v-if="data.counts || data.fees" aria-label="Today at a glance" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard v-for="card in people" :key="card.label" v-bind="card" />
         <template v-if="data.fees">
-          <StatCard label="Fees collected today" :value="formatMoney(data.fees.collected_today)" :icon="Wallet" :hint="`${formatMoney(data.fees.collected_in_session)} this session`" href="/fee-collection-reports" />
-          <StatCard label="Fees outstanding" :value="formatMoney(data.fees.outstanding)" :icon="HandCoins" hint="On each student's latest invoice" href="/fee" />
+          <StatCard label="Fees collected today" :value="formatMoney(data.fees.collected_today)" :icon="Wallet" :hint="`${formatMoney(data.fees.collected_in_session)} this session`" href="/app/fees/reports" />
+          <StatCard label="Fees outstanding" :value="formatMoney(data.fees.outstanding)" :icon="HandCoins" hint="On each student's latest invoice" href="/app/fees?filter.status=unpaid" />
         </template>
       </section>
 

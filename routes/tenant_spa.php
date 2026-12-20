@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\Print\FeePrintController;
+use App\Http\Controllers\Spa\Print\FeeReportPrintController;
+use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceEditController;
 use App\Http\Controllers\Spa\V1\Fees\NewInvoiceController;
@@ -62,6 +64,20 @@ Route::prefix('print')->name('print.')->middleware(['auth', 'auth.active'])->gro
         ->middleware('permission.route:fee.chalan.print')->name('fees.chalan');
     Route::get('fees/invoice/{id}', [FeePrintController::class, 'invoice'])->whereNumber('id')
         ->middleware('permission.route:fee.invoice.print')->name('fees.invoice');
+    Route::get('fees/invoices', [FeePrintController::class, 'invoices'])
+        ->middleware('permission.route:fee.bulk.print.invoice')->name('fees.invoices');
+    Route::get('fees/family-chalan/{guardian}', [FeePrintController::class, 'familyChalan'])->whereNumber('guardian')
+        ->middleware('permission.route:fee.group.chalan.print')->name('fees.family-chalan');
+    Route::get('fees/reports/receipts', [FeeReportPrintController::class, 'receipts'])
+        ->middleware('permission.route:fee-collection-reports.fee.receipts.statment')->name('fees.reports.receipts');
+    Route::get('fees/reports/daily', [FeeReportPrintController::class, 'daily'])
+        ->middleware('permission.route:fee-collection-reports.daily.fee.collection')->name('fees.reports.daily');
+    Route::get('fees/reports/freeship', [FeeReportPrintController::class, 'freeship'])
+        ->middleware('permission.route:fee-collection-reports.free.ship.students')->name('fees.reports.freeship');
+    Route::get('fees/reports/unpaid', [FeeReportPrintController::class, 'unpaid'])
+        ->middleware('permission.route:fee-collection-reports.unpaid.fee.statment')->name('fees.reports.unpaid');
+    Route::get('fees/reports/yearly', [FeeReportPrintController::class, 'yearly'])
+        ->middleware('permission.route:fee-collection-reports.yearly.collection.statment')->name('fees.reports.yearly');
 });
 
 Route::prefix('spa-api/v1')->name('spa.')->group(function () {
@@ -299,5 +315,9 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:fee.get.student.fee,fee.update')->name('students.fees.show');
         Route::put('students/{id}/fees', [StudentFeeController::class, 'update'])->whereNumber('id')
             ->middleware('permission.route:fee.update')->name('students.fees.update');
+        Route::get('fees/scenario', [FeeScenarioController::class, 'show'])
+            ->middleware('permission.route:fee-scenario.index')->name('fees.scenario.show');
+        Route::put('fees/scenario', [FeeScenarioController::class, 'update'])
+            ->middleware('permission.route:fee-scenario.update.scenario')->name('fees.scenario.update');
     });
 });

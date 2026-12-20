@@ -275,6 +275,12 @@ async function load(): Promise<void> {
       const [info] = await Promise.all([getAdmissionInfo(), lookups])
       admissionInfo.value = info
       const start: Record<string, unknown> = { ...blank }
+      // The school's default fees (set under Default fees), as the classic admission form starts with them.
+      if (info.default_fees) {
+        start.tuition_fee = String(info.default_fees.tuition_fee)
+        start.late_fee = String(info.default_fees.late_fee)
+        start.additional_fees = info.default_fees.additional_fees.map((fee) => ({ ...fee, amount: String(fee.amount) }))
+      }
       // "Admit a child" from a guardian's page fills in the guardian.
       const guardianFromLink = Number(route.query.guardian)
       if (guardians.value.some((item) => item.id === guardianFromLink)) start.guardian_id = guardianFromLink

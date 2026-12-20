@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GraduationCap, Mail, Pencil, Phone, Plus, RefreshCw, TriangleAlert } from '@lucide/vue'
+import { GraduationCap, Mail, Pencil, Phone, Plus, Printer, RefreshCw, TriangleAlert } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -8,6 +8,7 @@ import EmptyState from '@/components/app/EmptyState.vue'
 import { Avatar, Badge, Button, Card, CardContent, CardHeader, Skeleton } from '@/components/ui'
 import { toApiError, type ApiError } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
+import { printLinks } from '@/modules/fees/api'
 import InvoicesCard from '@/modules/students/components/InvoicesCard.vue'
 import StudentAvatar from '@/modules/students/components/StudentAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -123,7 +124,11 @@ function placement(child: Guardian['children'][number]): string {
             </div>
           </Card>
 
-          <InvoicesCard v-if="auth.can('fee.index')" :load="() => listGuardianInvoices(guardian!.id)" show-student />
+          <InvoicesCard v-if="auth.can('fee.index')" :load="() => listGuardianInvoices(guardian!.id)" show-student>
+            <template v-if="auth.can('fee.group.chalan.print') && studying.length > 1" #actions>
+              <Button as="a" :href="printLinks.familyChallan(guardian.id)" target="_blank" rel="noopener" variant="outline" size="sm"><Printer aria-hidden="true" />Family challan</Button>
+            </template>
+          </InvoicesCard>
         </div>
 
         <Card class="content-start">

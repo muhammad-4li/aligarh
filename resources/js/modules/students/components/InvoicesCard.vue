@@ -39,8 +39,9 @@ const label = { paid: 'Paid', partly_paid: 'Partly paid', unpaid: 'Unpaid' } as 
 <template>
   <Card>
     <CardHeader title="Fee invoices" description="Newest first">
-      <template v-if="newInvoiceHref" #actions>
-        <Button as="a" :href="newInvoiceHref" variant="outline" size="sm"><ReceiptText aria-hidden="true" />New invoice</Button>
+      <template v-if="newInvoiceHref || $slots.actions" #actions>
+        <slot name="actions" />
+        <Button v-if="newInvoiceHref" as="a" :href="newInvoiceHref" variant="outline" size="sm"><ReceiptText aria-hidden="true" />New invoice</Button>
       </template>
     </CardHeader>
     <div class="mt-4">

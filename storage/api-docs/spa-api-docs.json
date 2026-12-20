@@ -2105,6 +2105,66 @@
                 }
             }
         },
+        "/fees/scenario": {
+            "get": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "The school's default fees",
+                "operationId": "feeScenario",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeScenarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Save the school's default fees",
+                "description": "apply_to \"new\" saves the defaults for new students. \"all\" gives every studying student these fees now (each keeps their own discount) and leaves the defaults as they were.",
+                "operationId": "updateFeeScenario",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FeeScenarioInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeScenarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/invoices": {
             "get": {
                 "tags": [
@@ -4755,7 +4815,7 @@
             },
             "AdmissionInfo": {
                 "type": "object",
-                "description": "`capacity` and `places_left` are null when the school has no limit.",
+                "description": "`capacity` and `places_left` are null when the school has no limit. `default_fees` is what the admission form starts with.",
                 "properties": {
                     "capacity": {
                         "type": "integer",
@@ -4767,12 +4827,16 @@
                     "places_left": {
                         "type": "integer",
                         "nullable": true
+                    },
+                    "default_fees": {
+                        "$ref": "#/components/schemas/FeeScenario"
                     }
                 },
                 "required": [
                     "capacity",
                     "studying",
-                    "places_left"
+                    "places_left",
+                    "default_fees"
                 ]
             },
             "AdmissionInfoResponse": {
@@ -6193,6 +6257,110 @@
                     "paid",
                     "paid_on",
                     "status"
+                ]
+            },
+            "FeeScenario": {
+                "type": "object",
+                "description": "Amounts in whole rupees. `total` = tuition + the other fees that are on. `studying` = students studying now.",
+                "properties": {
+                    "tuition_fee": {
+                        "type": "integer"
+                    },
+                    "late_fee": {
+                        "type": "integer"
+                    },
+                    "additional_fees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FeeScenarioFee"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "studying": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "tuition_fee",
+                    "late_fee",
+                    "additional_fees",
+                    "total",
+                    "studying"
+                ]
+            },
+            "FeeScenarioFee": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Transport"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "description": "Whole rupees"
+                    },
+                    "one_time": {
+                        "type": "boolean",
+                        "description": "Charged on the first invoice only"
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": "Off fees are kept but not charged"
+                    }
+                },
+                "required": [
+                    "name",
+                    "amount",
+                    "one_time",
+                    "active"
+                ]
+            },
+            "FeeScenarioInput": {
+                "type": "object",
+                "properties": {
+                    "apply_to": {
+                        "type": "string",
+                        "description": "\"new\": defaults for new students. \"all\": every studying student now.",
+                        "enum": [
+                            "new",
+                            "all"
+                        ]
+                    },
+                    "tuition_fee": {
+                        "type": "integer"
+                    },
+                    "late_fee": {
+                        "type": "integer"
+                    },
+                    "additional_fees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FeeScenarioFee"
+                        }
+                    }
+                },
+                "required": [
+                    "apply_to",
+                    "tuition_fee",
+                    "late_fee",
+                    "additional_fees"
+                ]
+            },
+            "FeeScenarioResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/FeeScenario"
+                    },
+                    "students_updated": {
+                        "type": "integer",
+                        "description": "Only after apply_to \"all\": how many students were changed"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "GradeRow": {

@@ -69,7 +69,7 @@ export const navigation: NavGroup[] = [
   {
     label: 'Finance',
     items: [
-      { label: 'Fees', icon: Wallet, permission: 'fee.index', legacy: '/fee' },
+      { label: 'Fees', icon: Wallet, permission: 'fee.index', to: { name: 'fees' } },
       { label: 'Expenses', icon: HandCoins, permission: 'expense.index', legacy: '/expense' },
       { label: 'Vouchers', icon: ReceiptText, permission: 'vouchers.index', legacy: '/vouchers' },
       { label: 'Vendors', icon: Store, permission: 'vendors.index', legacy: '/vendors' },
@@ -91,7 +91,7 @@ export const navigation: NavGroup[] = [
   {
     label: 'Reports',
     items: [
-      { label: 'Fee collection', icon: ChartColumn, permission: 'fee-collection-reports.index', legacy: '/fee-collection-reports' },
+      { label: 'Fee reports', icon: ChartColumn, permission: 'fee-collection-reports.index', to: { name: 'fee-reports' } },
       { label: 'Exam reports', icon: ChartColumn, permission: 'exam-reports.index', to: { name: 'exam-reports' } },
       { label: 'Seats', icon: Armchair, permission: 'seatsreport', legacy: '/seats-report' },
     ],
@@ -102,7 +102,7 @@ export const navigation: NavGroup[] = [
       { label: 'Users', icon: UserCog, permission: 'users.index', legacy: '/users' },
       { label: 'Roles', icon: ShieldCheck, permission: 'roles.index', legacy: '/roles' },
       { label: 'Academic sessions', icon: CalendarRange, permission: DEVELOPER, to: { name: 'academic-sessions' } },
-      { label: 'Fee scenario', icon: SlidersHorizontal, permission: 'fee-scenario.index', legacy: '/fee-scenario' },
+      { label: 'Default fees', icon: SlidersHorizontal, permission: 'fee-scenario.index', to: { name: 'fee-scenario' } },
       { label: 'Exam grades', icon: BadgePercent, permission: 'exam-grades.index', to: { name: 'grades' } },
       { label: 'System settings', icon: Settings, permission: 'system-setting.index', legacy: '/system-setting' },
     ],
