@@ -26,3 +26,9 @@ export function useClassOptions() {
   }
   return { classes, ready: pending }
 }
+
+/** Load the classes again after one is added or changed, so every screen shows the change. */
+export function refreshClassOptions(): Promise<ClassOption[]> {
+  pending = null
+  return useClassOptions().ready
+}

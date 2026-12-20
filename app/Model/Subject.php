@@ -10,6 +10,10 @@ class Subject extends Model
 		'default_attributes' => 'array',
 	];
 
+	public function Teacher(){
+		return $this->belongsTo('App\Model\Teacher');
+	}
+
 	public function scopeExaminable($query){
 		$query->where('examinable', 1);
 	}

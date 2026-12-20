@@ -1,3 +1,4 @@
+import { DEVELOPER } from '@/lib/permissions'
 import {
   ArrowUpRight, Award, BadgePercent, Bell, BookOpen, BriefcaseBusiness, CalendarCheck, CalendarClock,
   CalendarOff, CalendarRange, ChartColumn, ClipboardList, HandCoins, LayoutDashboard, LayoutGrid,
@@ -47,9 +48,8 @@ export const navigation: NavGroup[] = [
   {
     label: 'Academics',
     items: [
-      { label: 'Classes', icon: School, permission: 'manage-classes.index', legacy: '/manage-classes' },
-      { label: 'Sections', icon: LayoutGrid, permission: 'manage-sections.index', legacy: '/manage-sections' },
-      { label: 'Subjects', icon: BookOpen, permission: 'manage-subjects.index', legacy: '/manage-subjects' },
+      { label: 'Classes and sections', icon: School, permission: ['manage-classes.index', 'manage-sections.index'], to: { name: 'classes' } },
+      { label: 'Subjects', icon: BookOpen, permission: 'manage-subjects.index', to: { name: 'subjects' } },
       { label: 'Timetable', icon: CalendarClock, permission: 'routines.index', legacy: '/routines' },
       { label: 'Exams', icon: ClipboardList, permission: 'exam.index', legacy: '/exam' },
       { label: 'Results', icon: Award, permission: 'manage-result.index', legacy: '/manage-result' },
@@ -101,9 +101,9 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Users', icon: UserCog, permission: 'users.index', legacy: '/users' },
       { label: 'Roles', icon: ShieldCheck, permission: 'roles.index', legacy: '/roles' },
-      { label: 'Academic sessions', icon: CalendarRange, permission: 'academic-sessions.index', legacy: '/academic-sessions' },
+      { label: 'Academic sessions', icon: CalendarRange, permission: DEVELOPER, to: { name: 'academic-sessions' } },
       { label: 'Fee scenario', icon: SlidersHorizontal, permission: 'fee-scenario.index', legacy: '/fee-scenario' },
-      { label: 'Exam grades', icon: BadgePercent, permission: 'exam-grades.index', legacy: '/exam-grades' },
+      { label: 'Exam grades', icon: BadgePercent, permission: 'exam-grades.index', to: { name: 'grades' } },
       { label: 'System settings', icon: Settings, permission: 'system-setting.index', legacy: '/system-setting' },
     ],
   },

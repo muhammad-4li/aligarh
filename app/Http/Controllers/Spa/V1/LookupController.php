@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Spa\V1;
 use App\Http\Controllers\Controller;
 use App\Model\Classe;
 use App\Model\Guardian;
+use App\Model\Teacher;
 use App\OpenApi\Spa\GuardianOptionsResponse;
 use App\OpenApi\Spa\ClassOptionsResponse;
 use Illuminate\Http\JsonResponse;
@@ -49,5 +50,13 @@ class LookupController extends Controller
             'phone' => $guardian->phone ?: null,
             'email' => $guardian->email ?: null,
         ])]);
+    }
+
+    #[OA\Operation\Get(path: '/lookups/teachers', operationId: 'teacherOptions', summary: 'Every teacher, by name, for picking a class or subject teacher', tags: ['Lookups'])]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(\App\OpenApi\Spa\IdNameListResponse::class))]
+    #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
+    public function teachers(): JsonResponse
+    {
+        return response()->json(['data' => Teacher::query()->orderBy('name')->get(['id', 'name'])->map(fn ($teacher) => ['id' => $teacher->id, 'name' => $teacher->name])]);
     }
 }

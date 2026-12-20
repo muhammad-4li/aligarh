@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { http } from '@/lib/http'
-import { allows, type PermissionRule } from '@/lib/permissions'
+import { allows, type PermissionRule, DEVELOPER } from '@/lib/permissions'
 import type { ApiResource, Me, Message } from '@/types/api'
 
 export interface Credentials {
@@ -21,7 +21,11 @@ export const useAuthStore = defineStore('auth', () => {
   const academicSession = computed(() => me.value?.academic_session ?? null)
   const academicSessions = computed(() => me.value?.academic_sessions ?? [])
   const isSignedIn = computed(() => me.value !== null)
-  const permissionSet = computed(() => new Set(me.value?.permissions ?? []))
+  const permissionSet = computed(() => {
+    const names = new Set(me.value?.permissions ?? [])
+    if (me.value?.user.is_developer) names.add(DEVELOPER)
+    return names
+  })
 
   function can(rule: PermissionRule): boolean {
     return allows(permissionSet.value, rule)

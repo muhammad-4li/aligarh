@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\Spa\SpaController;
+use App\Http\Controllers\Spa\V1\Academics\AcademicSessionController;
+use App\Http\Controllers\Spa\V1\Academics\ClassController;
+use App\Http\Controllers\Spa\V1\Academics\GradeController;
+use App\Http\Controllers\Spa\V1\Academics\SectionController;
+use App\Http\Controllers\Spa\V1\Academics\SubjectController;
 use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
@@ -46,6 +51,8 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
 
         Route::get('lookups/classes', [LookupController::class, 'classes'])->name('lookups.classes');
         // The classic student form loads the same list for every signed-in user (students.guardians.list).
+        // Like teacher.find in the classic screens, open to every signed-in user.
+        Route::get('lookups/teachers', [LookupController::class, 'teachers'])->name('lookups.teachers');
         Route::get('lookups/guardians', [LookupController::class, 'guardians'])->name('lookups.guardians');
 
         Route::get('students', [StudentController::class, 'index'])
@@ -105,5 +112,31 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:visitors.edit')->name('enquiries.update');
         Route::delete('enquiries/{enquiry}', [EnquiryController::class, 'destroy'])
             ->middleware('permission.route:visitors.delete')->name('enquiries.destroy');
+
+        Route::get('classes', [ClassController::class, 'index'])
+            ->middleware('permission.route:manage-classes.index,manage-sections.index')->name('classes.index');
+        Route::post('classes', [ClassController::class, 'store'])
+            ->middleware('permission.route:manage-classes.add')->name('classes.store');
+        Route::put('classes/{class}', [ClassController::class, 'update'])
+            ->middleware('permission.route:manage-classes.edit')->name('classes.update');
+        Route::post('sections', [SectionController::class, 'store'])
+            ->middleware('permission.route:manage-sections.add')->name('sections.store');
+        Route::put('sections/{section}', [SectionController::class, 'update'])
+            ->middleware('permission.route:manage-sections.edit')->name('sections.update');
+        Route::get('subjects', [SubjectController::class, 'index'])
+            ->middleware('permission.route:manage-subjects.index')->name('subjects.index');
+        Route::post('subjects', [SubjectController::class, 'store'])
+            ->middleware('permission.route:manage-subjects.add')->name('subjects.store');
+        Route::put('subjects/{subject}', [SubjectController::class, 'update'])
+            ->middleware('permission.route:manage-subjects.edit')->name('subjects.update');
+        Route::get('grades', [GradeController::class, 'index'])
+            ->middleware('permission.route:exam-grades.index')->name('grades.index');
+        Route::put('grades', [GradeController::class, 'update'])
+            ->middleware('permission.route:exam-grades.update')->name('grades.update');
+        // Developers only, as in the classic screens.
+        Route::get('academic-sessions', [AcademicSessionController::class, 'index'])
+            ->middleware('role:Developer')->name('academic-sessions.index');
+        Route::post('academic-sessions', [AcademicSessionController::class, 'store'])
+            ->middleware('role:Developer')->name('academic-sessions.store');
     });
 });

@@ -12,6 +12,474 @@
         }
     ],
     "paths": {
+        "/academic-sessions": {
+            "get": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "All academic sessions, newest first",
+                "operationId": "listAcademicSessions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AcademicSessionsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Add an academic session",
+                "description": "The title is made from the years, e.g. 2026-2027. The developer who adds it may use it straight away.",
+                "operationId": "addAcademicSession",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "start": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "end": {
+                                        "type": "string",
+                                        "format": "date"
+                                    }
+                                },
+                                "required": [
+                                    "start",
+                                    "end"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/classes": {
+            "get": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Classes in order, with sections, class teacher and counts",
+                "operationId": "listClasses",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolClassesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Add a class",
+                "description": "A first section, \"Section A\" (A), is added with it, as in the classic screen.",
+                "operationId": "addClass",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SchoolClassInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolClassResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/classes/{class}": {
+            "put": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Change a class",
+                "operationId": "updateClass",
+                "parameters": [
+                    {
+                        "name": "class",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SchoolClassInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SchoolClassResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/grades": {
+            "get": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Exam grades, highest first",
+                "operationId": "listGrades",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GradesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Replace the whole grade scale",
+                "operationId": "replaceGrades",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "grades": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "from_percent": {
+                                                    "type": "number"
+                                                },
+                                                "to_percent": {
+                                                    "type": "number"
+                                                },
+                                                "grade": {
+                                                    "type": "string",
+                                                    "maxLength": 2,
+                                                    "example": "A+"
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "maxLength": 11,
+                                                    "example": "Excellent"
+                                                }
+                                            },
+                                            "required": [
+                                                "from_percent",
+                                                "to_percent",
+                                                "grade",
+                                                "name"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "grades"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GradesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/sections": {
+            "post": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Add a section to a class",
+                "operationId": "addSection",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SectionInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SectionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/sections/{section}": {
+            "put": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Change a section",
+                "description": "A new nick name is used for new GR numbers only.",
+                "operationId": "updateSection",
+                "parameters": [
+                    {
+                        "name": "section",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SectionInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SectionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/subjects": {
+            "get": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Subjects, by class",
+                "operationId": "listSubjects",
+                "parameters": [
+                    {
+                        "name": "filter[class_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubjectsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Add a subject to a class",
+                "operationId": "addSubject",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubjectInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubjectResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/subjects/{subject}": {
+            "put": {
+                "tags": [
+                    "Academics"
+                ],
+                "summary": "Change a subject",
+                "operationId": "updateSubject",
+                "parameters": [
+                    {
+                        "name": "subject",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubjectInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubjectResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/auth/login": {
             "post": {
                 "tags": [
@@ -716,6 +1184,30 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/GuardianOptionsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/lookups/teachers": {
+            "get": {
+                "tags": [
+                    "Lookups"
+                ],
+                "summary": "Every teacher, by name, for picking a class or subject teacher",
+                "operationId": "teacherOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdNameListResponse"
                                 }
                             }
                         }
@@ -1648,6 +2140,20 @@
                     "end"
                 ]
             },
+            "AcademicSessionsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AcademicSession"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "AdditionalFeeInput": {
                 "type": "object",
                 "description": "A fee on top of tuition, e.g. transport. Whole rupees.",
@@ -2277,6 +2783,51 @@
                     "data"
                 ]
             },
+            "GradeRow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "from_percent": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "to_percent": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "grade": {
+                        "type": "string",
+                        "example": "A+"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Excellent"
+                    }
+                },
+                "required": [
+                    "id",
+                    "from_percent",
+                    "to_percent",
+                    "grade",
+                    "name"
+                ]
+            },
+            "GradesResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GradeRow"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "Guardian": {
                 "type": "object",
                 "properties": {
@@ -2652,6 +3203,20 @@
                     "name"
                 ]
             },
+            "IdNameListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdName"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "IdTitle": {
                 "type": "object",
                 "properties": {
@@ -2710,6 +3275,23 @@
                     "qualifications",
                     "family_structures",
                     "parents_living"
+                ]
+            },
+            "MarkPart": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Theory"
+                    },
+                    "marks": {
+                        "type": "integer",
+                        "example": 75
+                    }
+                },
+                "required": [
+                    "name",
+                    "marks"
                 ]
             },
             "Me": {
@@ -3053,6 +3635,195 @@
                     "data"
                 ]
             },
+            "SchoolClass": {
+                "type": "object",
+                "description": "A class. A changed gr_prefix is used for new admissions only.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "numeric_name": {
+                        "type": "integer",
+                        "description": "For ordering: 0 Prep, 1 Class 1",
+                        "nullable": true
+                    },
+                    "gr_prefix": {
+                        "type": "string",
+                        "description": "Start of new GR numbers",
+                        "example": "C1"
+                    },
+                    "teacher": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "studying": {
+                        "type": "integer"
+                    },
+                    "subjects": {
+                        "type": "integer"
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SectionDetail"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "numeric_name",
+                    "gr_prefix",
+                    "teacher",
+                    "studying",
+                    "subjects",
+                    "sections"
+                ]
+            },
+            "SchoolClassInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 128
+                    },
+                    "numeric_name": {
+                        "type": "integer"
+                    },
+                    "gr_prefix": {
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^[A-Za-z0-9]+$"
+                    },
+                    "teacher_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "numeric_name",
+                    "gr_prefix"
+                ]
+            },
+            "SchoolClassResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/SchoolClass"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "SchoolClassesResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SchoolClass"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "SectionDetail": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Section A"
+                    },
+                    "nick_name": {
+                        "type": "string",
+                        "description": "Short name, the middle of new GR numbers",
+                        "example": "A"
+                    },
+                    "capacity": {
+                        "type": "integer",
+                        "description": "0 when no limit is set"
+                    },
+                    "teacher": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "studying": {
+                        "type": "integer",
+                        "description": "Students studying in it now"
+                    }
+                },
+                "required": [
+                    "id",
+                    "class_id",
+                    "name",
+                    "nick_name",
+                    "capacity",
+                    "teacher",
+                    "studying"
+                ]
+            },
+            "SectionInput": {
+                "type": "object",
+                "properties": {
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "nick_name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]+$"
+                    },
+                    "capacity": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "teacher_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "class_id",
+                    "name",
+                    "nick_name",
+                    "capacity"
+                ]
+            },
             "SectionOption": {
                 "type": "object",
                 "description": "`gr_part` is the section's nick name, the middle of a new GR number.",
@@ -3071,6 +3842,17 @@
                     "id",
                     "name",
                     "gr_part"
+                ]
+            },
+            "SectionResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/SectionDetail"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "StudentInput": {
@@ -3598,6 +4380,115 @@
                     "data"
                 ]
             },
+            "Subject": {
+                "type": "object",
+                "description": "A subject of a class. mark_parts split the marks of an examinable subject.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "book": {
+                        "type": "string"
+                    },
+                    "teacher": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "examinable": {
+                        "type": "boolean"
+                    },
+                    "mark_parts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MarkPart"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "class_id",
+                    "name",
+                    "book",
+                    "teacher",
+                    "examinable",
+                    "mark_parts"
+                ]
+            },
+            "SubjectInput": {
+                "type": "object",
+                "properties": {
+                    "class_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "book": {
+                        "type": "string"
+                    },
+                    "teacher_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "examinable": {
+                        "type": "boolean"
+                    },
+                    "mark_parts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MarkPart"
+                        }
+                    }
+                },
+                "required": [
+                    "class_id",
+                    "name",
+                    "book",
+                    "examinable"
+                ]
+            },
+            "SubjectResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Subject"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "SubjectsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Subject"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "ValidationError": {
                 "type": "object",
                 "properties": {
@@ -3711,6 +4602,10 @@
         {
             "name": "Enquiries",
             "description": "Admission enquiries from families"
+        },
+        {
+            "name": "Academics",
+            "description": "Classes, sections, subjects, sessions and exam grades"
         }
     ]
 }
