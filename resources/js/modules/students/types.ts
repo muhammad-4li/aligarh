@@ -122,3 +122,45 @@ export interface AdmissionInfo {
   studying: number
   places_left: number | null
 }
+
+export interface CertificateTemplate {
+  key: string
+  title: string
+  html: string
+}
+
+export interface Certificate {
+  id: number
+  title: string
+  html: string
+  student: IdName | null
+  updated_at: string | null
+}
+
+export interface InterviewAnswer {
+  q: string
+  a: string
+}
+
+export interface ParentInterviewInput {
+  father_qualification: string | null
+  mother_qualification: string | null
+  father_occupation: string | null
+  mother_occupation: string | null
+  other_job_father: string | null
+  other_job_mother: string | null
+  monthly_income: number | null
+  family_structure: string | null
+  parents_living: string | null
+  boys: number
+  girls: number
+  questions: InterviewAnswer[]
+  questions_montessori: InterviewAnswer[]
+  remarks: string | null
+}
+
+export interface ParentInterview extends ParentInterviewInput {
+  saved: boolean
+  student: { id: number; name: string; gender: string | null }
+  options: { qualifications: string[]; family_structures: string[]; parents_living: string[] }
+}

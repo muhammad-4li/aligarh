@@ -866,6 +866,248 @@
                 }
             }
         },
+        "/students/{student}/certificate-templates": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "The school's ready-made certificates, filled in for the student",
+                "operationId": "certificateTemplates",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CertificateTemplatesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/certificates/{certificate}": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "A saved certificate",
+                "operationId": "showCertificate",
+                "parameters": [
+                    {
+                        "name": "certificate",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CertificateResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No such certificate"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Change a saved certificate",
+                "operationId": "updateCertificate",
+                "parameters": [
+                    {
+                        "name": "certificate",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CertificateInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CertificateResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/students/{student}/certificates": {
+            "post": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Save a new certificate for the student",
+                "operationId": "addCertificate",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CertificateInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CertificateResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/students/{student}/interview": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "The parent interview, or an empty one with the school's questions",
+                "operationId": "parentInterview",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ParentInterviewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Save the parent interview",
+                "operationId": "saveParentInterview",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ParentInterviewInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ParentInterviewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/students": {
             "get": {
                 "tags": [
@@ -1453,6 +1695,111 @@
                     "marked",
                     "present",
                     "absent"
+                ]
+            },
+            "Certificate": {
+                "type": "object",
+                "description": "`html` is cleaned: formatting and tables stay, scripts and event attributes are removed.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "html": {
+                        "type": "string"
+                    },
+                    "student": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "html",
+                    "student",
+                    "updated_at"
+                ]
+            },
+            "CertificateInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "html": {
+                        "type": "string",
+                        "description": "Formatted HTML; it is cleaned before saving"
+                    }
+                },
+                "required": [
+                    "title",
+                    "html"
+                ]
+            },
+            "CertificateResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Certificate"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "CertificateTemplate": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "example": "transfer_certificate"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Transfer certificate"
+                    },
+                    "html": {
+                        "type": "string",
+                        "description": "Filled in with the student's details"
+                    }
+                },
+                "required": [
+                    "key",
+                    "title",
+                    "html"
+                ]
+            },
+            "CertificateTemplatesResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CertificateTemplate"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "ClassOption": {
@@ -2199,6 +2546,51 @@
                     "title"
                 ]
             },
+            "InterviewAnswer": {
+                "type": "object",
+                "properties": {
+                    "q": {
+                        "type": "string",
+                        "description": "The question"
+                    },
+                    "a": {
+                        "type": "string",
+                        "description": "The answer, empty when not asked"
+                    }
+                },
+                "required": [
+                    "q",
+                    "a"
+                ]
+            },
+            "InterviewOptions": {
+                "type": "object",
+                "properties": {
+                    "qualifications": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "family_structures": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "parents_living": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "qualifications",
+                    "family_structures",
+                    "parents_living"
+                ]
+            },
             "Me": {
                 "type": "object",
                 "description": "What the app needs after sign-in.",
@@ -2389,6 +2781,155 @@
                     "last_page",
                     "per_page",
                     "total"
+                ]
+            },
+            "ParentInterview": {
+                "type": "object",
+                "description": "`saved` is false when nothing was recorded yet; the questions are then the school's list with empty answers.",
+                "required": [
+                    "saved",
+                    "student",
+                    "boys",
+                    "girls",
+                    "questions",
+                    "questions_montessori",
+                    "options"
+                ],
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ParentInterviewInput"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "saved": {
+                                "type": "boolean"
+                            },
+                            "student": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                }
+                            },
+                            "options": {
+                                "$ref": "#/components/schemas/InterviewOptions"
+                            }
+                        }
+                    }
+                ]
+            },
+            "ParentInterviewInput": {
+                "type": "object",
+                "properties": {
+                    "father_qualification": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "Matric",
+                            "Inter",
+                            "Graduate",
+                            "Master",
+                            "Others"
+                        ]
+                    },
+                    "mother_qualification": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "Matric",
+                            "Inter",
+                            "Graduate",
+                            "Master",
+                            "Others"
+                        ]
+                    },
+                    "father_occupation": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "mother_occupation": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "other_job_father": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "other_job_mother": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "monthly_income": {
+                        "type": "integer",
+                        "description": "Whole rupees",
+                        "nullable": true
+                    },
+                    "family_structure": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "Single",
+                            "Join"
+                        ]
+                    },
+                    "parents_living": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "Living Together",
+                            "Separate",
+                            "Divorced",
+                            "Widow"
+                        ]
+                    },
+                    "boys": {
+                        "type": "integer",
+                        "description": "Number of sons in the family"
+                    },
+                    "girls": {
+                        "type": "integer",
+                        "description": "Number of daughters in the family"
+                    },
+                    "questions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InterviewAnswer"
+                        }
+                    },
+                    "questions_montessori": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InterviewAnswer"
+                        }
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "boys",
+                    "girls"
+                ]
+            },
+            "ParentInterviewResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/ParentInterview"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "SectionOption": {

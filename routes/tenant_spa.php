@@ -6,6 +6,8 @@ use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
 use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
 use App\Http\Controllers\Spa\V1\LookupController;
+use App\Http\Controllers\Spa\V1\Students\CertificateController;
+use App\Http\Controllers\Spa\V1\Students\ParentInterviewController;
 use App\Http\Controllers\Spa\V1\Students\StudentController;
 use App\Http\Controllers\Spa\V1\MeController;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +69,18 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:students.leave')->name('students.leave');
         Route::get('students/{student}/invoices', [StudentController::class, 'invoices'])
             ->middleware('permission.route:fee.index')->name('students.invoices');
+        Route::get('students/{student}/interview', [ParentInterviewController::class, 'show'])
+            ->middleware('permission.route:students.interview.get')->name('students.interview.show');
+        Route::put('students/{student}/interview', [ParentInterviewController::class, 'update'])
+            ->middleware('permission.route:students.interview.update.create')->name('students.interview.update');
+        Route::get('students/{student}/certificate-templates', [CertificateController::class, 'templates'])
+            ->middleware('permission.route:students.certificate.create')->name('students.certificates.templates');
+        Route::post('students/{student}/certificates', [CertificateController::class, 'store'])
+            ->middleware('permission.route:students.certificate.create')->name('students.certificates.store');
+        Route::get('certificates/{certificate}', [CertificateController::class, 'show'])
+            ->middleware('permission.route:students.certificate.get')->name('certificates.show');
+        Route::put('certificates/{certificate}', [CertificateController::class, 'update'])
+            ->middleware('permission.route:students.certificate.create')->name('certificates.update');
 
         Route::get('guardians', [GuardianController::class, 'index'])
             ->middleware('permission.route:guardian.index')->name('guardians.index');

@@ -27,4 +27,25 @@ export const studentRoutes: RouteRecordRaw[] = [
     props: (route) => ({ id: Number(route.params.id) }),
     meta: { title: 'Edit student', permission: 'students.edit', navName: 'students' },
   },
+  {
+    path: 'students/:id(\\d+)/certificates/new',
+    name: 'certificate-new',
+    component: () => import('./pages/CertificatePage.vue'),
+    props: (route) => ({ studentId: Number(route.params.id) }),
+    meta: { title: 'New certificate', permission: 'students.certificate.create', navName: 'students' },
+  },
+  {
+    path: 'certificates/:certificateId(\\d+)',
+    name: 'certificate',
+    component: () => import('./pages/CertificatePage.vue'),
+    props: (route) => ({ certificateId: Number(route.params.certificateId) }),
+    meta: { title: 'Certificate', permission: 'students.certificate.get', navName: 'students' },
+  },
+  {
+    path: 'students/:id(\\d+)/interview',
+    name: 'student-interview',
+    component: () => import('./pages/ParentInterviewPage.vue'),
+    props: (route) => ({ studentId: Number(route.params.id) }),
+    meta: { title: 'Parent interview', permission: 'students.interview.get', navName: 'students' },
+  },
 ]

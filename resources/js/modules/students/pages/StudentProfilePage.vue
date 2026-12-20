@@ -215,16 +215,16 @@ function onLeft(updated: StudentProfile): void {
                   <ul v-if="student.certificates.length" class="grid gap-1.5 text-sm">
                     <li v-for="certificate in student.certificates" :key="certificate.id" class="flex items-center justify-between gap-2">
                       <span class="truncate">{{ certificate.title }}</span>
-                      <a v-if="auth.can('students.certificate.create')" :href="classic.certificate(certificate.id)" class="shrink-0 text-primary hover:underline">Open</a>
+                      <RouterLink :to="{ name: 'certificate', params: { certificateId: certificate.id } }" class="shrink-0 text-primary hover:underline">Open</RouterLink>
                     </li>
                   </ul>
                   <p v-else class="text-sm text-muted-foreground">None yet.</p>
-                  <Button v-if="auth.can('students.certificate.create')" as="a" :href="classic.newCertificate(student.id)" variant="ghost" size="sm" class="mt-2 -ml-3"><Plus aria-hidden="true" />New certificate</Button>
+                  <Button v-if="auth.can('students.certificate.create')" as-child variant="ghost" size="sm" class="mt-2 -ml-3"><RouterLink :to="{ name: 'certificate-new', params: { id: student.id } }"><Plus aria-hidden="true" />New certificate</RouterLink></Button>
                 </div>
-                <div v-if="auth.can(['students.interview.get', 'students.interview.update.create'])" class="border-t pt-4">
-                  <a :href="classic.interview(student.id)" class="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                <div v-if="auth.can('students.interview.get')" class="border-t pt-4">
+                  <RouterLink :to="{ name: 'student-interview', params: { id: student.id } }" class="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                     <MessagesSquare class="size-4" aria-hidden="true" />{{ student.has_parent_interview ? 'Parent interview' : 'Record the parent interview' }}
-                  </a>
+                  </RouterLink>
                 </div>
               </CardContent>
             </Card>

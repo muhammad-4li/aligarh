@@ -1,7 +1,9 @@
 import { http, listQuery } from '@/lib/http'
 import type { ListParams, Paginated } from '@/types/api'
 import type { ApiResource } from '@/types/api'
-import type { AdmissionInfo, StudentInput, StudentInvoice, StudentListItem, StudentProfile } from './types'
+import type {
+  AdmissionInfo, Certificate, CertificateTemplate, ParentInterview, ParentInterviewInput, StudentInput, StudentInvoice, StudentListItem, StudentProfile,
+} from './types'
 
 export async function listStudents(params: ListParams): Promise<Paginated<StudentListItem>> {
   const { data } = await http.get<Paginated<StudentListItem>>('/students', { params: listQuery({ ...params }) })
@@ -50,14 +52,41 @@ export async function removePhoto(id: number): Promise<StudentProfile> {
   return data.data
 }
 
+export async function getCertificateTemplates(studentId: number): Promise<CertificateTemplate[]> {
+  const { data } = await http.get<ApiResource<CertificateTemplate[]>>(`/students/${studentId}/certificate-templates`)
+  return data.data
+}
+
+export async function getCertificate(id: number): Promise<Certificate> {
+  const { data } = await http.get<ApiResource<Certificate>>(`/certificates/${id}`)
+  return data.data
+}
+
+export async function addCertificate(studentId: number, payload: { title: string; html: string }): Promise<Certificate> {
+  const { data } = await http.post<ApiResource<Certificate>>(`/students/${studentId}/certificates`, payload)
+  return data.data
+}
+
+export async function updateCertificate(id: number, payload: { title: string; html: string }): Promise<Certificate> {
+  const { data } = await http.put<ApiResource<Certificate>>(`/certificates/${id}`, payload)
+  return data.data
+}
+
+export async function getInterview(studentId: number): Promise<ParentInterview> {
+  const { data } = await http.get<ApiResource<ParentInterview>>(`/students/${studentId}/interview`)
+  return data.data
+}
+
+export async function saveInterview(studentId: number, payload: ParentInterviewInput): Promise<ParentInterview> {
+  const { data } = await http.put<ApiResource<ParentInterview>>(`/students/${studentId}/interview`, payload)
+  return data.data
+}
+
 /** Pages of the classic screens, until each is rebuilt. */
 export const classic = {
   profile: (id: number) => `/students/profile/${id}`,
   idCard: (id: number) => `/students/id-card/${id}`,
   newInvoice: (id: number) => `/fee/create?gr_no=${id}`,
-  interview: (id: number) => `/students/interview/${id}`,
-  newCertificate: (id: number) => `/students/certificate/new?student_id=${id}`,
-  certificate: (id: number) => `/students/certificate/update?certificate_id=${id}`,
   challan: (invoiceId: number) => `/fee/chalan/${invoiceId}`,
   invoice: (invoiceId: number) => `/fee/invoice/${invoiceId}`,
 }
