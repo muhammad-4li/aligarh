@@ -7,7 +7,7 @@ cannot remove anything that is not mapped.
 Status: **covered** = the new UI does it (checked against the Phase 6 tests); **kept** = still needed
 after the cutover or until 7.1; **decision** = waits on Muhammad; **dead** = broken already, safe to delete.
 
-Counts: covered 189, dead 1, decision 5, kept 9 (of 204).
+Counts: covered 190, dead 1, kept 10 (of 201).
 
 | Route name | Method and path | Status | New place / note |
 |---|---|---|---|
@@ -144,10 +144,7 @@ Counts: covered 189, dead 1, decision 5, kept 9 (of 204).
 | `routines.index` | GET `routines` | covered | `/app/timetable` |
 | `routines.print` | GET `routines/print/{class}/{section?}` | covered | `/app/timetable` (Print) |
 | `seatsreport` | GET `seats-report` | covered | `/app/seats` |
-| `smsnotifications.history` | POST `smsnotifications/history` | decision | B38, as above |
-| `smsnotifications.index` | GET `smsnotifications` | decision | B38: the classic SMS screen never sends. Messages (`/app/messages`) replaces it once Muhammad agrees |
-| `smsnotifications.sendbulksms` | POST `smsnotifications/send-bulk` | decision | B38, as above |
-| `smsnotifications.sendsms` | POST `smsnotifications/send` | decision | B38, as above |
+| `smsnotifications.history` | POST `smsnotifications/history` | kept | SMS history print, still linked from the classic settings screen; the new UI shows it in `/app/messages/log`. The classic send screen was retired (D36, B38) |
 | `student-attendance.index` | GET `student-attendance` | covered | `/app/attendance/students` |
 | `student-attendance.make` | GET `student-attendance/make` | covered | `/app/attendance/students` |
 | `student-attendance.make.post` | POST `student-attendance/make` | covered | `/app/attendance/students` |
@@ -194,7 +191,7 @@ Counts: covered 189, dead 1, decision 5, kept 9 (of 204).
 | `user-settings.change.session` | POST `user-settings/changesession` | covered | `/app/account` |
 | `user-settings.index` | GET `user-settings` | covered | `/app/account` |
 | `user-settings.password.update` | POST `user-settings/changepwd` | covered | `/app/account` |
-| `users` | GET `users/login/{id}` | decision | "Log in as user": not in the new UI. The classic one lets anyone with this permission sign in as any user, Developer included (B44). Needs Muhammad's choice |
+| `users` | GET `users/login/{id}` | covered | `/app/users` (Log in as, for roles with `users.login.as`, D36); the classic one no longer reaches the developer account (B44) |
 | `users.create` | POST `users/create` | covered | `/app/users` |
 | `users.edit` | GET `users/edit/{id}` | covered | `/app/users` |
 | `users.index` | GET `users` | covered | `/app/users` |

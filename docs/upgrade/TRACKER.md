@@ -224,13 +224,13 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | B35 | A new admission in the new UI started with empty fees instead of the school's default fees, as the classic form does | New UI admission form | ✅ new UI (6.9d) |
 | B36 | The Notifications menu item needed a permission that does not exist, so nobody saw it in the new layout | New UI menu | ✅ new UI (6.12) |
 | B37 | Messages to a class also went to the families of students who had left | Legacy messages | ✅ new UI (6.12) |
-| B38 | The classic SMS screen never sends: its SMS provider call is switched off in the code and always answers "no recipient left", so every send fails. Sending SMS works through Messages instead (when SMS is on in System settings) | Legacy SMS screen | Open: kept as "SMS (classic)" until Muhammad decides |
+| B38 | The classic SMS screen never sends: its SMS provider call is switched off in the code and always answers "no recipient left", so every send fails. Sending SMS works through Messages instead (when SMS is on in System settings) | Legacy SMS screen | ✅ retired (D36): send screen, its routes and menu links removed; SMS goes out through Messages |
 | B39 | The classic user and role screens let anyone who could edit them give the Developer role or copy permissions to every role, because only the page hid those choices | Legacy users and roles | ✅ new UI (6.13b) |
 | B40 | The permission seeders turned the new print pages (`print.*` routes) into permissions of their own, so they were given to the Developer and Admin roles and would have shown up as extra permissions. They now skip `print.*` like `spa.*`; the update seeder removes any already made | Seeders (this branch only) | ✅ 6.13c |
 | B41 | Any signed-in guardian could read any student's attendance, fees, exams, quizzes, profile and photo, and any family's list of children, by changing the id in the request | Guardian app API (also on master) | ✅ 6.14 (this branch); master needs its own fix |
 | B42 | Guardian app errors: the student profile failed with a server error for a child with no invoice or no attendance yet, photos never loaded on Linux (a Windows path was built), sign-out asked for a `token` field, and the home screen failed when a photo file was missing | Guardian app API | ✅ 6.14 |
 | B43 | TMS: `type` was checked with an unanchored pattern, so a value like `xstudentx` reached the database and caused a server error; one unreadable item in an offline sync failed the whole sync | TMS API | ✅ 6.14 |
-| B44 | "Log in as user" on the classic users screen lets anyone with that permission (Admin by default) sign in as any user, the developer account included, with no way back and no record | Legacy users screen (also on master) | Open: not in the new UI; waits on Muhammad |
+| B44 | "Log in as user" on the classic users screen lets anyone with that permission (Admin by default) sign in as any user, the developer account included, with no way back and no record | Legacy users screen (also on master) | ✅ this branch: the classic link no longer reaches the developer account; "Log in as" in the new UI for roles with `users.login.as`, with a way back (D36) |
 | B45 | The school logo never showed: it is saved on the public disk but the logo address read the private disk, so it always answered 404 (old printouts fell back to the stock logo; the new UI showed none) | Logo route (also on master) | ✅ 7.0 (this branch) |
 | B26 | The new list and profile showed Edit only for `students.edit.post`, which is not on the list of permissions a school can use, so Edit was hidden | SPA (6.4a/b) | ✅ 6.4c |
 
@@ -238,9 +238,9 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 
 | Part | Work | Status |
 |---|---|---|
-| 7.0 | Before removing anything: list every legacy route and view, map each to its new page and test (D14), build what is missing, then remove only the screens that are covered. Map: `docs/upgrade/LEGACY_MAP.md` (204 routes: 189 covered, 9 kept, 1 dead, 5 waiting on Muhammad: classic SMS (B38) and "log in as user" (B44)); `LegacyRouteMapTest` keeps it complete | ✱ map done, 2 decisions open |
-| 7.1 | SPA becomes the default (`/` → `/app`), legacy routes redirect | ⬜ |
-| 7.2 | Delete legacy admin views, `public/src` (Vue 2, jQuery, font-awesome), `resources/assets`, `public/css/tailwind.css`, yajra datatables | ⬜ |
+| 7.0 | Before removing anything: list every legacy route and view, map each to its new page and test (D14), build what is missing, then remove only the screens that are covered. Map: `docs/upgrade/LEGACY_MAP.md` (201 routes: 190 covered, 10 kept, 1 dead); `LegacyRouteMapTest` keeps it complete. Built the one missing piece ("Log in as", D36) and retired the classic SMS screen (B38) | ✅ |
+| 7.1 | SPA becomes the default (`/` → `/app`), legacy routes redirect | ⬜ after Muhammad has tried the new UI (D36) |
+| 7.2 | Delete legacy admin views, `public/src` (Vue 2, jQuery, font-awesome), `resources/assets`, `public/css/tailwind.css`, yajra datatables | ⬜ after Muhammad has tried the new UI (D36) |
 | 7.3 | Performance pass (bundle size, N+1 queries, indexes) and accessibility audit. Done: 16 indexes on the busiest school tables (students, invoices, attendance, results; migration skips any a school already has), seats report from 9 queries per section to 9 in all, grey text contrast raised to WCAG AA, reduced-motion support. Bundle checked: chart.js only on the dashboard and already trimmed | ✅ |
 | 7.4 | Update `readme.md`, `.github/copilot-instructions.md`, deploy guide (PHP 8.4, `npm run build`, migrations for all tenants, cache clear) | ⬜ |
 
@@ -290,3 +290,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 6.14 | Guardian and TMS APIs tested end to end and fixed; mobile API document rewritten as spec attributes. D35, B41 to B43. |
 | 2026-12-21 | 7.0 | Map of every old route to the new UI (`LEGACY_MAP.md`) with a test; logo fix. B44, B45. |
 | 2026-12-21 | 7.3 | Indexes migration, faster seats report, contrast and reduced motion. D36. |
+| 2026-12-21 | 7.0 | "Log in as" in the new UI (`users.login.as`, way back via the bar at the top); classic SMS screen retired. B38, B44. |

@@ -3,6 +3,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import ActingForBar from '@/components/app/ActingForBar.vue'
+import { confirmState, settleConfirm } from '@/composables/useConfirm'
 import { useAuthStore } from '@/stores/auth'
 import * as api from '../api'
 import RoleFormPage from '../pages/RoleFormPage.vue'
@@ -79,5 +81,38 @@ describe('Users and roles', () => {
     await flushPromises()
     expect(save).toHaveBeenCalledWith(3, { permissions: ['vendors.edit'] })
     wrapper.unmount()
+  })
+
+  it('logs in as another user after asking, and the bar brings them back', async () => {
+    vi.spyOn(api, 'listUsers').mockResolvedValue({
+      data: [{ id: 3, name: 'ayesha', email: 'ayesha@demo.test', type: 'teacher', person: { id: 1, name: 'Ayesha Siddiqui' }, role: { id: 4, name: 'Teacher' }, active: true, allow_session: [1] }],
+      meta: { current_page: 1, last_page: 1, per_page: 25, total: 1, from: 1, to: 1, path: '' }, links: { first: null, last: null, prev: null, next: null },
+    })
+    const loginAs = vi.spyOn(api, 'loginAs').mockResolvedValue()
+    const back = vi.spyOn(api, 'backToMyAccount').mockResolvedValue()
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    const router = await setup(['users.index', 'users.login.as'])
+    const wrapper = mount(UsersPage, { global: { plugins: [router, createHead()] }, attachTo: document.body })
+    await flushPromises()
+
+    await wrapper.find('button[aria-label="Log in as ayesha"]').trigger('click')
+    await flushPromises()
+    expect(confirmState.title).toBe('Log in as ayesha?')
+    settleConfirm(true)
+    await flushPromises()
+    expect(loginAs).toHaveBeenCalledWith(3)
+    expect(assign).toHaveBeenCalledWith('/app/')
+    wrapper.unmount()
+
+    useAuthStore().me = { ...useAuthStore().me!, user: { id: 3, name: 'ayesha', email: 'ayesha@demo.test', type: 'teacher', is_developer: false }, acting_for: { id: 1, name: 'admin' } }
+    const bar = mount(ActingForBar, { attachTo: document.body })
+    expect(bar.text()).toContain('You are working as ayesha, logged in by admin.')
+    await bar.find('button').trigger('click')
+    await flushPromises()
+    expect(back).toHaveBeenCalled()
+    expect(assign).toHaveBeenCalledWith('/app/users')
+    bar.unmount()
+    vi.unstubAllGlobals()
   })
 })

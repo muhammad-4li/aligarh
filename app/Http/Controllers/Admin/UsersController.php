@@ -177,7 +177,8 @@ class UsersController extends Controller
 
   public function loginAsUser($id)
   {
-    $user = User::findOrfail($id);
+    // B44: only switched-on staff sign-ins, never the developer account (the new UI has the full version, D36).
+    $user = User::query()->notDeveloper()->staff()->where('active', 1)->findOrFail($id);
     Auth::login($user);
     return redirect('/');
   }

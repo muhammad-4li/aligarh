@@ -286,7 +286,12 @@ return [
             'users.update.update_password' => [
                 'label' => 'Update Password (User Update)',
                 'dependencies' => ['users.index', 'users.edit']
-            ]
+            ],
+            // D36: act as another staff user (never the developer account) and come back.
+            'users.login.as' => [
+                'label' => 'Log in as another user',
+                'dependencies' => ['users.index']
+            ],
         ],
 
         'Roles' => [
@@ -792,9 +797,7 @@ return [
         ],
 
         'SMS Notifications' => [
-            'smsnotifications.index' => 'SMS View',
-            'smsnotifications.sendsms' => 'Send SMS',
-            'smsnotifications.sendbulksms' => 'Send Bulk SMS',
+            // The classic SMS screen is retired (D36, B38): it never sent. Messages replaces it.
             'smsnotifications.history' => 'SMS History',
         ],
 
@@ -848,6 +851,9 @@ return [
 
         //update Users password
         'users.update.update_password',
+
+        // Log in as another user (new UI, D36)
+        'users.login.as',
 
         //class
         'students.class_edit',

@@ -202,12 +202,6 @@
                     </ul>
                 </li>
             @endcanany
-            @can('smsnotifications.index')
-            <li class="{{ isActiveRoute('smsnotifications.*') }}">
-                <a href="{{ route('smsnotifications.index') }}" data-root="sms"><i class="fa fa-paper-plane"></i>
-                    <span class="nav-label">SMS Notifications</span></a>
-            </li>
-            @endcan
             @canany(['msg-notifications.send', 'msg-notifications.msg.log'])
                 <li class="{{ isActiveRoute(['msg-notifications.index', 'msg-notifications.msg.log']) }}">
                     <a data-root="msg-notifications"><i class="fa fa-comment"></i> <span class="nav-label">SMS Notifications</span><span

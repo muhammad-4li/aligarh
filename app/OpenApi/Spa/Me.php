@@ -25,4 +25,8 @@ class Me
     /** Permission names (legacy route names) the user can use in this school. */
     #[OA\Schema(type: 'array', items: new OA\Schema(type: 'string'), example: ['dashboard', 'students.index'])]
     public array $permissions;
+
+    /** Set while someone with "log in as" is acting as this user: the person to go back to. */
+    #[OA\Schema(type: 'object', nullable: true, required: ['id', 'name'], properties: ['id' => new OA\Schema(type: 'integer'), 'name' => new OA\Schema(type: 'string')])]
+    public ?array $acting_for;
 }

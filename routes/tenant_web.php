@@ -322,9 +322,7 @@ Route::group(['middleware' => ['auth', 'auth.active', 'route_has_permission']], 
     });
 
     Route::prefix('smsnotifications')->name('smsnotifications')->group(function(){
-        Route::get('/', [SmsController::class, 'Index'])->name('.index');
-        Route::post('/send', [SmsController::class, 'SendSms'])->name('.sendsms');
-        Route::post('/send-bulk', [SmsController::class, 'SendBulkSms'])->name('.sendbulksms');
+        // The send screen is retired (D36, B38); the SMS history print stays.
         Route::post('/history', [SmsController::class, 'History'])->name('.history');
     });
 

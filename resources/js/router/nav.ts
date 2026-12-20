@@ -82,7 +82,6 @@ export const navigation: NavGroup[] = [
       { label: 'Notice board', icon: Megaphone, permission: 'noticeboard.index', to: { name: 'notices' } },
       { label: 'Messages', icon: MessageSquare, permission: 'msg-notifications.index', to: { name: 'messages' } },
       { label: 'Message log', icon: History, permission: ['msg-notifications.msg.log', 'smsnotifications.history'], to: { name: 'message-log' } },
-      { label: 'SMS (classic)', icon: MessageSquare, permission: 'smsnotifications.index', legacy: '/smsnotifications' },
       // Everyone has their own notifications (the classic page needed no permission either).
       { label: 'Notifications', icon: Bell, permission: [], to: { name: 'notifications' } },
     ],

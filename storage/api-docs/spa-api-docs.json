@@ -480,6 +480,74 @@
                 }
             }
         },
+        "/users/{id}/login-as": {
+            "post": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "Sign in as another staff user",
+                "description": "Needs `users.login.as`. The developer account, switched-off sign-ins and your own cannot be used.",
+                "operationId": "loginAsUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Now signed in as that user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/me/back": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Stop acting as another user and return to your own account",
+                "operationId": "backToMyAccount",
+                "responses": {
+                    "200": {
+                        "description": "Back in your own account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/roles": {
             "get": {
                 "tags": [
@@ -9768,6 +9836,23 @@
                         "example": [
                             "dashboard",
                             "students.index"
+                        ]
+                    },
+                    "acting_for": {
+                        "type": "object",
+                        "description": "Set while someone with \"log in as\" is acting as this user: the person to go back to.",
+                        "nullable": true,
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
                         ]
                     }
                 },

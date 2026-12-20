@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppSidebar from '@/components/app/AppSidebar.vue'
+import ActingForBar from '@/components/app/ActingForBar.vue'
 import AppTopbar from '@/components/app/AppTopbar.vue'
 import CommandPalette from '@/components/app/CommandPalette.vue'
 import Sheet from '@/components/ui/Sheet.vue'
@@ -34,6 +35,7 @@ watch(() => route.fullPath, () => (ui.mobileNavOpen = false))
     </Sheet>
 
     <div class="flex min-w-0 flex-1 flex-col">
+      <ActingForBar />
       <AppTopbar class="print:hidden" @search="searchOpen = true" />
       <main id="main" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 focus:outline-none lg:px-8 lg:py-8 print:max-w-none print:p-0">
         <RouterView v-slot="{ Component }">

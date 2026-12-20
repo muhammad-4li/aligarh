@@ -54,6 +54,8 @@ export interface Me {
   academic_session: AcademicSession | null
   academic_sessions: AcademicSession[]
   permissions: string[]
+  /** Set while someone with "log in as" is acting as this user: who to go back to. */
+  acting_for?: { id: number; name: string } | null
 }
 
 export interface Message {

@@ -86,3 +86,12 @@ export async function saveModuleSettings(permissions: string[]): Promise<ModuleS
   const { data } = await http.put<ApiResource<ModuleSettings>>('/settings/modules', { permissions })
   return data.data
 }
+
+/** Sign in as another staff user. The page reloads afterwards so every screen starts as that user. */
+export async function loginAs(id: number): Promise<void> {
+  await http.post(`/users/${id}/login-as`)
+}
+
+export async function backToMyAccount(): Promise<void> {
+  await http.post('/me/back')
+}

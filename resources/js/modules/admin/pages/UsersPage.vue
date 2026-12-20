@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { Pencil, Plus } from '@lucide/vue'
+import { LogIn, Pencil, Plus } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
+import { toast } from 'vue-sonner'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { Badge, Button, Select } from '@/components/ui'
+import { useConfirm } from '@/composables/useConfirm'
 import { useTable } from '@/composables/useTable'
+import { toApiError } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth'
-import { getUserOptions, listUsers } from '../api'
+import { getUserOptions, listUsers, loginAs } from '../api'
 import UserFormDialog from '../components/UserFormDialog.vue'
 import type { StaffUser, StaffUserOptions } from '../types'
 
@@ -40,6 +43,26 @@ function openForm(user: StaffUser | null): void {
 function onSaved(): void {
   void table.load()
   void loadOptions()
+}
+
+/** "Log in as" (D36): work as that user until "Back to my account" in the bar at the top. */
+const confirm = useConfirm()
+const switching = ref(false)
+async function loginAsUser(user: StaffUser): Promise<void> {
+  const ok = await confirm({
+    title: `Log in as ${user.name}?`,
+    description: `You will see and do only what ${user.name} can, and anything you change is saved as their work. Use "Back to my account" at the top to return.`,
+    confirmLabel: `Log in as ${user.name}`,
+  })
+  if (!ok) return
+  switching.value = true
+  try {
+    await loginAs(user.id)
+    window.location.assign('/app/')
+  } catch (failure) {
+    toast.error(toApiError(failure).message)
+    switching.value = false
+  }
 }
 
 const columns: Column[] = [
@@ -98,6 +121,10 @@ const total = computed(() => table.meta.value?.total)
       <template #cell-sessions="{ row }">{{ row.allow_session.map(sessionTitle).join(', ') }}</template>
       <template #cell-active="{ row }"><Badge :tone="row.active ? 'success' : 'neutral'">{{ row.active ? 'Can sign in' : 'Switched off' }}</Badge></template>
       <template #cell-actions="{ row }">
+        <Button
+          v-if="auth.can('users.login.as') && row.active && row.id !== auth.user?.id && !auth.me?.acting_for"
+          variant="ghost" size="icon-sm" :aria-label="`Log in as ${row.name}`" :disabled="switching" @click="loginAsUser(row)"
+        ><LogIn aria-hidden="true" /></Button>
         <Button v-if="auth.can('users.edit')" variant="ghost" size="icon-sm" :aria-label="`Edit ${row.name}`" @click="openForm(row)"><Pencil aria-hidden="true" /></Button>
       </template>
     </DataTable>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Spa\Print\ReportPrintController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
 use App\Http\Controllers\Spa\V1\Admin\RoleController;
 use App\Http\Controllers\Spa\V1\Admin\SettingsController;
+use App\Http\Controllers\Spa\V1\Admin\LoginAsController;
 use App\Http\Controllers\Spa\V1\Admin\UserController;
 use App\Http\Controllers\Spa\V1\Communication\MessageController;
 use App\Http\Controllers\Spa\V1\Communication\MessageLogController;
@@ -106,6 +107,8 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
         Route::get('me', [MeController::class, 'show'])->name('me.show');
+        // Back from "log in as" (D36): allowed only while the session remembers the original user.
+        Route::post('me/back', [LoginAsController::class, 'back'])->name('me.back');
         // Same permissions as the legacy user settings screen.
         Route::put('me/academic-session', [MeController::class, 'updateAcademicSession'])
             ->middleware('permission.route:user-settings.change.session')->name('me.academic-session');
@@ -381,6 +384,7 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('users/options', [UserController::class, 'options'])->middleware('permission.route:users.create,users.edit')->name('users.options');
         Route::post('users', [UserController::class, 'store'])->middleware('permission.route:users.create')->name('users.store');
         Route::put('users/{id}', [UserController::class, 'update'])->whereNumber('id')->middleware('permission.route:users.edit')->name('users.update');
+        Route::post('users/{id}/login-as', [LoginAsController::class, 'store'])->whereNumber('id')->middleware('permission.route:users.login.as')->name('users.login-as');
         Route::get('roles', [RoleController::class, 'index'])->middleware('permission.route:roles.index')->name('roles.index');
         Route::get('roles/permissions', [RoleController::class, 'catalogue'])->middleware('permission.route:roles.create,roles.edit')->name('roles.permissions');
         Route::get('roles/{id}', [RoleController::class, 'show'])->whereNumber('id')->middleware('permission.route:roles.index')->name('roles.show');
