@@ -468,7 +468,37 @@ class PermissionDependencyService
             return true;
         }
         
-        $allowedPermissions = $this->getTenantAllowedPermissions();
-        return in_array($permissionName, $allowedPermissions);
+        return in_array($permissionName, $this->getTenantAllowedPermissionsWithDependencies(), true);
+    }
+
+    /**
+     * Expanded lists, by the allowed list they came from.
+     *
+     * @var array
+     */
+    private $expandedCache = [];
+
+    /**
+     * The school's allowed permissions plus everything they depend on. A dependency is a part of the
+     * allowed action (saving an edit, printing a card, storing an invoice), so a school that has
+     * "Students Edit" may also use "students.edit.post". Without this, those routes were refused to
+     * everyone but developers.
+     *
+     * @return array
+     */
+    public function getTenantAllowedPermissionsWithDependencies(): array
+    {
+        $allowed = $this->getTenantAllowedPermissions();
+        $key = md5(implode('|', $allowed));
+
+        if (! isset($this->expandedCache[$key])) {
+            $expanded = $allowed;
+            foreach ($allowed as $permission) {
+                $expanded = array_merge($expanded, $this->getAllDependencies($permission));
+            }
+            $this->expandedCache[$key] = array_values(array_unique($expanded));
+        }
+
+        return $this->expandedCache[$key];
     }
 }

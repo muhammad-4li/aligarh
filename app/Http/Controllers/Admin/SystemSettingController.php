@@ -354,7 +354,8 @@ class SystemSettingController extends Controller
 	 */
 	protected function syncRolePermissionsWithTenantAllowed()
 	{
-		$allowedPermissions = $this->depService->getTenantAllowedPermissions();
+		// Keep the parts of allowed permissions (e.g. students.edit.post) on roles too.
+		$allowedPermissions = $this->depService->getTenantAllowedPermissionsWithDependencies();
 		
 		// Get all roles except Developer
 		$roles = Role::where('name', '!=', 'Developer')->get();
