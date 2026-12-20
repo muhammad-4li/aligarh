@@ -16,7 +16,7 @@ const s = props.student
       <Button variant="ghost" size="icon-sm" :aria-label="`Actions for ${student.name}`"><EllipsisVertical aria-hidden="true" /></Button>
     </template>
     <DropdownMenuItem v-if="auth.can('students.profile')" as-child>
-      <a :href="classic.profile(s.id)"><UserRound aria-hidden="true" />Profile</a>
+      <RouterLink :to="{ name: 'student', params: { id: s.id } }"><UserRound aria-hidden="true" />Profile</RouterLink>
     </DropdownMenuItem>
     <DropdownMenuItem v-if="auth.can('students.edit.post')" as-child>
       <a :href="classic.edit(s.id)"><Pencil aria-hidden="true" />Edit details</a>

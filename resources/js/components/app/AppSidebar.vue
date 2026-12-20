@@ -19,7 +19,7 @@ const groups = computed(() => visibleNavigation((rule) => auth.can(rule)))
 function isActive(item: NavItem): boolean {
   if (!item.to || typeof item.to !== 'object' || !('name' in item.to) || !item.to.name) return false
   const name = item.to.name
-  return route.matched.some((record) => record.name === name)
+  return route.meta.navName === name || route.matched.some((record) => record.name === name)
 }
 
 const itemClass = (active: boolean) =>

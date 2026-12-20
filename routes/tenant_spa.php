@@ -46,5 +46,11 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:students.index')->name('students.index');
         Route::get('students/{student}/photo', [StudentController::class, 'photo'])
             ->middleware('permission.route:students.index')->name('students.photo');
+        Route::get('students/{student}', [StudentController::class, 'show'])
+            ->middleware('permission.route:students.profile')->name('students.show');
+        Route::post('students/{student}/leave', [StudentController::class, 'leave'])
+            ->middleware('permission.route:students.leave')->name('students.leave');
+        Route::get('students/{student}/invoices', [StudentController::class, 'invoices'])
+            ->middleware('permission.route:fee.index')->name('students.invoices');
     });
 });

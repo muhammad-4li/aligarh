@@ -32,7 +32,7 @@ async function mountPage(permissions: string[]) {
     academic_sessions: [],
     permissions,
   }
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/students', component: StudentListPage }] })
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/students', component: StudentListPage }, { path: '/students/:id', name: 'student', component: { template: '<p />' } }] })
   await router.push('/students')
   const wrapper = mount(StudentListPage, { global: { plugins: [router] } })
   await flushPromises()
@@ -53,7 +53,7 @@ describe('StudentListPage', () => {
     expect(text).toContain('Class 1 · A')
     expect(text).toContain('Unpaid')
     expect(text).toContain('1 studying in session 2025-2026')
-    expect(wrapper.find('a[href="/students/profile/1"]').exists()).toBe(true)
+    expect(wrapper.find('a[href="/students/1"]').exists()).toBe(true)
   })
 
   it('leaves out fees, cards and admitting when the role lacks them', async () => {
@@ -64,7 +64,7 @@ describe('StudentListPage', () => {
     expect(text).not.toContain('Unpaid')
     expect(text).not.toContain('Admit a student')
     expect(wrapper.find('[aria-label="Show as cards"]').exists()).toBe(false)
-    expect(wrapper.find('a[href="/students/profile/1"]').exists()).toBe(false)
+    expect(wrapper.find('a[href="/students/1"]').exists()).toBe(false)
   })
 
   it('asks the server for studying students sorted by name', async () => {

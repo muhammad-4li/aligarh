@@ -24,7 +24,7 @@ watch(() => route.fullPath, () => (ui.mobileNavOpen = false))
     >Skip to content</a>
 
     <aside
-      :class="cn('sticky top-0 hidden h-dvh shrink-0 transition-[width] duration-200 lg:block', ui.sidebarCollapsed ? 'w-[4.25rem]' : 'w-64')"
+      :class="cn('sticky top-0 hidden h-dvh shrink-0 transition-[width] duration-200 lg:block print:hidden', ui.sidebarCollapsed ? 'w-[4.25rem]' : 'w-64')"
     >
       <AppSidebar :collapsed="ui.sidebarCollapsed" />
     </aside>
@@ -34,8 +34,8 @@ watch(() => route.fullPath, () => (ui.mobileNavOpen = false))
     </Sheet>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <AppTopbar @search="searchOpen = true" />
-      <main id="main" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 focus:outline-none lg:px-8 lg:py-8">
+      <AppTopbar class="print:hidden" @search="searchOpen = true" />
+      <main id="main" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 focus:outline-none lg:px-8 lg:py-8 print:max-w-none print:p-0">
         <RouterView v-slot="{ Component }">
           <Transition
             mode="out-in"

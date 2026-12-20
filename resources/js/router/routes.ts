@@ -12,6 +12,8 @@ declare module 'vue-router' {
     public?: boolean
     /** Permission (legacy route name), or any of several. */
     permission?: string | string[]
+    /** Menu item to highlight on a page that is not in the menu itself (a student's profile → Students). */
+    navName?: string
   }
 }
 

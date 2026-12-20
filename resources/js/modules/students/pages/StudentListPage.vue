@@ -121,7 +121,7 @@ const total = computed(() => table.meta.value?.total)
           <div class="flex items-center gap-3">
             <StudentAvatar :name="row.name" :photo-url="row.photo_url" />
             <div class="min-w-0">
-              <a v-if="auth.can('students.profile')" :href="classic.profile(row.id)" class="block truncate font-medium hover:underline">{{ row.name }}</a>
+              <RouterLink v-if="auth.can('students.profile')" :to="{ name: 'student', params: { id: row.id } }" class="block truncate font-medium hover:underline">{{ row.name }}</RouterLink>
               <span v-else class="block truncate font-medium">{{ row.name }}</span>
               <span class="flex items-center gap-2 text-xs text-muted-foreground">
                 {{ row.gr_no }}

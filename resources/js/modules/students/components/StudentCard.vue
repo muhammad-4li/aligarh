@@ -3,7 +3,6 @@ import { Card } from '@/components/ui'
 import Badge from '@/components/ui/Badge.vue'
 import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
-import { classic } from '../api'
 import type { StudentListItem } from '../types'
 import FeeStatusBadge from './FeeStatusBadge.vue'
 import StudentActions from './StudentActions.vue'
@@ -18,7 +17,7 @@ const auth = useAuthStore()
     <div class="flex items-start gap-3 p-4">
       <StudentAvatar :name="student.name" :photo-url="student.photo_url" class="size-12" />
       <div class="min-w-0 flex-1">
-        <a v-if="auth.can('students.profile')" :href="classic.profile(student.id)" class="block truncate font-medium hover:underline">{{ student.name }}</a>
+        <RouterLink v-if="auth.can('students.profile')" :to="{ name: 'student', params: { id: student.id } }" class="block truncate font-medium hover:underline">{{ student.name }}</RouterLink>
         <p v-else class="truncate font-medium">{{ student.name }}</p>
         <p class="truncate text-sm text-muted-foreground">{{ student.gr_no }}</p>
       </div>

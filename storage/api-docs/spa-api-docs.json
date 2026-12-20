@@ -522,6 +522,139 @@
                     }
                 }
             }
+        },
+        "/students/{student}": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "A student's profile",
+                "operationId": "showStudent",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentProfileResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "No such student"
+                    }
+                }
+            }
+        },
+        "/students/{student}/leave": {
+            "post": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Record that a student has left the school",
+                "description": "The student stops counting as studying. This cannot be undone here; a returning student is admitted again.",
+                "operationId": "studentLeaves",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "date_of_leaving": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "cause_of_leaving": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 1024
+                                    }
+                                },
+                                "required": [
+                                    "date_of_leaving"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentProfileResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/students/{student}/invoices": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "A student's fee invoices, newest first",
+                "operationId": "studentInvoices",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentInvoicesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -823,6 +956,21 @@
                     "name"
                 ]
             },
+            "IdTitle": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
+                ]
+            },
             "Me": {
                 "type": "object",
                 "description": "What the app needs after sign-in.",
@@ -1015,6 +1163,91 @@
                     "total"
                 ]
             },
+            "StudentInvoice": {
+                "type": "object",
+                "description": "`total` is after discount, without arrears; `net` adds arrears carried from earlier invoices.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "month": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "2025-05"
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "2025-05",
+                            "2025-06"
+                        ]
+                    },
+                    "issued_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "total": {
+                        "$ref": "#/components/schemas/Money"
+                    },
+                    "discount": {
+                        "$ref": "#/components/schemas/Money"
+                    },
+                    "net": {
+                        "$ref": "#/components/schemas/Money"
+                    },
+                    "paid": {
+                        "$ref": "#/components/schemas/Money"
+                    },
+                    "balance": {
+                        "$ref": "#/components/schemas/Money"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "paid",
+                            "partly_paid",
+                            "unpaid"
+                        ]
+                    },
+                    "paid_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "issued_on",
+                    "total",
+                    "net",
+                    "paid",
+                    "balance",
+                    "status"
+                ]
+            },
+            "StudentInvoicesResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StudentInvoice"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "StudentListItem": {
                 "type": "object",
                 "properties": {
@@ -1103,6 +1336,221 @@
                 "required": [
                     "data",
                     "meta"
+                ]
+            },
+            "StudentProfile": {
+                "type": "object",
+                "description": "A student's profile. Dates are YYYY-MM-DD; `fees` is left out for users who cannot see fees.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "father_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "gr_no": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "religion": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "date_of_birth_in_words": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Monday 5th of May 2014"
+                    },
+                    "place_of_birth": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "date_of_admission": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "date_of_enrolled": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "receipt_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_school": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "seeking_class": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "class": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "section": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "date_of_leaving": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "cause_of_leaving": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "photo_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "guardian": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "relation": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "phone": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "email": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "profession": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "siblings": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "gr_no": {
+                                            "type": "string"
+                                        },
+                                        "class": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "active": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "certificates": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdTitle"
+                        }
+                    },
+                    "has_parent_interview": {
+                        "type": "boolean"
+                    },
+                    "fees": {
+                        "type": "object",
+                        "properties": {
+                            "tuition_fee": {
+                                "$ref": "#/components/schemas/Money"
+                            },
+                            "discount": {
+                                "$ref": "#/components/schemas/Money"
+                            },
+                            "monthly_fee": {
+                                "$ref": "#/components/schemas/Money"
+                            },
+                            "late_fee": {
+                                "$ref": "#/components/schemas/Money"
+                            },
+                            "additional": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "amount": {
+                                            "$ref": "#/components/schemas/Money"
+                                        },
+                                        "one_time": {
+                                            "type": "boolean"
+                                        },
+                                        "active": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_no",
+                    "active",
+                    "guardian",
+                    "certificates"
+                ]
+            },
+            "StudentProfileResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/StudentProfile"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "ValidationError": {

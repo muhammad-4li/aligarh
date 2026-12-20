@@ -3,10 +3,16 @@
 namespace App\Http\Controllers\Spa\V1\Students;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Spa\Students\LeaveSchoolRequest;
+use App\Http\Resources\Spa\Students\StudentInvoiceResource;
 use App\Http\Resources\Spa\Students\StudentListResource;
+use App\Http\Resources\Spa\Students\StudentProfileResource;
+use App\Model\InvoiceMaster;
 use App\Model\Classe;
 use App\Model\Student;
+use App\OpenApi\Spa\StudentInvoicesResponse;
 use App\OpenApi\Spa\StudentListResponse;
+use App\OpenApi\Spa\StudentProfileResponse;
 use App\Support\ListQuery;
 use App\Support\Permissions;
 use Illuminate\Http\Request;
@@ -85,5 +91,63 @@ class StudentController extends Controller
             'Content-Type' => Storage::mimeType($student->image_dir) ?: 'image/jpeg',
             'Cache-Control' => 'private, max-age=3600',
         ]);
+    }
+
+    #[OA\Operation\Get(path: '/students/{student}', operationId: 'showStudent', summary: 'A student\'s profile', tags: ['Students'])]
+    #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(StudentProfileResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 404, description: 'No such student')]
+    public function show(Request $request, Student $student): StudentProfileResource
+    {
+        $student->load([
+            'StdClass:id,name',
+            'Section:id,name',
+            'Guardian.Students' => fn ($query) => $query->select('id', 'guardian_id', 'name', 'gr_no', 'class_id', 'active')->with('StdClass:id,name'),
+            'Certificates:id,student_id,title',
+            'ParentInterview:id,student_id',
+            'AdditionalFee',
+        ]);
+
+        return new StudentProfileResource($student, $this->permissions->allows($request->user(), 'fee.index'));
+    }
+
+    #[OA\Operation\Post(path: '/students/{student}/leave', operationId: 'studentLeaves', summary: 'Record that a student has left the school', description: 'The student stops counting as studying. This cannot be undone here; a returning student is admitted again.', tags: ['Students'])]
+    #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
+    #[OA\RequestBody(required: true, content: new OA\MediaType\Json(
+        required: ['date_of_leaving'],
+        properties: [
+            new OA\Property(property: 'date_of_leaving', schema: new OA\Schema(type: 'string', format: 'date')),
+            new OA\Property(property: 'cause_of_leaving', schema: new OA\Schema(type: ['string', 'null'], maxLength: 1024)),
+        ],
+    ))]
+    #[OA\Response(response: 200, description: 'Saved', content: new OA\Schema\Ref(StudentProfileResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
+    public function leave(LeaveSchoolRequest $request, Student $student): StudentProfileResource
+    {
+        $student->forceFill([
+            'date_of_leaving' => $request->input('date_of_leaving'),
+            'cause_of_leaving' => $request->input('cause_of_leaving'),
+            'active' => 0,
+            'updated_by' => $request->user()->id,
+        ])->save();
+
+        return $this->show($request, $student->refresh());
+    }
+
+    #[OA\Operation\Get(path: '/students/{student}/invoices', operationId: 'studentInvoices', summary: 'A student\'s fee invoices, newest first', tags: ['Students'])]
+    #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(StudentInvoicesResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    public function invoices(Student $student): AnonymousResourceCollection
+    {
+        $invoices = InvoiceMaster::query()
+            ->where('student_id', $student->id)
+            ->with('InvoiceMonths')
+            ->orderByDesc('id')
+            ->get();
+
+        return StudentInvoiceResource::collection($invoices);
     }
 }

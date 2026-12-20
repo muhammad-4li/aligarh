@@ -21,6 +21,7 @@ Update this file in the same commit as the work it describes.
 | D12 | Side by side | Menu items of modules not rebuilt yet open the classic screens (same sign-in); Phase 6 switches each item to its new page. The classic Tailwind 2 CSS (`public/css/tailwind.css`) is kept as built and no longer rebuilt | 2026-12-21 |
 | D13 | Forms | vee-validate 4 with a small zod 4 adapter in `lib/form.ts` (the official `@vee-validate/zod` supports zod 3 only); server 422 messages show under the same fields | 2026-12-21 |
 | D14 | Removing old screens (Phase 7) | Muhammad: an old screen is removed only after its new screen exists, does everything the old one did, and is tested. Any old screen without a new one is built first, then removed. Checked screen by screen with the list in 7.0 | 2026-12-21 |
+| D15 | GR number | Muhammad: set once at admission (class prefix + section + the number typed, as today) and kept when the class or section changes later; duplicates are refused on the full GR number | 2026-12-21 |
 | D10 | Mobile API docs | The Guardian and TMS docs (old `@OA` comments) are rewritten as spec attributes when those APIs are upgraded in Phase 6 (6.14); until then the committed `api-docs.json` is served | 2026-12-20 |
 | Q1 | Can the live server run PHP 8.4? | Yes. VPS with Docker; PHP and Laravel can be upgraded | 2026-12-20 |
 | Q2 | Are the Guardian and TMS mobile apps in use? | Needed, but not in use today. Upgrade them with the rest; the API contract may be improved (no live clients to break) | 2026-12-20 |
@@ -152,7 +153,8 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.3 | Academic setup: classes, sections, subjects, academic sessions, exam grades | `classes`, `edit_class`, `sections`, `edit_section`, `subjects`, `edit_subject`, `academic_sessions`, `exam_grades` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4 | Students, guardians, admission enquiries | `students`, `edit_student`, `student_profile(V2)`, `parent_interview`, `student_certificate`, `guardian`, `edit_guardian`, `guardian_profile`, `visitor_students`, `add/edit_visitor_student`, `visitor_student_profile`, ID card | 🟦 | 🟦 | 🟦 | 🟦 |
 | 6.4a | Students list: session students (by academic_session_history), search, class/section/gender/status filters, sort, table and photo cards (`students.grid`), fee status for fee users, photo through the API, class options lookup | | ✅ | ✅ | ✅ | ✅ |
-| 6.4b | Student profile, leaving the school, certificates, parent interview, printable profile | | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4b | Student profile (details, guardian and brothers/sisters, fee breakdown for fee users), recording leaving the school (`students.leave`), fee invoices with challan/invoice links, printable admission form | | ✅ | ✅ | ✅ | ✅ |
+| 6.4b-2 | Certificates editor and parent interview pages (profile links to the classic screens until then) | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4c | Admit and edit a student (needs the GR number decision) | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4d | Guardians | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4e | Admission enquiries (visitors) and turning an enquiry into an admission | | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -204,3 +206,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 5 | Committed (abae443) and pushed. |
 | 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |
 | 2026-12-21 | 6.4a | New students list replaces the classic list and grid; profile, edit and admit still open the classic screens. |
+| 2026-12-21 | 6.4b | New student profile at `/app/students/{id}`: leaving the school, fee invoices and the printable admission form. Certificates, parent interview, edit and admit still open the classic screens. D15 recorded. |
