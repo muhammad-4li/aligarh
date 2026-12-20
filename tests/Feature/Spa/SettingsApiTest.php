@@ -87,6 +87,7 @@ class SettingsApiTest extends TenantTestCase
         $this->post($this->url('settings/logo'), ['logo' => UploadedFile::fake()->image('logo.png', 80, 80)->size(20)], ['Accept' => 'application/json'])
             ->assertOk()->assertJsonPath('data.general.logo_url', fn ($url) => str_contains((string) $url, 'system-setting/logo'));
         Storage::disk('public')->assertExists('logo_demo.png');
+        $this->get($this->tenantUrl('system-setting/logo'))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->deleteJson($this->url('settings/logo'))->assertOk()->assertJsonPath('data.general.logo_url', null);
         Storage::disk('public')->assertMissing('logo_demo.png');
 

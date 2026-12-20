@@ -229,13 +229,15 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | B41 | Any signed-in guardian could read any student's attendance, fees, exams, quizzes, profile and photo, and any family's list of children, by changing the id in the request | Guardian app API (also on master) | ✅ 6.14 (this branch); master needs its own fix |
 | B42 | Guardian app errors: the student profile failed with a server error for a child with no invoice or no attendance yet, photos never loaded on Linux (a Windows path was built), sign-out asked for a `token` field, and the home screen failed when a photo file was missing | Guardian app API | ✅ 6.14 |
 | B43 | TMS: `type` was checked with an unanchored pattern, so a value like `xstudentx` reached the database and caused a server error; one unreadable item in an offline sync failed the whole sync | TMS API | ✅ 6.14 |
+| B44 | "Log in as user" on the classic users screen lets anyone with that permission (Admin by default) sign in as any user, the developer account included, with no way back and no record | Legacy users screen (also on master) | Open: not in the new UI; waits on Muhammad |
+| B45 | The school logo never showed: it is saved on the public disk but the logo address read the private disk, so it always answered 404 (old printouts fell back to the stock logo; the new UI showed none) | Logo route (also on master) | ✅ 7.0 (this branch) |
 | B26 | The new list and profile showed Edit only for `students.edit.post`, which is not on the list of permissions a school can use, so Edit was hidden | SPA (6.4a/b) | ✅ 6.4c |
 
 ## Phase 7: Cutover and clean-up
 
 | Part | Work | Status |
 |---|---|---|
-| 7.0 | Before removing anything: list every legacy route and view, map each to its new page and test (D14), build what is missing, then remove only the screens that are covered | ⬜ |
+| 7.0 | Before removing anything: list every legacy route and view, map each to its new page and test (D14), build what is missing, then remove only the screens that are covered. Map: `docs/upgrade/LEGACY_MAP.md` (204 routes: 189 covered, 9 kept, 1 dead, 5 waiting on Muhammad: classic SMS (B38) and "log in as user" (B44)); `LegacyRouteMapTest` keeps it complete | ✱ map done, 2 decisions open |
 | 7.1 | SPA becomes the default (`/` → `/app`), legacy routes redirect | ⬜ |
 | 7.2 | Delete legacy admin views, `public/src` (Vue 2, jQuery, font-awesome), `resources/assets`, `public/css/tailwind.css`, yajra datatables | ⬜ |
 | 7.3 | Performance pass (bundle size, N+1 queries, indexes) and accessibility audit | ⬜ |
@@ -285,3 +287,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 6.13b | Users (`/app/users`) and roles (`/app/roles`) in the new UI; menu items now open them. D33, B39. |
 | 2026-12-21 | 6.13c | System settings (`/app/settings`) in the new UI; the menu item now opens it. D34, B40. |
 | 2026-12-21 | 6.14 | Guardian and TMS APIs tested end to end and fixed; mobile API document rewritten as spec attributes. D35, B41 to B43. |
+| 2026-12-21 | 7.0 | Map of every old route to the new UI (`LEGACY_MAP.md`) with a test; logo fix. B44, B45. |

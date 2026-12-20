@@ -26,12 +26,15 @@ class SystemSettingController extends Controller
 	{
 		$logo = tenancy()->tenant->system_info['general']['logo'] ?? '';
 
-		if (!Storage::exists($logo)) {
+		// Logos are saved on the public disk (SaveImage); this used to read the local disk only,
+		// so the saved logo was never found (B45). Older logos on the local disk still work.
+		$disk = collect(['public', 'local'])->first(fn ($name) => $logo !== '' && Storage::disk($name)->exists($logo));
+		if (!$disk) {
 			abort(404, 'Image not found.');
 		}
-		$image = Storage::get($logo);
-		$mime = Storage::mimeType($logo);
-		return response($image, 200)->header('Content-Type', $mime ?? 'image/jpeg');
+		$image = Storage::disk($disk)->get($logo);
+		$mime = Storage::disk($disk)->mimeType($logo);
+		return response($image, 200)->header('Content-Type', $mime ?: 'image/jpeg');
 	}
 	public function GetSetting()
 	{
