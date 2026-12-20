@@ -480,6 +480,572 @@
                 }
             }
         },
+        "/attendance/employees": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Employees' attendance for one day",
+                "operationId": "employeeAttendanceSheet",
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceSheetResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Employees' attendance for one day",
+                "description": "A status of null removes the mark.",
+                "operationId": "saveEmployeeAttendance",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AttendanceSaveInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved; the day as it now stands",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceSheetResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/attendance/employees/report": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Employees' attendance for a month",
+                "operationId": "employeeAttendanceReport",
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceReportResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/attendance/leaves": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Leave, newest first",
+                "operationId": "listLeaves",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Person's name or the remarks",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[type]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "student",
+                                "teacher",
+                                "employee"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[when]",
+                        "in": "query",
+                        "description": "current: covers today; upcoming: starts after today; past: ended before today",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "current",
+                                "upcoming",
+                                "past"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "from_date",
+                                "-from_date"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Add a leave",
+                "operationId": "addLeave",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeaveInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/attendance/leaves/{id}": {
+            "put": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Change the dates or remarks",
+                "description": "`type` and `person_id` are ignored.",
+                "operationId": "updateLeave",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeaveInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Remove a leave",
+                "description": "Attendance marks in its days stay; they are no longer shown as leave.",
+                "operationId": "deleteLeave",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removed"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/attendance/students": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "A class's attendance for one day",
+                "operationId": "studentAttendanceSheet",
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "class_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "section_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceSheetResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Save a class's attendance for one day",
+                "description": "A status of null removes the mark.",
+                "operationId": "saveStudentAttendance",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AttendanceSaveInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved; the day as it now stands",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceSheetResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/attendance/students/report": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "A class's attendance for a month",
+                "operationId": "studentAttendanceReport",
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    },
+                    {
+                        "name": "class_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "section_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceReportResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/attendance/teachers": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Teachers' attendance for one day",
+                "operationId": "teacherAttendanceSheet",
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceSheetResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Teachers' attendance for one day",
+                "description": "A status of null removes the mark.",
+                "operationId": "saveTeacherAttendance",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AttendanceSaveInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved; the day as it now stands",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceSheetResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/attendance/teachers/report": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Teachers' attendance for a month",
+                "operationId": "teacherAttendanceReport",
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AttendanceReportResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/auth/login": {
             "post": {
                 "tags": [
@@ -1208,6 +1774,54 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/IdNameListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/lookups/students": {
+            "get": {
+                "tags": [
+                    "Lookups"
+                ],
+                "summary": "Students still studying, by name, with GR number and class",
+                "operationId": "studentOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonOptionsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/lookups/employees": {
+            "get": {
+                "tags": [
+                    "Lookups"
+                ],
+                "summary": "Every employee, by name, with their job",
+                "operationId": "employeeOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonOptionsResponse"
                                 }
                             }
                         }
@@ -2807,6 +3421,271 @@
                     "absent"
                 ]
             },
+            "AttendanceLeaveRef": {
+                "type": "object",
+                "description": "The leave someone has on the day.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "from_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "from_date",
+                    "to_date",
+                    "remarks"
+                ]
+            },
+            "AttendanceMark": {
+                "type": "object",
+                "description": "null removes the mark; \"leave\" needs a leave on that day.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "present",
+                            "absent",
+                            "leave"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "status"
+                ]
+            },
+            "AttendancePerson": {
+                "type": "object",
+                "description": "`status` is null when not marked yet. `leave` is the leave they have on that day, if any.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "GR number, subject or job",
+                        "nullable": true
+                    },
+                    "photo_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "present",
+                            "absent",
+                            "leave"
+                        ]
+                    },
+                    "leave": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AttendanceLeaveRef"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "detail",
+                    "photo_url",
+                    "status",
+                    "leave"
+                ]
+            },
+            "AttendanceReport": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string",
+                        "example": "2025-10"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttendanceReportDay"
+                        }
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttendanceReportRow"
+                        }
+                    }
+                },
+                "required": [
+                    "month",
+                    "days",
+                    "people"
+                ]
+            },
+            "AttendanceReportDay": {
+                "type": "object",
+                "properties": {
+                    "day": {
+                        "type": "integer"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "weekend": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "day",
+                    "date",
+                    "weekend"
+                ]
+            },
+            "AttendanceReportResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/AttendanceReport"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "AttendanceReportRow": {
+                "type": "object",
+                "description": "`marks` maps the day of the month to present, absent or leave; unmarked days are left out.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "detail": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "marks": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "enum": [
+                                "present",
+                                "absent",
+                                "leave"
+                            ]
+                        },
+                        "example": {
+                            "1": "present",
+                            "2": "absent"
+                        }
+                    },
+                    "present": {
+                        "type": "integer"
+                    },
+                    "absent": {
+                        "type": "integer"
+                    },
+                    "leave": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "detail",
+                    "marks",
+                    "present",
+                    "absent",
+                    "leave"
+                ]
+            },
+            "AttendanceSaveInput": {
+                "type": "object",
+                "description": "`class_id` (and optionally `section_id`) for students only.",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "class_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "section_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "records": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttendanceMark"
+                        }
+                    }
+                },
+                "required": [
+                    "date",
+                    "records"
+                ]
+            },
+            "AttendanceSheet": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttendancePerson"
+                        }
+                    }
+                },
+                "required": [
+                    "date",
+                    "people"
+                ]
+            },
+            "AttendanceSheetResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/AttendanceSheet"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "Certificate": {
                 "type": "object",
                 "description": "`html` is cleaned: formatting and tables stay, scripts and event attributes are removed.",
@@ -3847,6 +4726,115 @@
                     "parents_living"
                 ]
             },
+            "Leave": {
+                "type": "object",
+                "description": "`days` counts every day from the first to the last, weekends included.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "student",
+                            "teacher",
+                            "employee"
+                        ]
+                    },
+                    "person": {
+                        "$ref": "#/components/schemas/PersonOption"
+                    },
+                    "from_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "person",
+                    "from_date",
+                    "to_date",
+                    "days",
+                    "remarks"
+                ]
+            },
+            "LeaveInput": {
+                "type": "object",
+                "description": "`type` and `person_id` are fixed once the leave is added.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "student",
+                            "teacher",
+                            "employee"
+                        ]
+                    },
+                    "person_id": {
+                        "type": "integer"
+                    },
+                    "from_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "type",
+                    "person_id",
+                    "from_date",
+                    "to_date",
+                    "remarks"
+                ]
+            },
+            "LeaveListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Leave"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "LeaveResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Leave"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "MarkPart": {
                 "type": "object",
                 "properties": {
@@ -4199,6 +5187,41 @@
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/ParentInterview"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PersonOption": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "GR number and class, or job",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "detail"
+                ]
+            },
+            "PersonOptionsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonOption"
+                        }
                     }
                 },
                 "required": [
@@ -5409,6 +6432,10 @@
         {
             "name": "Staff",
             "description": "Teachers and employees"
+        },
+        {
+            "name": "Attendance",
+            "description": "Daily attendance, monthly sheets and leave"
         }
     ]
 }

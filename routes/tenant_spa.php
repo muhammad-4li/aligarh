@@ -6,6 +6,10 @@ use App\Http\Controllers\Spa\V1\Academics\ClassController;
 use App\Http\Controllers\Spa\V1\Academics\GradeController;
 use App\Http\Controllers\Spa\V1\Academics\SectionController;
 use App\Http\Controllers\Spa\V1\Academics\SubjectController;
+use App\Http\Controllers\Spa\V1\Attendance\EmployeeAttendanceController;
+use App\Http\Controllers\Spa\V1\Attendance\LeaveController;
+use App\Http\Controllers\Spa\V1\Attendance\StudentAttendanceController;
+use App\Http\Controllers\Spa\V1\Attendance\TeacherAttendanceController;
 use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
@@ -56,6 +60,8 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         // Like teacher.find in the classic screens, open to every signed-in user.
         Route::get('lookups/teachers', [LookupController::class, 'teachers'])->name('lookups.teachers');
         Route::get('lookups/guardians', [LookupController::class, 'guardians'])->name('lookups.guardians');
+        Route::get('lookups/students', [LookupController::class, 'students'])->name('lookups.students');
+        Route::get('lookups/employees', [LookupController::class, 'employees'])->name('lookups.employees');
 
         Route::get('students', [StudentController::class, 'index'])
             ->middleware('permission.route:students.index')->name('students.index');
@@ -170,5 +176,33 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:employee.edit,employee.add')->name('employees.photo.upload');
         Route::delete('employees/{id}/photo', [EmployeeController::class, 'removePhoto'])->whereNumber('id')
             ->middleware('permission.route:employee.edit')->name('employees.photo.remove');
+
+        // Attendance and leave (6.6). Same permissions as the classic screens.
+        Route::get('attendance/students', [StudentAttendanceController::class, 'sheet'])
+            ->middleware('permission.route:student-attendance.make')->name('attendance.students.sheet');
+        Route::put('attendance/students', [StudentAttendanceController::class, 'save'])
+            ->middleware('permission.route:student-attendance.make')->name('attendance.students.save');
+        Route::get('attendance/students/report', [StudentAttendanceController::class, 'report'])
+            ->middleware('permission.route:student-attendance.report')->name('attendance.students.report');
+        Route::get('attendance/teachers', [TeacherAttendanceController::class, 'sheet'])
+            ->middleware('permission.route:teacher-attendance.make')->name('attendance.teachers.sheet');
+        Route::put('attendance/teachers', [TeacherAttendanceController::class, 'save'])
+            ->middleware('permission.route:teacher-attendance.make')->name('attendance.teachers.save');
+        Route::get('attendance/teachers/report', [TeacherAttendanceController::class, 'report'])
+            ->middleware('permission.route:teacher-attendance.report')->name('attendance.teachers.report');
+        Route::get('attendance/employees', [EmployeeAttendanceController::class, 'sheet'])
+            ->middleware('permission.route:employee-attendance.make')->name('attendance.employees.sheet');
+        Route::put('attendance/employees', [EmployeeAttendanceController::class, 'save'])
+            ->middleware('permission.route:employee-attendance.make')->name('attendance.employees.save');
+        Route::get('attendance/employees/report', [EmployeeAttendanceController::class, 'report'])
+            ->middleware('permission.route:employee-attendance.report')->name('attendance.employees.report');
+        Route::get('attendance/leaves', [LeaveController::class, 'index'])
+            ->middleware('permission.route:attendance-leave.index')->name('attendance.leaves.index');
+        Route::post('attendance/leaves', [LeaveController::class, 'store'])
+            ->middleware('permission.route:attendance-leave.make')->name('attendance.leaves.store');
+        Route::put('attendance/leaves/{id}', [LeaveController::class, 'update'])->whereNumber('id')
+            ->middleware('permission.route:attendance-leave.edit')->name('attendance.leaves.update');
+        Route::delete('attendance/leaves/{id}', [LeaveController::class, 'destroy'])->whereNumber('id')
+            ->middleware('permission.route:attendance-leave.delete')->name('attendance.leaves.destroy');
     });
 });

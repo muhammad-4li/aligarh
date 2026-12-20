@@ -59,4 +59,28 @@ class LookupController extends Controller
     {
         return response()->json(['data' => Teacher::query()->orderBy('name')->get(['id', 'name'])->map(fn ($teacher) => ['id' => $teacher->id, 'name' => $teacher->name])]);
     }
+
+    #[OA\Operation\Get(path: '/lookups/students', operationId: 'studentOptions', summary: 'Students still studying, by name, with GR number and class', tags: ['Lookups'])]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(\App\OpenApi\Spa\PersonOptionsResponse::class))]
+    #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
+    public function students(): JsonResponse
+    {
+        $students = \App\Model\Student::query()->active()->with('StudentClass:id,name')
+            ->orderBy('name')->get(['id', 'name', 'gr_no', 'class_id']);
+
+        return response()->json(['data' => $students->map(fn ($student) => [
+            'id' => $student->id,
+            'name' => $student->name,
+            'detail' => trim(implode(' · ', array_filter([$student->gr_no, $student->StudentClass?->name]))) ?: null,
+        ])]);
+    }
+
+    #[OA\Operation\Get(path: '/lookups/employees', operationId: 'employeeOptions', summary: 'Every employee, by name, with their job', tags: ['Lookups'])]
+    #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(\App\OpenApi\Spa\PersonOptionsResponse::class))]
+    #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
+    public function employees(): JsonResponse
+    {
+        return response()->json(['data' => \App\Model\Employee::query()->notDeveloper()->orderBy('name')->get(['id', 'name', 'role'])
+            ->map(fn ($employee) => ['id' => $employee->id, 'name' => $employee->name, 'detail' => $employee->role ?: null])]);
+    }
 }

@@ -60,10 +60,10 @@ export const navigation: NavGroup[] = [
   {
     label: 'Attendance',
     items: [
-      { label: 'Students', icon: CalendarCheck, permission: 'student-attendance.index', legacy: '/student-attendance' },
-      { label: 'Teachers', icon: UserCheck, permission: 'teacher-attendance.index', legacy: '/teacher-attendance' },
-      { label: 'Employees', icon: UserCheck, permission: 'employee-attendance.index', legacy: '/employee-attendance' },
-      { label: 'Leave', icon: CalendarOff, permission: 'attendance-leave.index', legacy: '/attendance-leave' },
+      { label: 'Students', icon: CalendarCheck, permission: 'student-attendance.index', to: { name: 'attendance-students' } },
+      { label: 'Teachers', icon: UserCheck, permission: 'teacher-attendance.index', to: { name: 'attendance-teachers' } },
+      { label: 'Employees', icon: UserCheck, permission: 'employee-attendance.index', to: { name: 'attendance-employees' } },
+      { label: 'Leave', icon: CalendarOff, permission: 'attendance-leave.index', to: { name: 'attendance-leave' } },
     ],
   },
   {
