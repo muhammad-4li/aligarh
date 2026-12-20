@@ -53,7 +53,7 @@ const quickActions = computed(() =>
   [
     { label: 'Mark attendance', href: '/student-attendance', icon: CalendarCheck, permission: 'student-attendance.index' },
     { label: 'Collect a fee', href: '/fee', icon: Wallet, permission: 'fee.index' },
-    { label: 'Find a student', href: '/students', icon: GraduationCap, permission: 'students.index' },
+    { label: 'Find a student', href: '/app/students', icon: GraduationCap, permission: 'students.index' },
     { label: 'Admission enquiry', href: '/visitors', icon: UserPlus, permission: 'visitors.index' },
   ].filter((action) => auth.can(action.permission)),
 )
@@ -64,7 +64,7 @@ const people = computed(() => {
   if (!counts) return []
   const capacity = counts.student_capacity ? `${counts.students.toLocaleString()} of ${counts.student_capacity.toLocaleString()} seats` : undefined
   return [
-    { label: 'Students', value: counts.students.toLocaleString(), icon: GraduationCap, hint: today?.students.marked ? `${today.students.present} present today` : capacity, href: '/students' },
+    { label: 'Students', value: counts.students.toLocaleString(), icon: GraduationCap, hint: today?.students.marked ? `${today.students.present} present today` : capacity, href: '/app/students' },
     { label: 'Teachers', value: counts.teachers.toLocaleString(), icon: Presentation, hint: today?.teachers.marked ? `${today.teachers.present} present today` : undefined, href: '/teacher' },
     { label: 'Employees', value: counts.employees.toLocaleString(), icon: BriefcaseBusiness, hint: today?.employees.marked ? `${today.employees.present} present today` : undefined, href: '/employee' },
     { label: 'Guardians', value: counts.guardians.toLocaleString(), icon: Users, href: '/guardians' },

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Spa\SpaController;
 use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
+use App\Http\Controllers\Spa\V1\LookupController;
+use App\Http\Controllers\Spa\V1\Students\StudentController;
 use App\Http\Controllers\Spa\V1\MeController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,5 +39,12 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         // Module routes, added part by part in Phase 6.
         Route::get('dashboard', [DashboardController::class, 'show'])
             ->middleware('permission.route:dashboard')->name('dashboard.show');
+
+        Route::get('lookups/classes', [LookupController::class, 'classes'])->name('lookups.classes');
+
+        Route::get('students', [StudentController::class, 'index'])
+            ->middleware('permission.route:students.index')->name('students.index');
+        Route::get('students/{student}/photo', [StudentController::class, 'photo'])
+            ->middleware('permission.route:students.index')->name('students.photo');
     });
 });

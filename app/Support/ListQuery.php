@@ -21,7 +21,7 @@ final class ListQuery
 
     /**
      * @param  array<int, string>  $searchable  columns matched with LIKE %term%
-     * @param  array<int, string>  $sortable
+     * @param  array<string, string>|array<int, string>  $sortable  sort key => column (or list of columns)
      * @param  array<string, string>|array<int, string>  $filterable  query key => column (or list of columns)
      */
     public function __construct(
@@ -44,9 +44,13 @@ final class ListQuery
         return $this;
     }
 
-    public function sortable(string ...$columns): self
+    /**
+     * Columns the list can be sorted by: ->sortable('name', 'gr_no') or, when the column needs a
+     * table name, ->sortable(['name' => 'students.name', 'class' => 'classes.numeric_name']).
+     */
+    public function sortable(string|array ...$columns): self
     {
-        $this->sortable = $columns;
+        $this->sortable = count($columns) === 1 && is_array($columns[0]) ? $columns[0] : $columns;
 
         return $this;
     }
@@ -114,14 +118,26 @@ final class ListQuery
     {
         $sort = (string) $this->request->query('sort', $this->defaultSort);
         $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
-        $column = ltrim($sort, '-');
+        $column = $this->sortColumn(ltrim($sort, '-'));
 
-        if (! in_array($column, $this->sortable, true)) {
-            $column = ltrim($this->defaultSort, '-');
+        if ($column === null) {
             $direction = str_starts_with($this->defaultSort, '-') ? 'desc' : 'asc';
+            $column = $this->sortColumn(ltrim($this->defaultSort, '-')) ?? (ltrim($this->defaultSort, '-') ?: null);
         }
 
-        return [$column === '' ? null : $column, $direction];
+        return [$column, $direction];
+    }
+
+    private function sortColumn(string $key): ?string
+    {
+        if ($key === '') {
+            return null;
+        }
+        if (array_key_exists($key, $this->sortable) && is_string($this->sortable[$key])) {
+            return $this->sortable[$key];
+        }
+
+        return in_array($key, $this->sortable, true) ? $key : null;
     }
 
     private function filterColumn(string $key): ?string

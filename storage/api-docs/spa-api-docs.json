@@ -222,6 +222,30 @@
                 }
             }
         },
+        "/lookups/classes": {
+            "get": {
+                "tags": [
+                    "Lookups"
+                ],
+                "summary": "Classes with their sections, in class order",
+                "operationId": "classOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClassOptionsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                }
+            }
+        },
         "/me": {
             "get": {
                 "tags": [
@@ -251,7 +275,7 @@
                 "tags": [
                     "Me"
                 ],
-                "summary": "Switch the academic session the user works in",
+                "summary": "Switch the academic session the user works in (permission user-settings.change.session)",
                 "operationId": "updateAcademicSession",
                 "requestBody": {
                     "content": {
@@ -283,6 +307,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
@@ -297,7 +324,7 @@
                 "tags": [
                     "Me"
                 ],
-                "summary": "Change the user's own password",
+                "summary": "Change the user's own password (permission user-settings.password.update)",
                 "operationId": "updatePassword",
                 "requestBody": {
                     "content": {
@@ -344,7 +371,7 @@
                         "$ref": "#/components/responses/Unauthenticated"
                     },
                     "403": {
-                        "description": "The shared demo account cannot change its password.",
+                        "description": "The role does not include \"user-settings.password.update\", or it is the shared demo account.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -355,6 +382,143 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/students": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "Students of the user's academic session",
+                "operationId": "listStudents",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Name, father's name, GR number or phone",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name",
+                                "gr_no",
+                                "-gr_no",
+                                "date_of_admission",
+                                "-date_of_admission",
+                                "class",
+                                "-class"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[class_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "description": "One or more ids, comma separated"
+                        }
+                    },
+                    {
+                        "name": "filter[section_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[gender]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Male",
+                                "Female"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[active]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "description": "1 studying (default), 0 left",
+                            "enum": [
+                                "1",
+                                "0"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/students/{student}/photo": {
+            "get": {
+                "tags": [
+                    "Students"
+                ],
+                "summary": "The student's photo",
+                "operationId": "studentPhoto",
+                "parameters": [
+                    {
+                        "name": "student",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The image",
+                        "content": {
+                            "image/*": {}
+                        }
+                    },
+                    "404": {
+                        "description": "No photo"
                     }
                 }
             }
@@ -414,6 +578,42 @@
                     "marked",
                     "present",
                     "absent"
+                ]
+            },
+            "ClassOption": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdName"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "sections"
+                ]
+            },
+            "ClassOptionsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClassOption"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "Dashboard": {
@@ -607,6 +807,22 @@
                     "data"
                 ]
             },
+            "IdName": {
+                "type": "object",
+                "description": "A short reference to another record.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
             "Me": {
                 "type": "object",
                 "description": "What the app needs after sign-in.",
@@ -764,6 +980,131 @@
                     "till_date"
                 ]
             },
+            "PaginationMeta": {
+                "type": "object",
+                "description": "Laravel's paging details, sent with every list.",
+                "properties": {
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "from": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "to": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "path": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "current_page",
+                    "last_page",
+                    "per_page",
+                    "total"
+                ]
+            },
+            "StudentListItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "father_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "example": "C1Class 1 A-101"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "class": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "section": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "guardian": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "date_of_admission": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "photo_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "monthly_fee": {
+                        "$ref": "#/components/schemas/Money"
+                    },
+                    "fee_status": {
+                        "type": "string",
+                        "description": "From the latest invoice. Only for users who can see fees.",
+                        "nullable": true,
+                        "enum": [
+                            "paid",
+                            "unpaid",
+                            "none"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_no",
+                    "class",
+                    "section",
+                    "guardian",
+                    "active",
+                    "photo_url"
+                ]
+            },
+            "StudentListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StudentListItem"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
             "ValidationError": {
                 "type": "object",
                 "properties": {
@@ -861,6 +1202,14 @@
         {
             "name": "Dashboard",
             "description": "Figures for the start page"
+        },
+        {
+            "name": "Students",
+            "description": "Students of the academic session"
+        },
+        {
+            "name": "Lookups",
+            "description": "Option lists for filters and forms"
         }
     ]
 }

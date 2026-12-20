@@ -1,0 +1,76 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { http } from '@/lib/http'
+import { useAuthStore } from '@/stores/auth'
+import type { Paginated } from '@/types/api'
+import * as api from '../api'
+import StudentListPage from '../pages/StudentListPage.vue'
+import type { StudentListItem } from '../types'
+
+const ali: StudentListItem = {
+  id: 1, name: 'Ali Tariq', father_name: 'Tariq', gr_no: 'GR-101', gender: 'Male', phone: '03001234567',
+  class: { id: 1, name: 'Class 1' }, section: { id: 1, name: 'A' }, guardian: { id: 1, name: 'Tariq' },
+  date_of_admission: '2025-04-01', active: true, photo_url: null, monthly_fee: '3000.00', fee_status: 'unpaid',
+}
+
+function page(rows: StudentListItem[]): Paginated<StudentListItem> {
+  return {
+    data: rows,
+    links: { first: null, last: null, prev: null, next: null },
+    meta: { current_page: 1, from: 1, last_page: 1, per_page: 25, to: rows.length, total: rows.length, path: '' },
+  }
+}
+
+async function mountPage(permissions: string[]) {
+  setActivePinia(createPinia())
+  useAuthStore().me = {
+    user: { id: 1, name: 'admin', email: 'a@b.c', type: 'employee', is_developer: false },
+    school: { id: 'demo', name: 'Demo', title: null, logo_url: null },
+    academic_session: { id: 1, title: '2025-2026', start: '2025-04-01', end: '2026-03-31' },
+    academic_sessions: [],
+    permissions,
+  }
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/students', component: StudentListPage }] })
+  await router.push('/students')
+  const wrapper = mount(StudentListPage, { global: { plugins: [router] } })
+  await flushPromises()
+  return wrapper
+}
+
+describe('StudentListPage', () => {
+  beforeEach(() => {
+    vi.spyOn(http, 'get').mockResolvedValue({ data: { data: [{ id: 1, name: 'Class 1', sections: [{ id: 1, name: 'A' }] }] } })
+  })
+
+  it('lists students with their class, section and fee status', async () => {
+    vi.spyOn(api, 'listStudents').mockResolvedValue(page([ali]))
+    const wrapper = await mountPage(['students.index', 'students.profile', 'fee.index'])
+
+    const text = wrapper.text()
+    expect(text).toContain('Ali Tariq')
+    expect(text).toContain('Class 1 · A')
+    expect(text).toContain('Unpaid')
+    expect(text).toContain('1 studying in session 2025-2026')
+    expect(wrapper.find('a[href="/students/profile/1"]').exists()).toBe(true)
+  })
+
+  it('leaves out fees, cards and admitting when the role lacks them', async () => {
+    vi.spyOn(api, 'listStudents').mockResolvedValue(page([ali]))
+    const wrapper = await mountPage(['students.index'])
+
+    const text = wrapper.text()
+    expect(text).not.toContain('Unpaid')
+    expect(text).not.toContain('Admit a student')
+    expect(wrapper.find('[aria-label="Show as cards"]').exists()).toBe(false)
+    expect(wrapper.find('a[href="/students/profile/1"]').exists()).toBe(false)
+  })
+
+  it('asks the server for studying students sorted by name', async () => {
+    const list = vi.spyOn(api, 'listStudents').mockResolvedValue(page([]))
+    await mountPage(['students.index'])
+
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ sort: 'name', filter: { active: '1' } }))
+  })
+})

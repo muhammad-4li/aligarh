@@ -1,0 +1,34 @@
+<script setup lang="ts">
+import { EllipsisVertical, IdCard, Pencil, ReceiptText, UserRound, Users } from '@lucide/vue'
+import { Button, DropdownMenu, DropdownMenuItem } from '@/components/ui'
+import { useAuthStore } from '@/stores/auth'
+import { classic } from '../api'
+import type { StudentListItem } from '../types'
+
+const props = defineProps<{ student: StudentListItem }>()
+const auth = useAuthStore()
+const s = props.student
+</script>
+
+<template>
+  <DropdownMenu class="w-52">
+    <template #trigger>
+      <Button variant="ghost" size="icon-sm" :aria-label="`Actions for ${student.name}`"><EllipsisVertical aria-hidden="true" /></Button>
+    </template>
+    <DropdownMenuItem v-if="auth.can('students.profile')" as-child>
+      <a :href="classic.profile(s.id)"><UserRound aria-hidden="true" />Profile</a>
+    </DropdownMenuItem>
+    <DropdownMenuItem v-if="auth.can('students.edit.post')" as-child>
+      <a :href="classic.edit(s.id)"><Pencil aria-hidden="true" />Edit details</a>
+    </DropdownMenuItem>
+    <DropdownMenuItem v-if="auth.can('students.card')" as-child>
+      <a :href="classic.idCard(s.id)"><IdCard aria-hidden="true" />ID card</a>
+    </DropdownMenuItem>
+    <DropdownMenuItem v-if="s.fee_status === 'none' && auth.can('fee.create.store')" as-child>
+      <a :href="classic.newInvoice(s.id)"><ReceiptText aria-hidden="true" />Create first invoice</a>
+    </DropdownMenuItem>
+    <DropdownMenuItem v-if="s.guardian && auth.can('guardian.profile')" as-child>
+      <a :href="classic.guardian(s.guardian.id)"><Users aria-hidden="true" />Guardian: {{ s.guardian.name }}</a>
+    </DropdownMenuItem>
+  </DropdownMenu>
+</template>

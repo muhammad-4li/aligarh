@@ -31,4 +31,6 @@ use OpenApi\Spec as OA;
 #[OA\Tag(name: 'Auth', description: 'Sign in, sign out, forgotten password')]
 #[OA\Tag(name: 'Me', description: 'The signed-in user: profile, working session, password')]
 #[OA\Tag(name: 'Dashboard', description: 'Figures for the start page')]
+#[OA\Tag(name: 'Students', description: 'Students of the academic session')]
+#[OA\Tag(name: 'Lookups', description: 'Option lists for filters and forms')]
 class SpaApiSpec {}

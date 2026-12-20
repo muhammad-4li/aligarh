@@ -149,7 +149,12 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.1 | Login, password reset, user settings, session switch | `login`, `auth/passwords/*`, `user_settings` | ✅ | ✅ | ✅ | ✅ |
 | 6.2 | Dashboard | `dashboard` | ✅ | ✅ | ✅ | ✅ |
 | 6.3 | Academic setup: classes, sections, subjects, academic sessions, exam grades | `classes`, `edit_class`, `sections`, `edit_section`, `subjects`, `edit_subject`, `academic_sessions`, `exam_grades` | ⬜ | ⬜ | ⬜ | ⬜ |
-| 6.4 | Students, guardians, admission enquiries | `students`, `edit_student`, `student_profile(V2)`, `parent_interview`, `student_certificate`, `guardian`, `edit_guardian`, `guardian_profile`, `visitor_students`, `add/edit_visitor_student`, `visitor_student_profile`, ID card | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4 | Students, guardians, admission enquiries | `students`, `edit_student`, `student_profile(V2)`, `parent_interview`, `student_certificate`, `guardian`, `edit_guardian`, `guardian_profile`, `visitor_students`, `add/edit_visitor_student`, `visitor_student_profile`, ID card | 🟦 | 🟦 | 🟦 | 🟦 |
+| 6.4a | Students list: session students (by academic_session_history), search, class/section/gender/status filters, sort, table and photo cards (`students.grid`), fee status for fee users, photo through the API, class options lookup | | ✅ | ✅ | ✅ | ✅ |
+| 6.4b | Student profile, leaving the school, certificates, parent interview, printable profile | | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4c | Admit and edit a student (needs the GR number decision) | | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4d | Guardians | | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.4e | Admission enquiries (visitors) and turning an enquiry into an admission | | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.5 | Teachers, employees | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.6 | Attendance and leave | `students_attendance`, `teachers_attendance`, `employees_attendance`, `attendance_leave`, `edit_attendance_leave` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.7 | Timetable | `routines`, `edit_routine` | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -196,3 +201,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 5 | Front-end foundation: Vite 8 + Vue 3.5 + TS 6 app at `/app` with the agreed packages, design tokens, UI kit, app shell, sign-in and account pages, DataTable and forms; 35 front-end tests and 96 PHP tests green; build and `npm audit` clean. |
 | 2026-12-21 | 5 | Committed (abae443) and pushed. |
 | 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |
+| 2026-12-21 | 6.4a | New students list replaces the classic list and grid; profile, edit and admit still open the classic screens. |

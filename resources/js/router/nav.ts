@@ -38,7 +38,7 @@ export const navigation: NavGroup[] = [
     label: 'People',
     items: [
       { label: 'Admission enquiries', icon: UserPlus, permission: 'visitors.index', legacy: '/visitors' },
-      { label: 'Students', icon: GraduationCap, permission: 'students.index', legacy: '/students' },
+      { label: 'Students', icon: GraduationCap, permission: 'students.index', to: { name: 'students' } },
       { label: 'Guardians', icon: Users, permission: 'guardian.index', legacy: '/guardians' },
       { label: 'Teachers', icon: Presentation, permission: 'teacher.index', legacy: '/teacher' },
       { label: 'Employees', icon: BriefcaseBusiness, permission: 'employee.index', legacy: '/employee' },
