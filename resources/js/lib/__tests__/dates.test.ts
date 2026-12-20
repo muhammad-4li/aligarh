@@ -19,3 +19,10 @@ describe('dates', () => {
     expect(toApiDate(null)).toBeNull()
   })
 })
+
+describe('monthLabels', () => {
+  it('shows the year only where a new year starts', async () => {
+    const { monthLabels } = await import('../charts')
+    expect(monthLabels(['2025-11', '2025-12', '2026-01', '2026-02'])).toEqual(['Nov', 'Dec', "Jan '26", 'Feb'])
+  })
+})

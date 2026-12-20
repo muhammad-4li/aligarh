@@ -1,4 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { dashboardRoutes } from '@/modules/dashboard/routes'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -31,7 +32,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: () => import('@/layouts/AppLayout.vue'),
     children: [
-      { path: '', name: 'dashboard', component: () => import('@/pages/DashboardPage.vue'), meta: { title: 'Dashboard', permission: 'dashboard' } },
+      ...dashboardRoutes,
       { path: 'account', name: 'account', component: () => import('@/pages/account/AccountPage.vue'), meta: { title: 'My account' } },
       { path: 'forbidden', name: 'forbidden', component: () => import('@/pages/errors/ForbiddenPage.vue'), meta: { title: 'No access' } },
       { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/errors/NotFoundPage.vue'), meta: { title: 'Page not found' } },

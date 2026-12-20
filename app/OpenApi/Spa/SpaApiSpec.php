@@ -30,4 +30,5 @@ use OpenApi\Spec as OA;
 #[OA\Security\Scheme\ApiKey(component: 'session', name: 'laravel_session', in: 'cookie', description: 'Session cookie set by POST /auth/login')]
 #[OA\Tag(name: 'Auth', description: 'Sign in, sign out, forgotten password')]
 #[OA\Tag(name: 'Me', description: 'The signed-in user: profile, working session, password')]
+#[OA\Tag(name: 'Dashboard', description: 'Figures for the start page')]
 class SpaApiSpec {}

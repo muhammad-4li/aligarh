@@ -31,7 +31,7 @@ class MeApiTest extends TenantTestCase
     public function test_user_can_switch_to_an_allowed_session(): void
     {
         $second = $this->addSession('2026-2027', '2026-04-01', '2027-03-31');
-        $user = $this->userWithPermissions(['dashboard'], ['allow_session' => ['1', (string) $second]]);
+        $user = $this->userWithPermissions(['user-settings.change.session'], ['allow_session' => ['1', (string) $second]]);
 
         $this->actingAs($user)
             ->putJson($this->tenantUrl('spa-api/v1/me/academic-session'), ['academic_session_id' => $second])
@@ -45,7 +45,7 @@ class MeApiTest extends TenantTestCase
     public function test_user_cannot_switch_to_a_session_they_are_not_allowed(): void
     {
         $second = $this->addSession('2026-2027', '2026-04-01', '2027-03-31');
-        $user = $this->userWithPermissions(['dashboard']);
+        $user = $this->userWithPermissions(['user-settings.change.session']);
 
         $this->actingAs($user)
             ->putJson($this->tenantUrl('spa-api/v1/me/academic-session'), ['academic_session_id' => $second])
@@ -55,9 +55,28 @@ class MeApiTest extends TenantTestCase
         $this->assertSame(1, (int) $user->fresh()->academic_session);
     }
 
+    public function test_switching_session_needs_the_permission(): void
+    {
+        $second = $this->addSession('2026-2027', '2026-04-01', '2027-03-31');
+        $user = $this->userWithPermissions(['dashboard'], ['allow_session' => ['1', (string) $second]]);
+
+        $this->actingAs($user)
+            ->putJson($this->tenantUrl('spa-api/v1/me/academic-session'), ['academic_session_id' => $second])
+            ->assertForbidden();
+    }
+
+    public function test_changing_password_needs_the_permission(): void
+    {
+        $this->actingAs($this->userWithPermissions(['dashboard']))->putJson($this->tenantUrl('spa-api/v1/me/password'), [
+            'current_password' => 'secret123',
+            'password' => 'a-longer-new-password',
+            'password_confirmation' => 'a-longer-new-password',
+        ])->assertForbidden();
+    }
+
     public function test_user_can_change_their_password(): void
     {
-        $user = $this->userWithPermissions(['dashboard']);
+        $user = $this->userWithPermissions(['user-settings.password.update']);
 
         $this->actingAs($user)->putJson($this->tenantUrl('spa-api/v1/me/password'), [
             'current_password' => 'secret123',
@@ -70,7 +89,7 @@ class MeApiTest extends TenantTestCase
 
     public function test_password_change_needs_the_current_password_and_a_new_one(): void
     {
-        $user = $this->userWithPermissions(['dashboard']);
+        $user = $this->userWithPermissions(['user-settings.password.update']);
 
         $this->actingAs($user)->putJson($this->tenantUrl('spa-api/v1/me/password'), [
             'current_password' => 'wrong',
@@ -87,7 +106,7 @@ class MeApiTest extends TenantTestCase
 
     public function test_the_shared_demo_account_cannot_change_its_password(): void
     {
-        $user = $this->userWithPermissions(['dashboard'], ['name' => 'demo']);
+        $user = $this->userWithPermissions(['user-settings.password.update'], ['name' => 'demo']);
 
         $this->actingAs($user)->putJson($this->tenantUrl('spa-api/v1/me/password'), [
             'current_password' => 'secret123',

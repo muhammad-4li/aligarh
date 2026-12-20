@@ -9,6 +9,7 @@ import { useServerForm } from '@/lib/form'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const canChangePassword = auth.can('user-settings.password.update')
 
 const schema = z
   .object({
@@ -67,7 +68,11 @@ const [confirmation, confirmationAttrs] = form.defineField('password_confirmatio
         </CardContent>
       </Card>
 
-      <Card>
+      <Card v-if="!canChangePassword">
+        <CardHeader title="Change password" />
+        <CardContent class="text-sm text-muted-foreground">Your role does not include changing the password here. Ask your school's administrator if you need a new one.</CardContent>
+      </Card>
+      <Card v-else>
         <form novalidate @submit="submit">
           <CardHeader title="Change password" description="Use at least 8 characters. A short sentence is easy to remember and hard to guess." />
           <CardContent class="grid gap-5">

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Spa\SpaController;
 use App\Http\Controllers\Spa\V1\AuthController;
+use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\MeController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,9 +28,14 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
         Route::get('me', [MeController::class, 'show'])->name('me.show');
-        Route::put('me/academic-session', [MeController::class, 'updateAcademicSession'])->name('me.academic-session');
-        Route::put('me/password', [MeController::class, 'updatePassword'])->name('me.password');
+        // Same permissions as the legacy user settings screen.
+        Route::put('me/academic-session', [MeController::class, 'updateAcademicSession'])
+            ->middleware('permission.route:user-settings.change.session')->name('me.academic-session');
+        Route::put('me/password', [MeController::class, 'updatePassword'])
+            ->middleware('permission.route:user-settings.password.update')->name('me.password');
 
-        // Module routes are added here part by part in Phase 6.
+        // Module routes, added part by part in Phase 6.
+        Route::get('dashboard', [DashboardController::class, 'show'])
+            ->middleware('permission.route:dashboard')->name('dashboard.show');
     });
 });

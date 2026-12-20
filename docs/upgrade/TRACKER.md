@@ -146,8 +146,8 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 
 | Part | Module | Legacy pages | API | UI | Tests | Status |
 |---|---|---|---|---|---|---|
-| 6.1 | Login, password reset, user settings, session switch | `login`, `auth/passwords/*`, `user_settings` | ⬜ | ⬜ | ⬜ | ⬜ |
-| 6.2 | Dashboard | `dashboard` | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6.1 | Login, password reset, user settings, session switch | `login`, `auth/passwords/*`, `user_settings` | ✅ | ✅ | ✅ | ✅ |
+| 6.2 | Dashboard | `dashboard` | ✅ | ✅ | ✅ | ✅ |
 | 6.3 | Academic setup: classes, sections, subjects, academic sessions, exam grades | `classes`, `edit_class`, `sections`, `edit_section`, `subjects`, `edit_subject`, `academic_sessions`, `exam_grades` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.4 | Students, guardians, admission enquiries | `students`, `edit_student`, `student_profile(V2)`, `parent_interview`, `student_certificate`, `guardian`, `edit_guardian`, `guardian_profile`, `visitor_students`, `add/edit_visitor_student`, `visitor_student_profile`, ID card | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.5 | Teachers, employees | `teacher`, `edit_teacher`, `teacher_profile(V2)`, `employee`, `edit_employee`, `employee_profile` | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -160,6 +160,16 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 6.12 | Communication: SMS, messages, notifications, logs | `sms_notifications`, `notifications`, `msg_logs`, `logs` | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.13 | Administration: users, roles, system settings, module permissions, promotions, seats report | `users`, `edit_user`, `roles`, `edit_role`, `system_setting`, `system_setting_module_permissions`, `student_migrations`, seats report | ⬜ | ⬜ | ⬜ | ⬜ |
 | 6.14 | Guardian and TMS mobile APIs: upgrade and document as spec attributes (D10) | `api/guardian/*`, `api/tms/*` | ⬜ | – | ⬜ | ⬜ |
+
+### Phase 6 findings
+
+| # | Found | Where | Status |
+|---|---|---|---|
+| B19 | Fee chart "pending" was `total − paid` by invoice date: it ignored discounts, went below zero in months when arrears were paid, and counted money in the invoice month, not the month it was paid | Dashboard | ✅ 6.2: collected by payment date, billed by invoice month after discount, outstanding from each student's latest invoice |
+| B20 | Attendance trend counted every attendance row, absent ones included, so it showed how often attendance was taken, not how many came | Dashboard | ✅ 6.2: share present of the days marked |
+| B21 | Expense chart only knew Salary, Utilities, Maintenance and Others, but the expense form offers "Bills", so bills never appeared | Dashboard | ✅ 6.2: every type used is shown |
+| B22 | Notice timeline showed any 5 notices, expired ones included, in no set order | Dashboard | ✅ 6.2: running notices, soonest end first |
+| B23 | Phase 4's account API let any user switch session or change password; the legacy screen needs `user-settings.change.session` and `user-settings.password.update` | SPA API | ✅ 6.1 |
 
 ## Phase 7: Cutover and clean-up
 
@@ -184,3 +194,5 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-20 | 4 | SPA API base: session login and account endpoints, permission middleware, list helper, money/date format, OpenAPI for the SPA API; B11 fixed; 96 tests green. Reviewed and committed. |
 | 2026-12-21 | 4 | Committed (fc4d4bd). |
 | 2026-12-21 | 5 | Front-end foundation: Vite 8 + Vue 3.5 + TS 6 app at `/app` with the agreed packages, design tokens, UI kit, app shell, sign-in and account pages, DataTable and forms; 35 front-end tests and 96 PHP tests green; build and `npm audit` clean. |
+| 2026-12-21 | 5 | Committed (abae443) and pushed. |
+| 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |

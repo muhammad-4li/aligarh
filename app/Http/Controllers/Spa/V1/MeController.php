@@ -23,12 +23,13 @@ class MeController extends Controller
         return new MeResource(request()->user());
     }
 
-    #[OA\Operation\Put(path: '/me/academic-session', operationId: 'updateAcademicSession', summary: 'Switch the academic session the user works in', tags: ['Me'])]
+    #[OA\Operation\Put(path: '/me/academic-session', operationId: 'updateAcademicSession', summary: 'Switch the academic session the user works in (permission user-settings.change.session)', tags: ['Me'])]
     #[OA\RequestBody(required: true, content: new OA\MediaType\Json(
         required: ['academic_session_id'],
         properties: [new OA\Property(property: 'academic_session_id', schema: new OA\Schema(type: 'integer', description: 'One of the user\'s academic_sessions'))],
     ))]
     #[OA\Response(response: 200, description: 'Switched.', content: new OA\Schema\Ref(MeResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
     #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
     public function updateAcademicSession(UpdateAcademicSessionRequest $request): MeResource
@@ -40,7 +41,7 @@ class MeController extends Controller
         return new MeResource($user);
     }
 
-    #[OA\Operation\Put(path: '/me/password', operationId: 'updatePassword', summary: 'Change the user\'s own password', tags: ['Me'])]
+    #[OA\Operation\Put(path: '/me/password', operationId: 'updatePassword', summary: 'Change the user\'s own password (permission user-settings.password.update)', tags: ['Me'])]
     #[OA\RequestBody(required: true, content: new OA\MediaType\Json(
         required: ['current_password', 'password', 'password_confirmation'],
         properties: [
@@ -51,7 +52,7 @@ class MeController extends Controller
     ))]
     #[OA\Response(response: 200, description: 'Password changed.', content: new OA\Schema\Ref(Message::class))]
     #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
-    #[OA\Response(response: 403, description: 'The shared demo account cannot change its password.', content: new OA\Schema\Ref(Message::class))]
+    #[OA\Response(response: 403, description: 'The role does not include "user-settings.password.update", or it is the shared demo account.', content: new OA\Schema\Ref(Message::class))]
     #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
     public function updatePassword(UpdatePasswordRequest $request): JsonResponse
     {

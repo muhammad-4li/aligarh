@@ -195,6 +195,33 @@
                 "security": []
             }
         },
+        "/dashboard": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Figures for the dashboard, for the user's academic session",
+                "operationId": "dashboard",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DashboardResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
         "/me": {
             "get": {
                 "tags": [
@@ -365,6 +392,221 @@
                     "end"
                 ]
             },
+            "AttendanceDay": {
+                "type": "object",
+                "description": "One group's attendance today. `marked` 0 means attendance is not taken yet.",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "marked": {
+                        "type": "integer"
+                    },
+                    "present": {
+                        "type": "integer"
+                    },
+                    "absent": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total",
+                    "marked",
+                    "present",
+                    "absent"
+                ]
+            },
+            "Dashboard": {
+                "type": "object",
+                "description": "Dashboard figures for the user's academic session. Monthly arrays follow `months`.\nA part is null when the user's role does not include it.",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "months": {
+                        "type": "array",
+                        "description": "Months of the session, \"YYYY-MM\".",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "2025-04",
+                            "2025-05"
+                        ]
+                    },
+                    "counts": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "students": {
+                                "type": "integer"
+                            },
+                            "student_capacity": {
+                                "type": "integer",
+                                "nullable": true
+                            },
+                            "teachers": {
+                                "type": "integer"
+                            },
+                            "employees": {
+                                "type": "integer"
+                            },
+                            "guardians": {
+                                "type": "integer"
+                            },
+                            "classes": {
+                                "type": "integer"
+                            },
+                            "users": {
+                                "type": "integer"
+                            },
+                            "books": {
+                                "type": "integer"
+                            },
+                            "items": {
+                                "type": "integer"
+                            },
+                            "vendors": {
+                                "type": "integer"
+                            },
+                            "vouchers": {
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "attendance_today": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "students": {
+                                "$ref": "#/components/schemas/AttendanceDay"
+                            },
+                            "teachers": {
+                                "$ref": "#/components/schemas/AttendanceDay"
+                            },
+                            "employees": {
+                                "$ref": "#/components/schemas/AttendanceDay"
+                            }
+                        }
+                    },
+                    "attendance_trend": {
+                        "type": "object",
+                        "description": "Percentage present of marked attendance, per month (null: nothing marked).",
+                        "nullable": true,
+                        "properties": {
+                            "students": {
+                                "type": "array",
+                                "items": {
+                                    "type": "number",
+                                    "nullable": true
+                                }
+                            },
+                            "teachers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "number",
+                                    "nullable": true
+                                }
+                            },
+                            "employees": {
+                                "type": "array",
+                                "items": {
+                                    "type": "number",
+                                    "nullable": true
+                                }
+                            }
+                        }
+                    },
+                    "fees": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "collected": {
+                                "type": "array",
+                                "description": "By month the money came in",
+                                "items": {
+                                    "$ref": "#/components/schemas/Money"
+                                }
+                            },
+                            "billed": {
+                                "type": "array",
+                                "description": "By invoice month, after discount, without arrears",
+                                "items": {
+                                    "$ref": "#/components/schemas/Money"
+                                }
+                            },
+                            "collected_today": {
+                                "$ref": "#/components/schemas/Money"
+                            },
+                            "collected_in_session": {
+                                "$ref": "#/components/schemas/Money"
+                            },
+                            "outstanding": {
+                                "$ref": "#/components/schemas/Money"
+                            }
+                        }
+                    },
+                    "expenses": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "by_type": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Salary"
+                                        },
+                                        "amounts": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Money"
+                                            }
+                                        },
+                                        "total": {
+                                            "$ref": "#/components/schemas/Money"
+                                        }
+                                    }
+                                }
+                            },
+                            "total": {
+                                "$ref": "#/components/schemas/Money"
+                            }
+                        }
+                    },
+                    "notices": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "$ref": "#/components/schemas/Notice"
+                        }
+                    }
+                },
+                "required": [
+                    "date",
+                    "months",
+                    "counts",
+                    "attendance_today",
+                    "attendance_trend",
+                    "fees",
+                    "expenses",
+                    "notices"
+                ]
+            },
+            "DashboardResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Dashboard"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "Me": {
                 "type": "object",
                 "description": "What the app needs after sign-in.",
@@ -490,6 +732,38 @@
                     "message"
                 ]
             },
+            "Money": {
+                "type": "string",
+                "description": "Money is a decimal string with two places, never a float.",
+                "pattern": "^-?\\d+\\.\\d{2}$",
+                "example": "1500.00"
+            },
+            "Notice": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "notice": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "till_date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Shown until this day."
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "notice",
+                    "till_date"
+                ]
+            },
             "ValidationError": {
                 "type": "object",
                 "properties": {
@@ -522,6 +796,16 @@
         "responses": {
             "Unauthenticated": {
                 "description": "Not signed in, or the account was switched off.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Message"
+                        }
+                    }
+                }
+            },
+            "Forbidden": {
+                "description": "The role, or the school's modules, do not allow this.",
                 "content": {
                     "application/json": {
                         "schema": {
@@ -573,6 +857,10 @@
         {
             "name": "Me",
             "description": "The signed-in user: profile, working session, password"
+        },
+        {
+            "name": "Dashboard",
+            "description": "Figures for the start page"
         }
     ]
 }
