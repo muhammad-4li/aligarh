@@ -35,7 +35,8 @@ class FeeScenarioTest extends TenantTestCase
             ->assertRedirect($this->tenantUrl('fee-scenario'));
 
         $saved = json_decode(DB::table('tenant_settings')->where('key', 'feeses')->value('value'), true);
-        $this->assertSame(['tuition_fee' => 4200, 'late_fee' => 300], $saved['compulsory']);
+        // MySQL's JSON type reorders object keys (MariaDB keeps them), so compare without key order.
+        $this->assertEquals(['tuition_fee' => 4200, 'late_fee' => 300], $saved['compulsory']);
         $this->assertSame(
             [['fee_name' => 'Admission Fee', 'amount' => 9000, 'active' => 1, 'onetime' => 1],
              ['fee_name' => 'Sports', 'amount' => 250, 'active' => 0, 'onetime' => 0]],
