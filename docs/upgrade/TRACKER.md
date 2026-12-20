@@ -229,3 +229,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 6.4b | New student profile at `/app/students/{id}`: leaving the school, fee invoices and the printable admission form. Certificates, parent interview, edit and admit still open the classic screens. D15 recorded. |
 | 2026-12-21 | 6.5 | Teachers and employees in the new UI (`/app/teachers`, `/app/employees`); both menu items now open it. B30 fixed in the models. |
 | 2026-12-21 | 6.6 | Attendance and leave in the new UI (`/app/attendance/students`, `/teachers`, `/employees`, `/leave`); the four menu items now open it. B31. |
+| 2026-12-21 | master | `fix/bulk-invoice-total` (B5, B6, check tool, SMS and settings fixes) and `fix/module-dependency-permissions` (B28) merged into master (ef40542). This branch already had all of them. |
