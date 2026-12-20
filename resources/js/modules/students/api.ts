@@ -91,6 +91,6 @@ export async function getIdCard(studentId: number): Promise<IdCard> {
 export const classic = {
   profile: (id: number) => `/students/profile/${id}`,
   newInvoice: (id: number) => `/fee/create?gr_no=${id}`,
-  challan: (invoiceId: number) => `/fee/chalan/${invoiceId}`,
-  invoice: (invoiceId: number) => `/fee/invoice/${invoiceId}`,
+  challan: (invoiceId: number) => `/print/fees/chalan/${invoiceId}`,
+  invoice: (invoiceId: number) => `/print/fees/invoice/${invoiceId}`,
 }

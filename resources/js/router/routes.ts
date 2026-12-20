@@ -7,6 +7,7 @@ import { staffRoutes } from '@/modules/staff/routes'
 import { attendanceRoutes } from '@/modules/attendance/routes'
 import { timetableRoutes } from '@/modules/timetable/routes'
 import { examRoutes } from '@/modules/exams/routes'
+import { feeRoutes } from '@/modules/fees/routes'
 import { studentRoutes } from '@/modules/students/routes'
 
 declare module 'vue-router' {
@@ -51,6 +52,7 @@ export const routes: RouteRecordRaw[] = [
       ...attendanceRoutes,
       ...timetableRoutes,
       ...examRoutes,
+      ...feeRoutes,
       { path: 'account', name: 'account', component: () => import('@/pages/account/AccountPage.vue'), meta: { title: 'My account' } },
       { path: 'forbidden', name: 'forbidden', component: () => import('@/pages/errors/ForbiddenPage.vue'), meta: { title: 'No access' } },
       { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/errors/NotFoundPage.vue'), meta: { title: 'Page not found' } },

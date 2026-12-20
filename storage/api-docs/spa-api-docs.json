@@ -2105,6 +2105,227 @@
                 }
             }
         },
+        "/invoices": {
+            "get": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Fee invoices, newest first",
+                "operationId": "listInvoices",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Invoice number, student name or GR number",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[class_id]",
+                        "in": "query",
+                        "description": "The student's class now",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filter[guardian_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filter[student_id]",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "unpaid",
+                                "paid",
+                                "overdue"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "id",
+                                "-id",
+                                "due_date",
+                                "-due_date"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeInvoiceListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/invoices/{id}": {
+            "get": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "One invoice with its fee lines and months",
+                "operationId": "showInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeInvoiceResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/invoices/{id}/payment": {
+            "post": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Record the payment of an invoice",
+                "operationId": "payInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeInvoiceResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Remove a payment recorded by mistake",
+                "operationId": "removeInvoicePayment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Unpaid again",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeInvoiceResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/guardians": {
             "get": {
                 "tags": [
@@ -5395,6 +5616,232 @@
                     "data"
                 ]
             },
+            "FeeInvoice": {
+                "type": "object",
+                "description": "`total` includes arrears; `net` = total - discount.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "student": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/InvoiceStudent"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    },
+                    "issued_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "net": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "late_fee": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "paid": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "paid_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "unpaid",
+                            "overdue",
+                            "partly_paid",
+                            "paid"
+                        ]
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceLine"
+                        }
+                    },
+                    "total": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "arrears": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "discount": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "payable_after_due": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "method": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "Cash",
+                            "Chalan"
+                        ]
+                    },
+                    "can_remove_payment": {
+                        "type": "boolean",
+                        "description": "False once a newer invoice of the student exists"
+                    }
+                },
+                "required": [
+                    "id",
+                    "student",
+                    "months",
+                    "issued_on",
+                    "due_date",
+                    "net",
+                    "late_fee",
+                    "paid",
+                    "paid_on",
+                    "status",
+                    "lines",
+                    "total",
+                    "arrears",
+                    "discount",
+                    "payable_after_due",
+                    "method",
+                    "can_remove_payment"
+                ]
+            },
+            "FeeInvoiceListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FeeInvoiceSummary"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "FeeInvoiceResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/FeeInvoice"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "FeeInvoiceSummary": {
+                "type": "object",
+                "description": "`net` is payable up to the due date; after it the late fee is added.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "student": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/InvoiceStudent"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    },
+                    "issued_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "net": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "late_fee": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "paid": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "paid_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "unpaid",
+                            "overdue",
+                            "partly_paid",
+                            "paid"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "student",
+                    "months",
+                    "issued_on",
+                    "due_date",
+                    "net",
+                    "late_fee",
+                    "paid",
+                    "paid_on",
+                    "status"
+                ]
+            },
             "GradeRow": {
                 "type": "object",
                 "properties": {
@@ -5887,6 +6334,58 @@
                     "qualifications",
                     "family_structures",
                     "parents_living"
+                ]
+            },
+            "InvoiceLine": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "3000.00"
+                    }
+                },
+                "required": [
+                    "name",
+                    "amount"
+                ]
+            },
+            "InvoiceStudent": {
+                "type": "object",
+                "description": "`class` is the class the student is in now.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gr_no": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "class": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdName"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "gr_no",
+                    "class"
                 ]
             },
             "Leave": {
@@ -6390,6 +6889,31 @@
                 "required": [
                     "marks",
                     "present"
+                ]
+            },
+            "PaymentInput": {
+                "type": "object",
+                "description": "`amount` in whole rupees, at most what is payable on `paid_on`.",
+                "properties": {
+                    "paid_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "Cash",
+                            "Chalan"
+                        ]
+                    }
+                },
+                "required": [
+                    "paid_on",
+                    "amount",
+                    "method"
                 ]
             },
             "Period": {
@@ -8261,6 +8785,10 @@
         {
             "name": "Exams",
             "description": "Exams, marks, results and quizzes"
+        },
+        {
+            "name": "Fees",
+            "description": "Fee invoices, payments and fee settings"
         }
     ]
 }

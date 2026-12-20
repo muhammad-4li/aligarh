@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Spa\Print\ExamPrintController;
+use App\Http\Controllers\Spa\Print\FeePrintController;
+use App\Http\Controllers\Spa\V1\Fees\InvoiceController;
 use App\Http\Controllers\Spa\SpaController;
 use App\Http\Controllers\Spa\V1\Academics\AcademicSessionController;
 use App\Http\Controllers\Spa\V1\Academics\ClassController;
@@ -53,6 +55,10 @@ Route::prefix('print')->name('print.')->middleware(['auth', 'auth.active'])->gro
         ->middleware('permission.route:exam-reports.result.transcript')->name('exams.transcript');
     Route::get('exams/class-transcripts', [ExamPrintController::class, 'classTranscripts'])
         ->middleware('permission.route:exam-reports.class.transcripts')->name('exams.class-transcripts');
+    Route::get('fees/chalan/{id}', [FeePrintController::class, 'chalan'])->whereNumber('id')
+        ->middleware('permission.route:fee.chalan.print')->name('fees.chalan');
+    Route::get('fees/invoice/{id}', [FeePrintController::class, 'invoice'])->whereNumber('id')
+        ->middleware('permission.route:fee.invoice.print')->name('fees.invoice');
 });
 
 Route::prefix('spa-api/v1')->name('spa.')->group(function () {
@@ -268,5 +274,15 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:quizresult.index')->name('quizzes.results.show');
         Route::put('quizzes/{id}/results', [QuizController::class, 'saveResults'])->whereUuid('id')
             ->middleware('permission.route:quizresult.create')->name('quizzes.results.save');
+
+        // Fees (6.9). Same permissions as the classic screens.
+        Route::get('invoices', [InvoiceController::class, 'index'])
+            ->middleware('permission.route:fee.index')->name('invoices.index');
+        Route::get('invoices/{id}', [InvoiceController::class, 'show'])->whereNumber('id')
+            ->middleware('permission.route:fee.index')->name('invoices.show');
+        Route::post('invoices/{id}/payment', [InvoiceController::class, 'pay'])->whereNumber('id')
+            ->middleware('permission.route:fee.collect.store')->name('invoices.pay');
+        Route::delete('invoices/{id}/payment', [InvoiceController::class, 'unpay'])->whereNumber('id')
+            ->middleware('permission.route:fee.edit.invoice.post')->name('invoices.unpay');
     });
 });
