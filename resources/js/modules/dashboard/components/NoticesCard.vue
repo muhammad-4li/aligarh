@@ -3,8 +3,10 @@ import { Megaphone } from '@lucide/vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import { Card, CardContent, CardHeader } from '@/components/ui'
 import { dayjs, formatDate } from '@/lib/dates'
+import { useAuthStore } from '@/stores/auth'
 
 defineProps<{ notices: Array<{ id: number; title: string; notice: string | null; till_date: string }>; today: string }>()
+const auth = useAuthStore()
 
 function daysLeft(till: string, today: string): string {
   const days = dayjs(till).diff(dayjs(today), 'day')
@@ -15,7 +17,7 @@ function daysLeft(till: string, today: string): string {
 <template>
   <Card>
     <CardHeader title="Notice board">
-      <template #actions><a href="/noticeboard" class="text-sm font-medium text-primary hover:underline">All notices</a></template>
+      <template v-if="auth.can('noticeboard.index')" #actions><RouterLink :to="{ name: 'notices' }" class="text-sm font-medium text-primary hover:underline">All notices</RouterLink></template>
     </CardHeader>
     <CardContent>
       <EmptyState v-if="notices.length === 0" :icon="Megaphone" title="No notices running" />

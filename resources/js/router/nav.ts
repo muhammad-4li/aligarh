@@ -79,14 +79,14 @@ export const navigation: NavGroup[] = [
   {
     label: 'Communication',
     items: [
-      { label: 'Notice board', icon: Megaphone, permission: 'noticeboard.index', legacy: '/noticeboard' },
+      { label: 'Notice board', icon: Megaphone, permission: 'noticeboard.index', to: { name: 'notices' } },
       { label: 'SMS and messages', icon: MessageSquare, permission: ['smsnotifications.index', 'msg-notifications.index'], legacy: '/smsnotifications' },
       { label: 'Notifications', icon: Bell, permission: 'notifications.log', legacy: '/notifications' },
     ],
   },
   {
     label: 'Library',
-    items: [{ label: 'Books', icon: LibraryBig, permission: 'library.index', legacy: '/library' }],
+    items: [{ label: 'Books', icon: LibraryBig, permission: 'library.index', to: { name: 'library' } }],
   },
   {
     label: 'Reports',

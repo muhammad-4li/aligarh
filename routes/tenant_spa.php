@@ -4,10 +4,12 @@ use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\Print\FeePrintController;
 use App\Http\Controllers\Spa\Print\FeeReportPrintController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
+use App\Http\Controllers\Spa\V1\Communication\NoticeController;
 use App\Http\Controllers\Spa\V1\Finance\ExpenseController;
 use App\Http\Controllers\Spa\V1\Finance\ItemController;
 use App\Http\Controllers\Spa\V1\Finance\VendorController;
 use App\Http\Controllers\Spa\V1\Finance\VoucherController;
+use App\Http\Controllers\Spa\V1\Library\BookController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceEditController;
 use App\Http\Controllers\Spa\V1\Fees\NewInvoiceController;
@@ -339,5 +341,13 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::get('vouchers/{id}', [VoucherController::class, 'show'])->whereNumber('id')->middleware('permission.route:vouchers.detail,vouchers.edit')->name('vouchers.show');
         Route::post('vouchers', [VoucherController::class, 'store'])->middleware('permission.route:vouchers.add')->name('vouchers.store');
         Route::put('vouchers/{id}', [VoucherController::class, 'update'])->whereNumber('id')->middleware('permission.route:vouchers.edit')->name('vouchers.update');
+
+        // Library and notice board (6.11)
+        Route::get('books', [BookController::class, 'index'])->middleware('permission.route:library.index')->name('books.index');
+        Route::post('books', [BookController::class, 'store'])->middleware('permission.route:library.add')->name('books.store');
+        Route::put('books/{id}', [BookController::class, 'update'])->whereNumber('id')->middleware('permission.route:library.edit')->name('books.update');
+        Route::get('notices', [NoticeController::class, 'index'])->middleware('permission.route:noticeboard.index')->name('notices.index');
+        Route::post('notices', [NoticeController::class, 'store'])->middleware('permission.route:noticeboard.create')->name('notices.store');
+        Route::delete('notices/{id}', [NoticeController::class, 'destroy'])->whereNumber('id')->middleware('permission.route:noticeboard.delete')->name('notices.destroy');
     });
 });

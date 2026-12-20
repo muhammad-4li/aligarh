@@ -4,7 +4,8 @@ namespace App\OpenApi\Spa;
 
 use OpenApi\Spec as OA;
 
-#[OA\Schema(component: 'Notice', required: ['id', 'title', 'notice', 'till_date'])]
+/** `running` is true until the end of `till_date`. */
+#[OA\Schema(component: 'Notice', required: ['id', 'title', 'notice', 'till_date', 'running', 'posted_on', 'posted_by'])]
 class Notice
 {
     #[OA\Property]
@@ -14,9 +15,17 @@ class Notice
     public string $title;
 
     #[OA\Property]
-    public ?string $notice;
+    public string $notice;
 
-    /** Shown until this day. */
-    #[OA\Schema(format: 'date')]
+    #[OA\Schema(type: 'string', format: 'date')]
     public string $till_date;
+
+    #[OA\Property]
+    public bool $running;
+
+    #[OA\Schema(type: 'string', format: 'date', nullable: true)]
+    public ?string $posted_on;
+
+    #[OA\Property]
+    public ?string $posted_by;
 }

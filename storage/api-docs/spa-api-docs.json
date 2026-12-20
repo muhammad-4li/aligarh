@@ -1229,6 +1229,109 @@
                 "security": []
             }
         },
+        "/notices": {
+            "get": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Notices on the notice board",
+                "operationId": "listNotices",
+                "parameters": [
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "running",
+                                "ended"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoticeListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Put up a notice",
+                "operationId": "addNotice",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NoticeInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoticeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/notices/{id}": {
+            "delete": {
+                "tags": [
+                    "Communication"
+                ],
+                "summary": "Take a notice down",
+                "description": "It also goes from the dashboard and the guardian app.",
+                "operationId": "deleteNotice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
         "/dashboard": {
             "get": {
                 "tags": [
@@ -3648,6 +3751,153 @@
                 }
             }
         },
+        "/books": {
+            "get": {
+                "tags": [
+                    "Library"
+                ],
+                "summary": "Library books by title",
+                "operationId": "listBooks",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Title, author or publisher",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "title",
+                                "-title",
+                                "qty",
+                                "-qty"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Library"
+                ],
+                "summary": "Add a book",
+                "operationId": "addBook",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BookInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/books/{id}": {
+            "put": {
+                "tags": [
+                    "Library"
+                ],
+                "summary": "Change a book",
+                "operationId": "updateBook",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BookInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/lookups/classes": {
             "get": {
                 "tags": [
@@ -5875,6 +6125,123 @@
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/AttendanceSheet"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "Book": {
+                "type": "object",
+                "description": "`qty` = copies in the library; `rate` = the price of one copy.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "author": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "edition": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "publisher": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "qty": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "rate": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "850.00"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "author",
+                    "edition",
+                    "publisher",
+                    "description",
+                    "qty",
+                    "rate"
+                ]
+            },
+            "BookInput": {
+                "type": "object",
+                "description": "`rate` in whole rupees.",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "author": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "edition": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "publisher": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "qty": {
+                        "type": "integer"
+                    },
+                    "rate": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "title",
+                    "qty"
+                ]
+            },
+            "BookListResponse": {
+                "type": "object",
+                "description": "`copies` = copies of every book together.",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Book"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginationMeta"
+                    },
+                    "copies": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "copies"
+                ]
+            },
+            "BookResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Book"
                     }
                 },
                 "required": [
@@ -8406,6 +8773,7 @@
             },
             "Notice": {
                 "type": "object",
+                "description": "`running` is true until the end of `till_date`.",
                 "properties": {
                     "id": {
                         "type": "integer"
@@ -8414,20 +8782,79 @@
                         "type": "string"
                     },
                     "notice": {
-                        "type": "string",
-                        "nullable": true
+                        "type": "string"
                     },
                     "till_date": {
                         "type": "string",
+                        "format": "date"
+                    },
+                    "running": {
+                        "type": "boolean"
+                    },
+                    "posted_on": {
+                        "type": "string",
                         "format": "date",
-                        "description": "Shown until this day."
+                        "nullable": true
+                    },
+                    "posted_by": {
+                        "type": "string",
+                        "nullable": true
                     }
                 },
                 "required": [
                     "id",
                     "title",
                     "notice",
+                    "till_date",
+                    "running",
+                    "posted_on",
+                    "posted_by"
+                ]
+            },
+            "NoticeInput": {
+                "type": "object",
+                "description": "`till_date` is the last day it shows; today or later.",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "notice": {
+                        "type": "string"
+                    },
+                    "till_date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "title",
+                    "notice",
                     "till_date"
+                ]
+            },
+            "NoticeListResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Notice"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "NoticeResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Notice"
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "OpenMonth": {
@@ -11055,6 +11482,14 @@
         {
             "name": "Finance",
             "description": "Expenses, vendors, stock items and purchase vouchers"
+        },
+        {
+            "name": "Library",
+            "description": "Library books"
+        },
+        {
+            "name": "Communication",
+            "description": "The notice board"
         }
     ]
 }
