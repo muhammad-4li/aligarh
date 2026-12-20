@@ -1,6 +1,6 @@
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
-import type { BulkInvoiceResult, FeeInvoice, FeeInvoiceSummary, NewInvoicePreview, PaymentInput } from './types'
+import type { BulkInvoiceResult, FeeInvoice, FeeInvoiceSummary, InvoiceEditInput, NewInvoicePreview, PaymentInput, StudentFee, StudentFeeInput } from './types'
 
 export async function listInvoices(params: ListParams): Promise<Paginated<FeeInvoiceSummary>> {
   const { data } = await http.get<Paginated<FeeInvoiceSummary>>('/invoices', { params: listQuery({ ...params }) })
@@ -43,5 +43,20 @@ export async function createInvoice(studentId: number, payload: { months: string
 
 export async function createBulkInvoices(payload: { class_id?: number; guardian_id?: number; months: string[]; issue_date: string; due_date: string }): Promise<BulkInvoiceResult> {
   const { data } = await http.post<ApiResource<BulkInvoiceResult>>('/invoices/bulk', payload)
+  return data.data
+}
+
+export async function updateInvoice(id: number, payload: InvoiceEditInput): Promise<FeeInvoice> {
+  const { data } = await http.put<ApiResource<FeeInvoice>>(`/invoices/${id}`, payload)
+  return data.data
+}
+
+export async function getStudentFee(studentId: number): Promise<StudentFee> {
+  const { data } = await http.get<ApiResource<StudentFee>>(`/students/${studentId}/fees`)
+  return data.data
+}
+
+export async function saveStudentFee(studentId: number, payload: StudentFeeInput): Promise<StudentFee> {
+  const { data } = await http.put<ApiResource<StudentFee>>(`/students/${studentId}/fees`, payload)
   return data.data
 }

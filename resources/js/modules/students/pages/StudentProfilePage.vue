@@ -17,6 +17,7 @@ import AdmissionFormPrint from '../components/AdmissionFormPrint.vue'
 import InvoicesCard from '../components/InvoicesCard.vue'
 import LeaveSchoolDialog from '../components/LeaveSchoolDialog.vue'
 import StudentAvatar from '../components/StudentAvatar.vue'
+import StudentFeeDialog from '@/modules/fees/components/StudentFeeDialog.vue'
 import type { StudentProfile } from '../types'
 
 const props = defineProps<{ id: number }>()
@@ -25,6 +26,7 @@ const student = ref<StudentProfile | null>(null)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
 const leaveOpen = ref(false)
+const feeOpen = ref(false)
 
 async function load(): Promise<void> {
   loading.value = true
@@ -192,7 +194,11 @@ function onLeft(updated: StudentProfile): void {
             </Card>
 
             <Card v-if="student.fees">
-              <CardHeader title="Monthly fee" />
+              <CardHeader title="Monthly fee">
+                <template v-if="auth.can('fee.update')" #actions>
+                  <Button variant="ghost" size="sm" :aria-label="`Change ${student.name}'s monthly fee`" @click="feeOpen = true">Change</Button>
+                </template>
+              </CardHeader>
               <CardContent>
                 <dl class="grid gap-2 text-sm">
                   <div class="flex justify-between"><dt class="text-muted-foreground">Tuition</dt><dd class="tabular-nums">{{ formatMoney(student.fees.tuition_fee) }}</dd></div>
@@ -238,6 +244,7 @@ function onLeft(updated: StudentProfile): void {
 
       <AdmissionFormPrint :student="student" />
       <LeaveSchoolDialog v-model:open="leaveOpen" :student="student" @saved="onLeft" />
+      <StudentFeeDialog v-if="student && auth.can('fee.update')" v-model:open="feeOpen" :student-id="student.id" :student-name="student.name" @saved="load" />
     </template>
   </div>
 </template>

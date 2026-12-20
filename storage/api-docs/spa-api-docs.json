@@ -2236,6 +2236,54 @@
                         "description": "Not found"
                     }
                 }
+            },
+            "put": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Change an invoice",
+                "operationId": "updateInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InvoiceEditInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeInvoiceResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
             }
         },
         "/invoices/{id}/payment": {
@@ -2472,6 +2520,92 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/students/{id}/fees": {
+            "get": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "A student's monthly fee",
+                "operationId": "studentFees",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentFeeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Change a student's monthly fee",
+                "description": "Other fees not sent are removed.",
+                "operationId": "updateStudentFees",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StudentFeeInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentFeeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
@@ -6555,6 +6689,47 @@
                     "parents_living"
                 ]
             },
+            "InvoiceEditInput": {
+                "type": "object",
+                "description": "Amounts in whole rupees. The total is the sum of `lines`; the net is the total less `discount`.",
+                "properties": {
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceLineInput"
+                        }
+                    },
+                    "discount": {
+                        "type": "integer"
+                    },
+                    "late_fee": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "issue_date",
+                    "due_date",
+                    "months",
+                    "lines",
+                    "discount",
+                    "late_fee"
+                ]
+            },
             "InvoiceLine": {
                 "type": "object",
                 "properties": {
@@ -6564,6 +6739,22 @@
                     "amount": {
                         "type": "string",
                         "example": "3000.00"
+                    }
+                },
+                "required": [
+                    "name",
+                    "amount"
+                ]
+            },
+            "InvoiceLineInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Tuition Fee"
+                    },
+                    "amount": {
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -8240,6 +8431,88 @@
                     "data"
                 ]
             },
+            "StudentFee": {
+                "type": "object",
+                "description": "`total` = tuition + the other fees that are on; `net` = total - discount (each month).",
+                "properties": {
+                    "student": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "tuition_fee": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "late_fee": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "discount": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "total": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "net": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "additional_fees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StudentOtherFee"
+                        }
+                    }
+                },
+                "required": [
+                    "student",
+                    "tuition_fee",
+                    "late_fee",
+                    "discount",
+                    "total",
+                    "net",
+                    "additional_fees"
+                ]
+            },
+            "StudentFeeInput": {
+                "type": "object",
+                "description": "Amounts in whole rupees.",
+                "properties": {
+                    "tuition_fee": {
+                        "type": "integer"
+                    },
+                    "late_fee": {
+                        "type": "integer"
+                    },
+                    "discount": {
+                        "type": "integer"
+                    },
+                    "additional_fees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StudentOtherFeeInput"
+                        }
+                    }
+                },
+                "required": [
+                    "tuition_fee",
+                    "late_fee",
+                    "discount",
+                    "additional_fees"
+                ]
+            },
+            "StudentFeeResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/StudentFee"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "StudentInput": {
                 "type": "object",
                 "description": "A student's details. Admitting needs gr_number and the fee fields; editing needs gr_no (the full GR\nnumber) and ignores the fee fields.",
@@ -8600,6 +8873,62 @@
                 "required": [
                     "id",
                     "marks"
+                ]
+            },
+            "StudentOtherFee": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "one_time": {
+                        "type": "boolean"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "amount",
+                    "one_time",
+                    "active"
+                ]
+            },
+            "StudentOtherFeeInput": {
+                "type": "object",
+                "description": "Leave `id` out for a new fee.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "one_time": {
+                        "type": "boolean"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "amount",
+                    "one_time",
+                    "active"
                 ]
             },
             "StudentProfile": {

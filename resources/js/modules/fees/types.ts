@@ -60,3 +60,30 @@ export interface BulkInvoiceResult {
   made: Array<{ id: number; student: IdName; net: string }>
   skipped: Array<{ student: IdName; reason: string }>
 }
+
+export interface StudentFee {
+  student: IdName
+  tuition_fee: string
+  late_fee: string
+  discount: string
+  /** Tuition plus the other fees that are on, each month. */
+  total: string
+  net: string
+  additional_fees: Array<{ id: number; name: string; amount: string; one_time: boolean; active: boolean }>
+}
+
+export interface StudentFeeInput {
+  tuition_fee: number
+  late_fee: number
+  discount: number
+  additional_fees: Array<{ id?: number | null; name: string; amount: number; one_time: boolean; active: boolean }>
+}
+
+export interface InvoiceEditInput {
+  issue_date: string
+  due_date: string
+  months: string[]
+  lines: Array<{ name: string; amount: number }>
+  discount: number
+  late_fee: number
+}

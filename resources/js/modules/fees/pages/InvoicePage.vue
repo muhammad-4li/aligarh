@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { Banknote, Printer, ReceiptText, RefreshCw, RotateCcw, TriangleAlert } from '@lucide/vue'
+import { Banknote, Pencil, Printer, ReceiptText, RefreshCw, RotateCcw, TriangleAlert } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -68,6 +68,7 @@ async function undo(): Promise<void> {
       <template v-if="invoice" #actions>
         <Button v-if="auth.can('fee.chalan.print')" as-child variant="outline"><a :href="printLinks.challan(invoice.id)" target="_blank" rel="noopener"><Printer aria-hidden="true" />Challan</a></Button>
         <Button v-if="paid && auth.can('fee.invoice.print')" as-child variant="outline"><a :href="printLinks.receipt(invoice.id)" target="_blank" rel="noopener"><ReceiptText aria-hidden="true" />Receipt</a></Button>
+        <Button v-if="auth.can('fee.edit.invoice.post')" as-child variant="outline"><RouterLink :to="{ name: 'invoice-edit', params: { id: invoice.id } }"><Pencil aria-hidden="true" />Edit</RouterLink></Button>
         <Button v-if="!paid && auth.can('fee.collect.store')" @click="payOpen = true"><Banknote aria-hidden="true" />Record payment</Button>
       </template>
     </PageHeader>
