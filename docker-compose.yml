@@ -6,31 +6,14 @@ services:
     container_name: aligarh
     ports:
       - "${HOST_PORT:-8080}:80"
+      # Vite dev server (live reload), only while `npm run dev` runs in the container.
+      - "${VITE_PORT:-5173}:5173"
+    environment:
+      VITE_DEV_SERVER: "docker"
+      VITE_HMR_HOST: "${VITE_HMR_HOST:-localhost}"
     volumes:
       - ./:/var/www/html
     restart: unless-stopped
-
-  # Node and npm for the new screens' front end (Vue + Vite). It does not start with `up`;
-  # run it when needed:
-  #   docker compose run --rm node npm install      # install packages
-  #   docker compose run --rm node npm run build    # build public/build for the live site
-  #   docker compose --profile node up node         # dev server with live reload on port 5173
-  node:
-    image: node:24-alpine
-    profiles: ["node"]
-    working_dir: /var/www/html
-    volumes:
-      - ./:/var/www/html
-    # Files are written as your own user, so `git pull` and Laravel can still change them.
-    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
-    environment:
-      npm_config_cache: /tmp/.npm
-      npm_config_update_notifier: "false"
-      VITE_DEV_SERVER: "docker"
-      VITE_HMR_HOST: "${VITE_HMR_HOST:-localhost}"
-    ports:
-      - "${VITE_PORT:-5173}:5173"
-    command: ["npm", "run", "dev"]
 
   # Optional local services: `docker compose --profile services up -d`
   # Then set DB_HOST=mysql and REDIS_HOST=redis in .env.

@@ -23,7 +23,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
     },
   },
-  // Inside the Docker "node" service the dev server listens on every address, and the browser
+  // Inside the Docker web container the dev server listens on every address, and the browser
   // reaches it on VITE_HMR_HOST (the VPS name or localhost).
   server: process.env.VITE_DEV_SERVER === 'docker'
     ? { host: '0.0.0.0', port: 5173, strictPort: true, hmr: { host: process.env.VITE_HMR_HOST ?? 'localhost' }, watch: { usePolling: true } }

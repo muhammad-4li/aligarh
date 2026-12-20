@@ -217,7 +217,7 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 5 | Committed (abae443) and pushed. |
 | 2026-12-21 | 6.1, 6.2 | Account parts checked against the legacy user settings (B23 fixed). New dashboard: API with per-part permissions, today's attendance, fees, attendance and expense charts, running notices; B19–B22 fixed. 106 PHP tests and 40 front-end tests green. |
 | 2026-12-21 | 6.4a | New students list replaces the classic list and grid; profile, edit and admit still open the classic screens. |
-| 2026-12-21 | Docker | `node` service (Node 24, npm 11) in docker-compose for npm install, build, tests and the Vite dev server; see DEPLOY. |
+| 2026-12-21 | Docker | Node 24 and npm 11 installed in the app's Docker image (Muhammad: npm runs in the existing container, no separate service); port 5173 for the Vite dev server; see DEPLOY. |
 | 2026-12-21 | 6.3 | Academic setup in the new UI: classes and sections on one page with seat bars, subjects with mark parts, exam grade scale with overlap and gap checks, academic sessions for developers. D19, B29. |
 | 2026-12-21 | 6.4f | Student ID card in the new UI. Phase 6.4 (students) is complete: every student, guardian and enquiry screen has a tested new page. B28 found and fixed on this branch. |
 | 2026-12-21 | 6.4b-2 | Certificates and the parent interview in the new UI. Phase 6.4 (students) is complete: every student screen has a new page. D18, B27. |

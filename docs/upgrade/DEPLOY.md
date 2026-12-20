@@ -51,27 +51,32 @@ Notes:
 
 ## New screens' front end (Phase 5)
 
-The Vue app is built into `public/build` (not committed). `docker-compose.yml` has a `node`
-service (Node 24, npm 11) for this. It does not start with `docker compose up`; run it when needed.
-Build on every deploy, after `git pull`:
+The Vue app is built into `public/build` (not committed). The app's Docker image has Node.js 24
+and npm 11, so npm runs inside the `web` container. After pulling this change, rebuild the image once:
 
 ```bash
-docker compose run --rm node npm ci        # install exactly the locked packages
-docker compose run --rm node npm run build # type-check and build public/build
+docker compose up -d --build
+```
+
+Then, on every deploy after `git pull`:
+
+```bash
+docker compose exec web npm ci          # install exactly the locked packages
+docker compose exec web npm run build   # type-check and build public/build
 ```
 
 Other commands:
 
 ```bash
-docker compose run --rm node npm install   # after changing package.json
-docker compose run --rm node npm test      # screen tests
-docker compose --profile node up node      # dev server with live reload on port 5173 (stop with Ctrl+C)
+docker compose exec web npm install     # after changing package.json
+docker compose exec web npm test        # screen tests
+docker compose exec web npm run dev     # live reload on port 5173 (stop with Ctrl+C)
 ```
 
-- Files are written as user 1000. If your user on the VPS has another id, add `HOST_UID` and
-  `HOST_GID` to `.env` (`id -u`, `id -g`).
-- For the dev server on the VPS, set `VITE_HMR_HOST` in `.env` to the name you open in the browser,
-  and open port 5173. Remove `public/hot` if the site still looks for the dev server after you stop it.
+- Commands run as root inside the container. If `node_modules` or `public/build` then belong to root
+  on the server, run them as your user instead: `docker compose exec -u "$(id -u):$(id -g)" -e npm_config_cache=/tmp/.npm web npm ci`.
+- For live reload on the VPS, set `VITE_HMR_HOST` in `.env` to the name you open in the browser,
+  and open port 5173. Delete `public/hot` if the site still looks for the dev server after you stop it.
 - `node_modules` made inside Docker is for Linux. On a Mac, use either Docker or your own npm, not both.
 
 Then open `https://<school domain>/app`. Until a module is rebuilt, its menu item opens the classic screen.

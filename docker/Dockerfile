@@ -26,4 +26,12 @@ RUN curl -sS https://getcomposer.org/installer | php && \
     mv composer.phar /usr/local/bin/composer && \
     chmod +x /usr/local/bin/composer
 
-EXPOSE 80
+# Node.js 24 with npm 11, for the new screens' front end (Vue + Vite):
+#   docker compose exec web npm install
+#   docker compose exec web npm run build
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+    apt-get install -y nodejs && \
+    npm install -g npm@11 && \
+    rm -rf /var/lib/apt/lists/* /root/.npm
+
+EXPOSE 80 5173
