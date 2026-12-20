@@ -3,6 +3,7 @@
 use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\Print\FeePrintController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceController;
+use App\Http\Controllers\Spa\V1\Fees\NewInvoiceController;
 use App\Http\Controllers\Spa\SpaController;
 use App\Http\Controllers\Spa\V1\Academics\AcademicSessionController;
 use App\Http\Controllers\Spa\V1\Academics\ClassController;
@@ -284,5 +285,11 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:fee.collect.store')->name('invoices.pay');
         Route::delete('invoices/{id}/payment', [InvoiceController::class, 'unpay'])->whereNumber('id')
             ->middleware('permission.route:fee.edit.invoice.post')->name('invoices.unpay');
+        Route::get('students/{id}/new-invoice', [NewInvoiceController::class, 'preview'])->whereNumber('id')
+            ->middleware('permission.route:fee.create,fee.bulk.create.invoice,fee.bulk.create.group.invoice')->name('invoices.preview');
+        Route::post('students/{id}/invoices', [NewInvoiceController::class, 'store'])->whereNumber('id')
+            ->middleware('permission.route:fee.create')->name('invoices.store');
+        Route::post('invoices/bulk', [NewInvoiceController::class, 'bulk'])
+            ->middleware('permission.route:fee.bulk.create.invoice,fee.bulk.create.group.invoice')->name('invoices.bulk');
     });
 });

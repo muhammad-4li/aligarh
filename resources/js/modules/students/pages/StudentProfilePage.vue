@@ -159,7 +159,7 @@ function onLeft(updated: StudentProfile): void {
             <InvoicesCard
               v-if="auth.can('fee.index')"
               :load="() => listInvoices(student!.id)"
-              :new-invoice-href="auth.can('fee.create.store') ? classic.newInvoice(student.id) : undefined"
+              :new-invoice-href="auth.can('fee.create') ? classic.newInvoice(student.id) : undefined"
             />
           </div>
 

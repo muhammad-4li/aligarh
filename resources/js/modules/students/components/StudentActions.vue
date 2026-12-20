@@ -2,7 +2,6 @@
 import { EllipsisVertical, IdCard, Pencil, ReceiptText, UserRound, Users } from '@lucide/vue'
 import { Button, DropdownMenu, DropdownMenuItem } from '@/components/ui'
 import { useAuthStore } from '@/stores/auth'
-import { classic } from '../api'
 import type { StudentListItem } from '../types'
 
 const props = defineProps<{ student: StudentListItem }>()
@@ -24,8 +23,8 @@ const s = props.student
     <DropdownMenuItem v-if="auth.can('students.card')" as-child>
       <RouterLink :to="{ name: 'student-id-card', params: { id: s.id } }"><IdCard aria-hidden="true" />ID card</RouterLink>
     </DropdownMenuItem>
-    <DropdownMenuItem v-if="s.fee_status === 'none' && auth.can('fee.create.store')" as-child>
-      <a :href="classic.newInvoice(s.id)"><ReceiptText aria-hidden="true" />Create first invoice</a>
+    <DropdownMenuItem v-if="s.fee_status === 'none' && auth.can('fee.create')" as-child>
+      <RouterLink :to="{ name: 'invoice-new', query: { student: s.id } }"><ReceiptText aria-hidden="true" />Create first invoice</RouterLink>
     </DropdownMenuItem>
     <DropdownMenuItem v-if="s.guardian && auth.can('guardian.profile')" as-child>
       <RouterLink :to="{ name: 'guardian', params: { id: s.guardian.id } }"><Users aria-hidden="true" />Guardian: {{ s.guardian.name }}</RouterLink>

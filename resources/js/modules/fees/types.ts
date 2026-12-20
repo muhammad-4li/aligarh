@@ -35,3 +35,28 @@ export interface PaymentInput {
   amount: number
   method: 'Cash' | 'Chalan'
 }
+
+export interface NewInvoiceAmounts {
+  tuition: string
+  others: Array<{ name: string; amount: string; onetime: boolean }>
+  total: string
+  discount: string
+  arrears: string
+  net: string
+  late_fee: string
+}
+
+export interface NewInvoicePreview {
+  student: IdName & { gr_no: string | null; class: IdName | null }
+  /** Why no invoice can be made now. */
+  blocked: string | null
+  last_invoice: { id: number; due_date: string | null } | null
+  months: Array<{ month: string; invoice_id: number | null }>
+  monthly: { tuition: string; discount: string }
+  amounts: NewInvoiceAmounts
+}
+
+export interface BulkInvoiceResult {
+  made: Array<{ id: number; student: IdName; net: string }>
+  skipped: Array<{ student: IdName; reason: string }>
+}

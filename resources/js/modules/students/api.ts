@@ -90,7 +90,7 @@ export async function getIdCard(studentId: number): Promise<IdCard> {
 /** Pages of the classic screens, until each is rebuilt. */
 export const classic = {
   profile: (id: number) => `/students/profile/${id}`,
-  newInvoice: (id: number) => `/fee/create?gr_no=${id}`,
+  newInvoice: (id: number) => `/app/fees/new?student=${id}`,
   challan: (invoiceId: number) => `/print/fees/chalan/${invoiceId}`,
   invoice: (invoiceId: number) => `/print/fees/invoice/${invoiceId}`,
 }

@@ -5,7 +5,9 @@ import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
-import { Select } from '@/components/ui'
+import { FilePlus2, Files } from '@lucide/vue'
+import { Button, Select } from '@/components/ui'
+import { useAuthStore } from '@/stores/auth'
 import { useTable } from '@/composables/useTable'
 import { dayjs, formatDate } from '@/lib/dates'
 import { useClassOptions } from '@/lib/lookups/classes'
@@ -15,6 +17,7 @@ import InvoiceStatusBadge from '../components/InvoiceStatusBadge.vue'
 import type { FeeInvoiceSummary } from '../types'
 
 /** Every fee invoice, newest first, with filters for what is unpaid or overdue. */
+const auth = useAuthStore()
 const { classes } = useClassOptions()
 const table = useTable(listInvoices, { defaultSort: '-id' })
 const { state } = table
@@ -50,7 +53,12 @@ function months(list: string[]): string {
 
 <template>
   <div>
-    <PageHeader title="Fees" :description="total === undefined ? undefined : `${total.toLocaleString()} ${total === 1 ? 'invoice' : 'invoices'}`" />
+    <PageHeader title="Fees" :description="total === undefined ? undefined : `${total.toLocaleString()} ${total === 1 ? 'invoice' : 'invoices'}`">
+      <template #actions>
+        <Button v-if="auth.can(['fee.bulk.create.invoice', 'fee.bulk.create.group.invoice'])" as-child variant="outline"><RouterLink :to="{ name: 'invoices-bulk' }"><Files aria-hidden="true" />Invoices for many</RouterLink></Button>
+        <Button v-if="auth.can('fee.create')" as-child><RouterLink :to="{ name: 'invoice-new' }"><FilePlus2 aria-hidden="true" />New invoice</RouterLink></Button>
+      </template>
+    </PageHeader>
 
     <DataTable
       v-model:page="state.page"

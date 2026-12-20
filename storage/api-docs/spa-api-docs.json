@@ -2326,6 +2326,159 @@
                 }
             }
         },
+        "/students/{id}/new-invoice": {
+            "get": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "What a new invoice for the student would hold",
+                "description": "Lists the months that can be invoiced and, for the months given, the amounts. `blocked` explains why no invoice can be made now.",
+                "operationId": "newInvoicePreview",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "months[]",
+                        "in": "query",
+                        "description": "Months as YYYY-MM",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "tuition",
+                        "in": "query",
+                        "description": "Total tuition instead of monthly fee x months",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "discount",
+                        "in": "query",
+                        "description": "Total discount instead of monthly discount x months",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewInvoicePreviewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/students/{id}/invoices": {
+            "post": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Make an invoice for one student",
+                "operationId": "createInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewInvoiceInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Made",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeeInvoiceResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
+        "/invoices/bulk": {
+            "post": {
+                "tags": [
+                    "Fees"
+                ],
+                "summary": "Make invoices for every studying student of a class, or every studying child of a guardian",
+                "description": "Students who already have an invoice for one of the months, or whose last invoice is not past its due date, are skipped and listed with the reason.",
+                "operationId": "createBulkInvoices",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkInvoiceInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Done",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkInvoiceResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                }
+            }
+        },
         "/guardians": {
             "get": {
                 "tags": [
@@ -4788,6 +4941,72 @@
                     "data"
                 ]
             },
+            "BulkInvoiceInput": {
+                "type": "object",
+                "description": "Give `class_id` or `guardian_id`.",
+                "properties": {
+                    "class_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "guardian_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "months",
+                    "issue_date",
+                    "due_date"
+                ]
+            },
+            "BulkInvoiceResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/BulkInvoiceResult"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "BulkInvoiceResult": {
+                "type": "object",
+                "properties": {
+                    "made": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MadeInvoice"
+                        }
+                    },
+                    "skipped": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SkippedStudent"
+                        }
+                    }
+                },
+                "required": [
+                    "made",
+                    "skipped"
+                ]
+            },
             "Certificate": {
                 "type": "object",
                 "description": "`html` is cleaned: formatting and tables stay, scripts and event attributes are removed.",
@@ -6388,6 +6607,23 @@
                     "class"
                 ]
             },
+            "LastInvoiceRef": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "due_date"
+                ]
+            },
             "Leave": {
                 "type": "object",
                 "description": "`days` counts every day from the first to the last, weekends included.",
@@ -6495,6 +6731,26 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "MadeInvoice": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "student": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "net": {
+                        "type": "string",
+                        "example": "3000.00"
+                    }
+                },
+                "required": [
+                    "id",
+                    "student",
+                    "net"
                 ]
             },
             "MarkPart": {
@@ -6664,6 +6920,159 @@
                 "pattern": "^-?\\d+\\.\\d{2}$",
                 "example": "1500.00"
             },
+            "MonthlyFee": {
+                "type": "object",
+                "properties": {
+                    "tuition": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "discount": {
+                        "type": "string",
+                        "example": "3000.00"
+                    }
+                },
+                "required": [
+                    "tuition",
+                    "discount"
+                ]
+            },
+            "NewInvoiceAmounts": {
+                "type": "object",
+                "description": "`net` = total - discount + arrears; the late fee is added after the due date.",
+                "properties": {
+                    "tuition": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "others": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OtherFeeAmount"
+                        }
+                    },
+                    "total": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "discount": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "arrears": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "net": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "late_fee": {
+                        "type": "string",
+                        "example": "3000.00"
+                    }
+                },
+                "required": [
+                    "tuition",
+                    "others",
+                    "total",
+                    "discount",
+                    "arrears",
+                    "net",
+                    "late_fee"
+                ]
+            },
+            "NewInvoiceInput": {
+                "type": "object",
+                "description": "`tuition` and `discount` are totals for all the months; leave them out to use the monthly amounts.",
+                "properties": {
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "2025-10"
+                        }
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "tuition": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "discount": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "months",
+                    "issue_date",
+                    "due_date"
+                ]
+            },
+            "NewInvoicePreview": {
+                "type": "object",
+                "properties": {
+                    "student": {
+                        "$ref": "#/components/schemas/InvoiceStudent"
+                    },
+                    "blocked": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_invoice": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/LastInvoiceRef"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OpenMonth"
+                        }
+                    },
+                    "monthly": {
+                        "$ref": "#/components/schemas/MonthlyFee"
+                    },
+                    "amounts": {
+                        "$ref": "#/components/schemas/NewInvoiceAmounts"
+                    }
+                },
+                "required": [
+                    "student",
+                    "blocked",
+                    "last_invoice",
+                    "months",
+                    "monthly",
+                    "amounts"
+                ]
+            },
+            "NewInvoicePreviewResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/NewInvoicePreview"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "Notice": {
                 "type": "object",
                 "properties": {
@@ -6688,6 +7097,44 @@
                     "title",
                     "notice",
                     "till_date"
+                ]
+            },
+            "OpenMonth": {
+                "type": "object",
+                "description": "`invoice_id` is set when the month is already invoiced.",
+                "properties": {
+                    "month": {
+                        "type": "string",
+                        "example": "2025-10"
+                    },
+                    "invoice_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "month",
+                    "invoice_id"
+                ]
+            },
+            "OtherFeeAmount": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "example": "3000.00"
+                    },
+                    "onetime": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "amount",
+                    "onetime"
                 ]
             },
             "PaginationMeta": {
@@ -7547,6 +7994,21 @@
                 },
                 "required": [
                     "data"
+                ]
+            },
+            "SkippedStudent": {
+                "type": "object",
+                "properties": {
+                    "student": {
+                        "$ref": "#/components/schemas/IdName"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "student",
+                    "reason"
                 ]
             },
             "StaffInput": {
