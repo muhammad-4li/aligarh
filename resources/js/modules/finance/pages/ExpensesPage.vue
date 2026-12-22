@@ -2,7 +2,7 @@
 import { Pencil, Plus } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
 import DataTable from '@/components/app/DataTable.vue'
-import DateInput from '@/components/app/DateInput.vue'
+import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
@@ -25,6 +25,9 @@ const ALL = 'all'
 const typeOptions = [{ value: ALL, label: 'All kinds' }, ...EXPENSE_TYPES.map((value) => ({ value, label: value }))]
 function setFilter(key: string, value: string | null | undefined): void {
   state.filters = { ...state.filters, [key]: !value || value === ALL ? undefined : value }
+}
+function setDates(range: DateRangeValue): void {
+  state.filters = { ...state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
 }
 
 const formOpen = ref(false)
@@ -84,9 +87,9 @@ const largest = computed(() => Math.max(1, ...(summary.value?.by_type.map((row) 
     <Card v-if="auth.can('expense.summary')" class="mb-4">
       <CardHeader title="Summary" description="What was spent on each kind of expense in a period." />
       <CardContent class="grid gap-4 md:grid-cols-[auto_1fr] md:items-start">
-        <div class="flex flex-wrap gap-3">
-          <div class="grid gap-1.5"><Label for="summary-from">From</Label><DateInput id="summary-from" v-model="period.from" class="w-40" /></div>
-          <div class="grid gap-1.5"><Label for="summary-to">To</Label><DateInput id="summary-to" v-model="period.to" :min="period.from ?? undefined" class="w-40" /></div>
+        <div class="grid gap-1.5">
+          <Label for="summary-period">Period</Label>
+          <DateRangeInput id="summary-period" :model-value="period" label="Period" :clearable="false" class="w-60" @update:model-value="(range) => Object.assign(period, range)" />
         </div>
         <p v-if="summaryError" class="text-sm text-danger" role="alert">{{ summaryError }}</p>
         <div v-else-if="summary" class="grid gap-2 text-sm" aria-live="polite">
@@ -123,8 +126,7 @@ const largest = computed(() => Math.max(1, ...(summary.value?.by_type.map((row) 
       <template #toolbar>
         <FilterBar v-model:search="state.search" placeholder="Words in the description" :active="table.hasFilters.value" @clear="table.clearFilters">
           <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-36" aria-label="Kind" @update:model-value="(v) => setFilter('type', v)" />
-          <DateInput :model-value="state.filters.from ?? null" aria-label="From" class="w-40" @update:model-value="(v) => setFilter('from', v)" />
-          <DateInput :model-value="state.filters.to ?? null" aria-label="To" class="w-40" @update:model-value="(v) => setFilter('to', v)" />
+          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Dates" class="w-60" @update:model-value="setDates" />
         </FilterBar>
       </template>
       <template #cell-date="{ row }"><span class="whitespace-nowrap">{{ formatDate(row.date) }}</span></template>

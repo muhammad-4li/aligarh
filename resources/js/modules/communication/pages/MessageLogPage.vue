@@ -3,7 +3,7 @@ import { useHead } from '@unhead/vue'
 import { computed, ref } from 'vue'
 import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
 import DataTable from '@/components/app/DataTable.vue'
-import DateInput from '@/components/app/DateInput.vue'
+import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
@@ -32,6 +32,9 @@ const typeOptions = [{ value: ALL, label: 'SMS and email' }, { value: 'sms', lab
 const statusOptions = [{ value: ALL, label: 'Sent or not' }, { value: 'sent', label: 'Sent' }, { value: 'failed', label: 'Not sent' }]
 function setFilter(table: { state: { filters: Record<string, string | undefined> } }, key: string, value: string | null | undefined): void {
   table.state.filters = { ...table.state.filters, [key]: !value || value === ALL ? undefined : value }
+}
+function setHistoryDates(range: DateRangeValue): void {
+  history.state.filters = { ...history.state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
 }
 const when = (value: string | null) => (value ? dayjs(value).format('D MMM YYYY, h:mm A') : '–')
 
@@ -116,10 +119,7 @@ const historyRows = computed(() => history.rows.value as unknown as Array<SmsHis
       @clear-filters="history.clearFilters"
     >
       <template #toolbar>
-        <div class="flex flex-wrap items-center gap-2">
-          <DateInput :model-value="history.state.filters.from ?? null" aria-label="From" class="w-40" @update:model-value="(v) => setFilter(history, 'from', v)" />
-          <DateInput :model-value="history.state.filters.to ?? null" aria-label="To" class="w-40" @update:model-value="(v) => setFilter(history, 'to', v)" />
-        </div>
+        <DateRangeInput :model-value="{ from: history.state.filters.from, to: history.state.filters.to }" label="Dates" class="w-60" @update:model-value="setHistoryDates" />
       </template>
       <template #cell-message="{ row }"><span class="line-clamp-2 max-w-md">{{ row.message }}</span></template>
       <template #cell-recipients="{ row }">

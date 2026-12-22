@@ -2,7 +2,7 @@
 import { useHead } from '@unhead/vue'
 import { ChartColumn, ExternalLink } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
-import DateInput from '@/components/app/DateInput.vue'
+import DateRangeInput from '@/components/app/DateRangeInput.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Button, Card, CardContent, Combobox, Input, Label, Select } from '@/components/ui'
@@ -104,8 +104,13 @@ function open(report: Report): void {
               <div class="grid min-w-56 flex-1 gap-1.5"><Label for="receipts-student">Student (optional)</Label><Combobox id="receipts-student" v-model="choice.receiptsStudent" :options="studentOptions" placeholder="Everyone" /></div>
             </template>
             <template v-else-if="report.key === 'daily'">
-              <div class="grid gap-1.5"><Label for="daily-start">From</Label><DateInput id="daily-start" v-model="choice.dailyStart" class="w-40" /></div>
-              <div class="grid gap-1.5"><Label for="daily-end">To</Label><DateInput id="daily-end" v-model="choice.dailyEnd" :min="choice.dailyStart ?? undefined" class="w-40" /></div>
+              <div class="grid gap-1.5">
+                <Label for="daily-period">Period</Label>
+                <DateRangeInput
+                  id="daily-period" :model-value="{ from: choice.dailyStart, to: choice.dailyEnd }" label="Period" :clearable="false" class="w-60"
+                  @update:model-value="(range) => { choice.dailyStart = range.from ?? null; choice.dailyEnd = range.to ?? null }"
+                />
+              </div>
             </template>
             <template v-else-if="report.key === 'unpaid'">
               <div class="grid gap-1.5"><Label for="unpaid-class">Class</Label><Select id="unpaid-class" v-model="choice.unpaidClass" :options="classOptions" placeholder="Choose a class" class="w-44" /></div>
