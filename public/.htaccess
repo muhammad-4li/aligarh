@@ -15,8 +15,16 @@
     # Redirect www to non-www
 
     # Redirect Trailing Slashes If Not A Folder...
+    # The new interface's home page is /app/, so /app/* is left alone. The full address is written
+    # out because behind a proxy Apache would otherwise use its own scheme and port.
+    RewriteRule ^ - [E=PUBLIC_SCHEME:http]
+    RewriteCond %{HTTPS} =on [OR]
+    RewriteCond %{HTTP:X-Forwarded-Proto} =https
+    RewriteRule ^ - [E=PUBLIC_SCHEME:https]
+
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^(.*)/$ /$1 [L,R=301]
+    RewriteCond %{REQUEST_URI} !^/app/
+    RewriteRule ^(.*)/$ %{ENV:PUBLIC_SCHEME}://%{HTTP_HOST}/$1 [L,R=301]
 
     # Handle Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

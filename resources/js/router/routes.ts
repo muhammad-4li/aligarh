@@ -35,12 +35,14 @@ declare module 'vue-router' {
  */
 export const routes: RouteRecordRaw[] = [
   {
-    path: '/',
+    // Not '/': this layout would then also match the home page and show it empty.
+    path: '/auth',
+    redirect: { name: 'login' },
     component: () => import('@/layouts/AuthLayout.vue'),
     children: [
-      { path: 'login', name: 'login', component: () => import('@/pages/auth/LoginPage.vue'), meta: { guest: true, title: 'Sign in' } },
-      { path: 'forgot-password', name: 'forgot-password', component: () => import('@/pages/auth/ForgotPasswordPage.vue'), meta: { guest: true, title: 'Forgotten password' } },
-      { path: 'reset-password/:token', name: 'reset-password', component: () => import('@/pages/auth/ResetPasswordPage.vue'), meta: { guest: true, title: 'Set a new password' } },
+      { path: '/login', name: 'login', component: () => import('@/pages/auth/LoginPage.vue'), meta: { guest: true, title: 'Sign in' } },
+      { path: '/forgot-password', name: 'forgot-password', component: () => import('@/pages/auth/ForgotPasswordPage.vue'), meta: { guest: true, title: 'Forgotten password' } },
+      { path: '/reset-password/:token', name: 'reset-password', component: () => import('@/pages/auth/ResetPasswordPage.vue'), meta: { guest: true, title: 'Set a new password' } },
     ],
   },
   {
