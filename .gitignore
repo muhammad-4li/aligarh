@@ -24,3 +24,5 @@ yarn-error.log
 
 # Vite build output
 /public/build
+
+.envrc
