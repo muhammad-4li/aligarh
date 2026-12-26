@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import {
-  AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogOverlay,
-  AlertDialogPortal, AlertDialogRoot, AlertDialogTitle,
+  AlertDialogContent, AlertDialogDescription, AlertDialogOverlay, AlertDialogPortal, AlertDialogRoot, AlertDialogTitle,
 } from 'reka-ui'
 import { buttonVariants } from '@/components/ui'
 import { confirmState, settleConfirm } from '@/composables/useConfirm'
 
+/**
+ * Escape and a click outside close the dialog as "no". The two buttons settle the answer themselves:
+ * reka's AlertDialogAction closes the dialog before our click handler runs, which answered "no" first
+ * and made every "Leave" / "Delete" do nothing.
+ */
 function onOpenChange(open: boolean): void {
   if (!open) settleConfirm(false)
 }
@@ -23,12 +27,12 @@ function onOpenChange(open: boolean): void {
           </AlertDialogDescription>
         </div>
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <AlertDialogCancel :class="buttonVariants({ variant: 'outline' })" @click="settleConfirm(false)">
+          <button type="button" :class="buttonVariants({ variant: 'outline' })" @click="settleConfirm(false)">
             {{ confirmState.cancelLabel ?? 'Cancel' }}
-          </AlertDialogCancel>
-          <AlertDialogAction :class="buttonVariants({ variant: confirmState.danger ? 'danger' : 'primary' })" @click="settleConfirm(true)">
+          </button>
+          <button type="button" :class="buttonVariants({ variant: confirmState.danger ? 'danger' : 'primary' })" @click="settleConfirm(true)">
             {{ confirmState.confirmLabel ?? 'Continue' }}
-          </AlertDialogAction>
+          </button>
         </div>
       </AlertDialogContent>
     </AlertDialogPortal>
