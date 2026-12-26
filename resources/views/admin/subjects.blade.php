@@ -302,7 +302,7 @@
         el: '#subject-add-app',
         data: {
           examinable: '{{ old('examinable', '1') }}',
-          defaultAttributes: {!! old('default_attributes_json') ? json_encode(json_decode(old('default_attributes_json'), true)) : json_encode([['name' => '', 'marks' => 0]]) !!},
+          defaultAttributes: {!! old('default_attributes_json') ? json_encode(json_decode(old('default_attributes_json'), true), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) : json_encode([['name' => '', 'marks' => 0]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
         },
         computed: {
           totalMarks: function() {

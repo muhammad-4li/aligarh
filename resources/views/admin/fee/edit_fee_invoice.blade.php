@@ -264,9 +264,9 @@
 	  var app = new Vue({
 		el: '#createfeeApp',
 		data: {
-			invoice_master: {!! json_encode($invoice_master->getRawOriginal(), JSON_NUMERIC_CHECK) !!},
-			invoice_months: {!! json_encode($months, JSON_NUMERIC_CHECK) !!},
-			additionalfee: {!! json_encode($invoice_detail, JSON_NUMERIC_CHECK) !!},
+			invoice_master: {!! json_encode($invoice_master->getRawOriginal(), JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			invoice_months: {!! json_encode($months, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			additionalfee: {!! json_encode($invoice_detail, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 			months: {},
 			NoOfMonths:0,
 			chalan_no: '',

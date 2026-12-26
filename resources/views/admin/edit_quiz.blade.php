@@ -196,8 +196,8 @@
 
     <script type="text/javascript">
 
-        var sections = {!! json_encode($sections ?? []) !!};
-        var quiz = {!! json_encode($quiz ?? []) !!};
+        var sections = {!! json_encode($sections ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
+        var quiz = {!! json_encode($quiz ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
 
         function populateSections(clsid) {
             $('[name="section"]').html('<option value="" selected>--- Select ---</option>');

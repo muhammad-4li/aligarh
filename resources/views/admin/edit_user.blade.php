@@ -192,7 +192,7 @@
 
     <script type="text/javascript">
     // var privileges = 'json_encode($user->getprivileges->privileges)';
-    var allow_session = {!! json_encode($user->allow_session) !!};
+    var allow_session = {!! json_encode($user->allow_session, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
 
       $(document).ready(function(){
 

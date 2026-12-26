@@ -134,7 +134,7 @@
 			el: "#app",
 			data: {
 				URL: "{{ URL('/') }}",
-				default_certificate: {!! json_encode(config('certificates')) !!},
+				default_certificate: {!! json_encode(config('certificates'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				selected_certificate: 'transfer_certificate',
 				gender_render: {
 					gender_name: {
@@ -153,11 +153,11 @@
 				},
 				@if($action == 'update')
 					update: true,
-					certificate: {!! json_encode($certificate, JSON_NUMERIC_CHECK) !!},
-					student: {!! json_encode($student, JSON_NUMERIC_CHECK) !!}
+					certificate: {!! json_encode($certificate, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+					student: {!! json_encode($student, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!}
 				@else
 					update: false,
-					student: {!! json_encode($student, JSON_NUMERIC_CHECK) !!}
+					student: {!! json_encode($student, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!}
 				@endif
 			},
 			computed: {

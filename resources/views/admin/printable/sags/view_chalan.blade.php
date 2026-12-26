@@ -217,8 +217,8 @@
         var app = new Vue({
             el: '#app',
             data: {
-                Invoice: {!! json_encode($invoice, JSON_NUMERIC_CHECK) !!},
-                Student: {!! json_encode($student, JSON_NUMERIC_CHECK) !!},
+                Invoice: {!! json_encode($invoice, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+                Student: {!! json_encode($student, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
                 schoolcopy,
                 address,
             },

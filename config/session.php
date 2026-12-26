@@ -176,4 +176,7 @@ return [
 
     'http_only' => true,
 
+    // Lax: the session cookie is not sent with forms posted from other sites (CSRF in depth).
+    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+
 ];

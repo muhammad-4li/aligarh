@@ -147,9 +147,9 @@
 	var app = new Vue({
 		el: '#app',
 		data: {
-			students: {!! json_encode($students, JSON_NUMERIC_CHECK) !!},
-			noofdays: {!! json_encode($noofdays, JSON_NUMERIC_CHECK) !!},
-			weekends: {!! json_encode($weekends, JSON_NUMERIC_CHECK) !!}
+			students: {!! json_encode($students, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			noofdays: {!! json_encode($noofdays, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			weekends: {!! json_encode($weekends, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!}
 		},
 
 		mounted: function () {

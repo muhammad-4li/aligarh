@@ -267,7 +267,7 @@
 
 
             @if ($root == 'report')
-                attendancerpt = {!! json_encode($attendance) !!};
+                attendancerpt = {!! json_encode($attendance, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
                 // console.log(attendancerpt);
                 $.each(attendancerpt, function(k, v) {
                     $.each(v, function(i, d) {

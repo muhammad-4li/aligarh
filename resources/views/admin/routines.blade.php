@@ -10,8 +10,8 @@
   <!-- Sweet Alert -->
   <link href="{{ asset('src/css/plugins/sweetalert/sweetalert.css') }}" rel="stylesheet">
     <script type="text/javascript">
-      var sections = {!! json_encode($sections ?? '') !!};
-      var subjects = {!! json_encode($subjects ?? '') !!};
+      var sections = {!! json_encode($sections ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
+      var subjects = {!! json_encode($subjects ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
     </script>
   @endsection
 

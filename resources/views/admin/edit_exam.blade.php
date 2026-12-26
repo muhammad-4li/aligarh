@@ -170,7 +170,7 @@
 			var app = new Vue({
 				el: "#app",
 				data: {
-					exam: {!! json_encode($exam) !!}
+					exam: {!! json_encode($exam, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!}
 				},
 			})
 		</script>

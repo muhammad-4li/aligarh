@@ -142,11 +142,11 @@
 	var app = new Vue({
 		el: '#app',
 		data: { 
-			selected_exam: {!! json_encode($selected_exam) !!},
-			selected_class: {!! json_encode($selected_class) !!},
-			selected_subject: {!! json_encode($selected_subject, JSON_NUMERIC_CHECK) !!},
-			result_attribute: {!! json_encode($result_attribute, JSON_NUMERIC_CHECK) !!},
-			grades: {!! json_encode($grades, JSON_NUMERIC_CHECK) !!},
+			selected_exam: {!! json_encode($selected_exam, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			selected_class: {!! json_encode($selected_class, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			selected_subject: {!! json_encode($selected_subject, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			result_attribute: {!! json_encode($result_attribute, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+			grades: {!! json_encode($grades, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 			percentage_decimal_places: {{ (int) ($percentage_decimal_places ?? 2) }},
 			computed_transcripts: []
 		},

@@ -7,8 +7,8 @@
   <link href="{{ asset('src/css/plugins/select2/select2.min.css') }}" rel="stylesheet">
   <link href="{{ asset('src/css/plugins/datetimepicker/bootstrap-datetimepicker.min.css') }}" rel="stylesheet">
     <script type="text/javascript">
-      var sections = {!! json_encode($sections ?? '') !!};
-      var subjects = {!! json_encode($subjects ?? '') !!};
+      var sections = {!! json_encode($sections ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
+      var subjects = {!! json_encode($subjects ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
     </script>
   @endsection
 

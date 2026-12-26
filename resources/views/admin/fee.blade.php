@@ -688,7 +688,7 @@
 	  @endif
 
 		@if(session('print_voucher'))
-			window.open('{!! session('print_voucher') !!}', '_blank');
+			window.open({!! json_encode((string) session('print_voucher'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_UNESCAPED_SLASHES) !!}, '_blank');
 		@endif
 
 
@@ -776,7 +776,7 @@
 			months: {},
 			NoOfMonths:0,
 			fee: {
-				additionalfee: {!! json_encode($student->AdditionalFee, JSON_NUMERIC_CHECK) !!},
+				additionalfee: {!! json_encode($student->AdditionalFee, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				tuition_fee: {{ $student->tuition_fee ?? 0 }},
 				late_fee: {{ $student->late_fee ?? 0 }},
 				discount:  {{ $student->discount ?? 0 }},

@@ -159,7 +159,7 @@
 		methods: {
 			addShowAttribute: function(){
 				const history = [];
-				_.forEach({!! json_encode($history, JSON_NUMERIC_CHECK) !!}, function(value, key) {
+				_.forEach({!! json_encode($history, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!}, function(value, key) {
 					history[key] = value;
 					history[key]['show'] = false;
 				});

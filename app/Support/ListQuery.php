@@ -72,7 +72,9 @@ final class ListQuery
 
     public function apply(EloquentBuilder $query): EloquentBuilder
     {
-        $term = trim((string) $this->request->query('search', ''));
+        // 100 characters is plenty for a name or number; a longer "search" is only load on the database.
+        $search = $this->request->query('search', '');
+        $term = mb_substr(trim(is_string($search) ? $search : ''), 0, 100);
         if ($term !== '' && $this->searchable) {
             $query->where(function ($inner) use ($term) {
                 foreach ($this->searchable as $column) {
@@ -86,7 +88,11 @@ final class ListQuery
             if ($column === null || $value === null || $value === '') {
                 continue;
             }
-            $values = is_array($value) ? $value : explode(',', (string) $value);
+            // Only plain values: filter[x][][]=... used to reach the database as an array and fail with an error.
+            $values = array_values(array_filter(is_array($value) ? $value : explode(',', (string) $value), 'is_scalar'));
+            if ($values === []) {
+                continue;
+            }
             count($values) > 1 ? $query->whereIn($column, $values) : $query->where($column, $values[0]);
         }
 
@@ -100,10 +106,10 @@ final class ListQuery
 
     public function paginate(EloquentBuilder $query): LengthAwarePaginator
     {
-        $perPage = (int) $this->request->query('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = (int) (is_scalar($raw = $this->request->query('per_page', self::DEFAULT_PER_PAGE)) ? $raw : self::DEFAULT_PER_PAGE);
         $perPage = max(1, min(self::MAX_PER_PAGE, $perPage));
 
-        $page = max(1, (int) $this->request->query('page', 1));
+        $page = max(1, (int) (is_scalar($raw = $this->request->query('page', 1)) ? $raw : 1));
 
         // Page, path and links come from this request (not the global one), so the
         // helper works the same in controllers, jobs and tests.
@@ -116,7 +122,8 @@ final class ListQuery
     /** @return array{0: ?string, 1: string} */
     private function sort(): array
     {
-        $sort = (string) $this->request->query('sort', $this->defaultSort);
+        $sort = $this->request->query('sort', $this->defaultSort);
+        $sort = is_string($sort) ? $sort : $this->defaultSort;
         $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
         $column = $this->sortColumn(ltrim($sort, '-'));
 

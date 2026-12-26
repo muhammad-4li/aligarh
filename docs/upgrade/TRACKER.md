@@ -234,6 +234,13 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | B44 | "Log in as user" on the classic users screen lets anyone with that permission (Admin by default) sign in as any user, the developer account included, with no way back and no record | Legacy users screen (also on master) | ✅ this branch: the classic link no longer reaches the developer account; "Log in as" in the new UI for roles with `users.login.as`, with a way back (D36) |
 | B45 | The school logo never showed: it is saved on the public disk but the logo address read the private disk, so it always answered 404 (old printouts fell back to the stock logo; the new UI showed none) | Logo route (also on master) | ✅ 7.0 (this branch) |
 | B26 | The new list and profile showed Edit only for `students.edit.post`, which is not on the list of permissions a school can use, so Edit was hidden | SPA (6.4a/b) | ✅ 6.4c |
+| B46 | Every confirm dialog in the new UI answered "no" to its own confirm button (reka's AlertDialogAction closes the dialog before the click handler, and closing counted as cancel), so **Leave** on an unsaved form, and Delete/Send confirmations, did nothing | New UI (all confirms) | ✅ 26 Dec |
+| B47 | The academic session menu showed the sessions as a row of narrow columns: the topbar's `hidden sm:flex` fell through to the menu panel | New UI topbar | ✅ 26 Dec |
+| B48 | TMS app: employee photos were read from `image_dir`, which employees don't have (`img_dir`), so they never came back | TMS API | ✅ 26 Dec |
+| B49 | Classic sign-in redirected to any address in the `redirect` field, including other sites (open redirect) | Classic sign-in (also on master) | ✅ 26 Dec |
+| B50 | The classic sign-in and the guardian and TMS app sign-ins had no limit on password tries | Sign-in (also on master) | ✅ 26 Dec: 5 a minute per account and address, 30 per address |
+| B51 | Classic screens wrote data into scripts with plain `json_encode`/`toJson`, so a name containing `</script>` ran as code for whoever opened the page | Classic screens (also on master) | ✅ 26 Dec: 106 places escaped |
+| B52 | `public/favicon.ico` was an empty file; uploads kept the browser's file name extension; PHP's 2 MB default dropped photos the app allows up to 8 MB; the logo was limited to 100 KB | Files | ✅ 26 Dec (file store) |
 
 ## Phase 7: Cutover and clean-up
 
@@ -294,3 +301,4 @@ Each part: review old pages → tests → API → Vue pages → tests → review
 | 2026-12-21 | 7.0 | "Log in as" in the new UI (`users.login.as`, way back via the bar at the top); classic SMS screen retired. B38, B44. |
 | 2026-12-21 | 7.4 | Readme, Copilot instructions and deploy guide brought up to date (Laravel 13, PHP 8.4, Vue 3 app, mobile APIs, permission update step). |
 | 2026-12-21 | 7.1 | New interface is the default (`/` → `/app`, sign-in and reset links); classic files kept. D37. |
+| 2026-12-26 | fixes | Leave on unsaved forms and every confirm button (B46); session menu redesigned (B47); date and time format setting; one file store for all uploads (`files` table, per-school folders, S3 with `FILES_DISK=s3`, `files:import-legacy`), upload checks and limits; Aligarh crest and favicon; initials avatars from the person's own name; security pass: packages patched (no advisories left), safety headers, sign-in limits, open redirect and script escaping (B48 to B52). |

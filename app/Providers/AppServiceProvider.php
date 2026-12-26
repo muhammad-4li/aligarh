@@ -56,6 +56,17 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:' . $request->ip()),
         ]);
 
+        // The classic sign-in page and the guardian and TMS apps get the same limits
+        // (they sent no limit at all: anyone could try passwords as fast as they liked).
+        RateLimiter::for('sign-in', function (Request $request) {
+            $login = $request->input('login') ?? $request->input('userid') ?? $request->input('user_id') ?? $request->input('email') ?? '';
+
+            return [
+                Limit::perMinute(5)->by('account:' . mb_strtolower(is_string($login) ? $login : '') . '|' . $request->ip()),
+                Limit::perMinute(30)->by('ip:' . $request->ip()),
+            ];
+        });
+
         Passport::tokensCan([
             'guardian' => 'Guardian Application',
             'tms' => 'TMS Attendance Portal',

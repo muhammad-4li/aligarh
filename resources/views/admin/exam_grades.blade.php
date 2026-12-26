@@ -153,7 +153,7 @@
 		var app = new Vue({
 			el: '#app',
 			data: { 
-				exam_grades: {!! $grades !!},
+				exam_grades: {!! $grades->toJson(JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				edited: false
 			},
 			computed: {

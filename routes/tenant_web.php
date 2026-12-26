@@ -70,7 +70,7 @@ Route::get('logout', [UserController::class,'LogOut'])->name('logout');
 Route::group(['middleware' => 'guest'], function(){
 	// 7.1: signing in happens in the new interface; the classic sign-in form still accepts POSTs.
 	Route::get('login', fn () => redirect('/app/login'))->name('login');
-	Route::post('login', [UserController::class, 'PostLogin'])->name('login.post');
+	Route::post('login', [UserController::class, 'PostLogin'])->middleware('throttle:sign-in')->name('login.post');
 });
 
 // Swagger/OpenAPI Documentation

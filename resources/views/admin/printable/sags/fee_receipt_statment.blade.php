@@ -157,7 +157,7 @@
 		data: { 
 			total_paid_amount: 0,
 			monthlysome: [],
-			statments: {!! json_encode($statments, JSON_NUMERIC_CHECK) !!},
+			statments: {!! json_encode($statments, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 			orderBy: 'student.name',
 			type: null,
 			selected_class: 'all',

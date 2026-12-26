@@ -34,7 +34,8 @@ class UserController extends Controller {
       $user = Auth::user();
 
       if ($user->user_type == 'employee' || $user->user_type == 'teacher') {
-              return redirect($request->input('redirect', 'dashboard'))->with([
+              // Only a page of this site: an address from the form could send people to another site (open redirect).
+              return redirect($this->safeRedirect($request->input('redirect')))->with([
                   'toastrmsg' => [
                       'type' => 'success',
                       'title'  => 'Welcome to ALIGARH',
@@ -72,4 +73,18 @@ class UserController extends Controller {
     return view('login');
   }
 
+
+  /** A path on this site ("/students?page=2"), or the dashboard. Never another host, "//host" or "javascript:". */
+  private function safeRedirect(mixed $target): string
+  {
+    if (! is_string($target) || $target === '') {
+      return 'dashboard';
+    }
+    $base = rtrim(url('/'), '/');
+    if (str_starts_with($target, $base . '/')) {
+      $target = substr($target, strlen($base));
+    }
+
+    return preg_match('#^/(?![/\\\\])[^\\s]*$#', $target) ? $target : 'dashboard';
+  }
 }

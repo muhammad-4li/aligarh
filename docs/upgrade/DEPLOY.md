@@ -36,6 +36,10 @@ Add or change these lines (keep everything else):
 ```env
 MAIL_MAILER=smtp                                        # replaces MAIL_DRIVER (the old name still works)
 LANDLORD_WEBHOOK_SECRET=<a long random value>           # e.g. from: openssl rand -hex 32
+APP_ENV=production
+APP_DEBUG=false                                         # never true on the live server: errors would show code and settings
+SESSION_SECURE_COOKIE=true                              # when the site runs on HTTPS (it should)
+FILES_DISK=files                                        # or s3, see "File storage" in Part 2
 ```
 
 Then add the same secret in Invoice Ninja → Settings → Webhooks as the header

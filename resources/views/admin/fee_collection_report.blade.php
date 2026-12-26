@@ -347,7 +347,7 @@
 				data: {
 					classe: 0,
 					sections: [],
-					allSections: {!! json_encode($sections, JSON_NUMERIC_CHECK) !!},
+					allSections: {!! json_encode($sections, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				},
 
 				watch:{

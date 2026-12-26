@@ -1167,8 +1167,8 @@
         var app = new Vue({
             el: "#app",
             data: {
-                system_invoices: {!! json_encode($system_invoices, JSON_NUMERIC_CHECK) !!},
-                notifications: {!! json_encode($notifications_setting) !!}
+                system_invoices: {!! json_encode($system_invoices, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+                notifications: {!! json_encode($notifications_setting, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!}
             },
             methods: {
                 formatName(name) {

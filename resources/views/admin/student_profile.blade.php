@@ -606,7 +606,7 @@
 			el: "#app",
 			data: {
 				URL: "{{ URL('/') }}",
-				student: {!! json_encode($student, JSON_NUMERIC_CHECK) !!},
+				student: {!! json_encode($student, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				leavingfrm: false,
 				loading: false,
 				allow_user_leave: {{ Auth::user()->hasPermissionTo('students.leave') ? 'true' : 'false' }},

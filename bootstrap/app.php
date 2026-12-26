@@ -38,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
             SubstituteBindings::class,
         ]);
 
+        // Browser safety headers on every answer (frames, file types, referrer, HTTPS).
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         // 7.1: signed-out people go to the new sign-in page, signed-in ones to the new interface.
         $middleware->redirectGuestsTo('/app/login');
         $middleware->redirectUsersTo('/app');

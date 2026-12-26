@@ -352,7 +352,7 @@
 	var attendancerpt;
 	  $(document).ready(function(){
 
-	  var subjects = {!! json_encode($subjects ?? '') !!};
+	  var subjects = {!! json_encode($subjects ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
 
 		$('[data-toggle="tooltip"]').tooltip();
 
@@ -400,12 +400,12 @@
 		var app = new Vue({
 			el:	'#app',
 			data:	{
-				students: {!! json_encode($students) !!},
+				students: {!! json_encode($students, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				ResutlAttributes: 	{!! (!empty($result_attribute?->attributes))
-				? json_encode($result_attribute->attributes, JSON_NUMERIC_CHECK)
+				? json_encode($result_attribute->attributes, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS)
 				: (!empty($selected_subject->default_attributes)
-					? json_encode($selected_subject->default_attributes, JSON_NUMERIC_CHECK)
-					: json_encode([['name'=>'','marks'=>0]])) !!},
+					? json_encode($selected_subject->default_attributes, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS)
+					: json_encode([['name'=>'','marks'=>0]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS)) !!},
 				// (Auth::user()->getprivileges->privileges->{$root['content']['id']}->remove)
 				@if(isset($result_attribute))
 					SavedResultId: {{ $result_attribute->id ?? 0 }},

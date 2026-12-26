@@ -333,7 +333,7 @@
 			data: {
 				loading: false,
 				URL: '{{ URL('/') }}',
-				student: {!! json_encode($student, JSON_NUMERIC_CHECK) !!},
+				student: {!! json_encode($student, JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				default_interview: {
 					father_qualification: 	'-',
 					mother_qualification: 	'-',
@@ -346,8 +346,8 @@
 					parents_living: 	'-',
 					remarks: 			'',
 					no_of_children: 	{boys: 0, girls: 0},
-					questions: 	{!! json_encode(config('parentInterviewQuestions.questions'), JSON_NUMERIC_CHECK) !!},
-					questions_montessori: 	{!! json_encode(config('parentInterviewQuestions.questions_montessori_'.strtolower($student->gender)), JSON_NUMERIC_CHECK) !!},
+					questions: 	{!! json_encode(config('parentInterviewQuestions.questions'), JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
+					questions_montessori: 	{!! json_encode(config('parentInterviewQuestions.questions_montessori_'.strtolower($student->gender)), JSON_NUMERIC_CHECK | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 				}
 			},
 			computed: {

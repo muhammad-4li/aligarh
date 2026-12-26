@@ -252,8 +252,8 @@
 		var app = new Vue({
 			el: '#app',
 			data: {
-				AcademicSession: {!! ($academic_session->toJson()); !!},
-				Classes:	{!! $classes->toJson() !!},
+				AcademicSession: {!! ($academic_session->toJson(JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS)); !!},
+				Classes:	{!! $classes->toJson(JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!},
 
 				from_session: {{ Request::input('from_session', 0) }},
 				to_session: {{ Request::input('to_session', 0) }},
@@ -262,7 +262,7 @@
 
 				to_class: {},
 
-				students:	{!! $students ?? 'false' !!},
+				students:	{!! isset($students) ? $students->toJson(JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) : 'false' !!},
 
 			},
 			computed: {

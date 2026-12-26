@@ -35,7 +35,7 @@ Route::get('/', function(){
 
 Route::prefix('guardian')->group(function () {
 
-    Route::post('login', [GuardianUserController::class, 'Login'])->name('guardian.login');
+    Route::post('login', [GuardianUserController::class, 'Login'])->middleware('throttle:sign-in')->name('guardian.login');
 
     Route::middleware('auth:api')->group(function () {
 
@@ -70,7 +70,7 @@ Route::prefix('guardian')->group(function () {
 
 Route::prefix('tms')->group(function () {
 
-    Route::post('login', [TMSUserController::class, 'Login'])->name('tms.login');
+    Route::post('login', [TMSUserController::class, 'Login'])->middleware('throttle:sign-in')->name('tms.login');
 
     Route::middleware('auth:api')->group(function () {
 

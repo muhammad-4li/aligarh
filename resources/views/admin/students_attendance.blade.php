@@ -7,7 +7,7 @@
     <link href="{{ asset('src/css/plugins/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.css') }}" rel="stylesheet">
     <link href="{{ asset('src/css/plugins/datetimepicker/bootstrap-datetimepicker.min.css') }}" rel="stylesheet">
   <script type="text/javascript">
-      var sections = {!! json_encode($sections ?? '') !!};
+      var sections = {!! json_encode($sections ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) !!};
   </script>
   @endsection
 

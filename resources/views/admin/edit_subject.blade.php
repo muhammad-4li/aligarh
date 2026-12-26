@@ -229,8 +229,8 @@
         data: {
           examinable: '{{ old('examinable', $subject['examinable']) }}',
           defaultAttributes: {!! old('default_attributes_json')
-            ? json_encode(json_decode(old('default_attributes_json'), true))
-            : (!empty($subject->default_attributes) ? json_encode($subject->default_attributes) : json_encode([['name' => '', 'marks' => 0]])) !!},
+            ? json_encode(json_decode(old('default_attributes_json'), true), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS)
+            : (!empty($subject->default_attributes) ? json_encode($subject->default_attributes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) : json_encode([['name' => '', 'marks' => 0]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS)) !!},
         },
         computed: {
           totalMarks: function() {
