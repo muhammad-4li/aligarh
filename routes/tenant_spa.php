@@ -107,6 +107,7 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
         Route::get('me', [MeController::class, 'show'])->name('me.show');
+        Route::get('me/photo', [MeController::class, 'photo'])->name('me.photo');
         // Back from "log in as" (D36): allowed only while the session remembers the original user.
         Route::post('me/back', [LoginAsController::class, 'back'])->name('me.back');
         // Same permissions as the legacy user settings screen.

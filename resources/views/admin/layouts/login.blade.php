@@ -9,7 +9,7 @@
 	<meta name="keywords" content="HTML,CSS,XML,JavaScript,management,system,school,school management system,alirarh,aligarh school management system">
 	<meta name="author" content="Hash Management">
 
-    <link rel="icon" href="{{ asset('src/icon/favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <title>Login | Aligarh School Management System</title>
 
     <link href="{{ asset('src/css/bootstrap.min.css') }}" rel="stylesheet">

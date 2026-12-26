@@ -8,7 +8,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
     <title>@yield('title') Aligarh School Management System</title>
-    <link rel="icon" href="{{ asset('src/icon/favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
 
     <link href="{{ asset('src/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('src/font-awesome/css/font-awesome.css') }}" rel="stylesheet">

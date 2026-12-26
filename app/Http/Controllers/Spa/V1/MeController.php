@@ -8,9 +8,11 @@ use App\Http\Requests\Spa\UpdatePasswordRequest;
 use App\Http\Resources\Spa\MeResource;
 use App\OpenApi\Spa\MeResponse;
 use App\OpenApi\Spa\Message;
+use App\Services\Files\Photos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use OpenApi\Spec as OA;
+use Symfony\Component\HttpFoundation\Response;
 
 /** The logged-in user's own account: profile, working session, password. */
 class MeController extends Controller
@@ -21,6 +23,15 @@ class MeController extends Controller
     public function show(): MeResource
     {
         return new MeResource(request()->user());
+    }
+
+    #[OA\Operation\Get(path: '/me/photo', operationId: 'myPhoto', summary: 'The photo of the teacher or employee this sign-in belongs to', tags: ['Me'])]
+    #[OA\Response(response: 200, description: 'The image', content: [new OA\MediaType(mediaType: 'image/*')])]
+    #[OA\Response(response: 404, description: 'No photo')]
+    #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
+    public function photo(Photos $photos): Response
+    {
+        return $photos->response(MeResource::person(request()->user())['photo'] ?? null);
     }
 
     #[OA\Operation\Put(path: '/me/academic-session', operationId: 'updateAcademicSession', summary: 'Switch the academic session the user works in (permission user-settings.change.session)', tags: ['Me'])]

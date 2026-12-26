@@ -88,4 +88,21 @@ class StaffApiTest extends TenantTestCase
         $this->actingAs($user)->deleteJson($this->tenantUrl("spa-api/v1/teachers/{$id}/photo"))->assertOk()->assertJsonPath('data.photo_url', null);
         Storage::disk('files')->assertMissing($file->path);
     }
+
+    public function test_a_teachers_own_name_and_photo_come_with_their_sign_in(): void
+    {
+        $id = DB::table('teachers')->where('name', 'Ayesha Siddiqui')->value('id');
+        $user = $this->userWithPermissions([], ['name' => 'ayesha', 'user_type' => 'teacher', 'foreign_id' => $id]);
+
+        $this->actingAs($user)->getJson($this->tenantUrl('spa-api/v1/me'))->assertOk()
+            ->assertJsonPath('data.user.full_name', 'Ayesha Siddiqui')->assertJsonPath('data.user.photo_url', null);
+        $this->actingAs($user)->get($this->tenantUrl('spa-api/v1/me/photo'))->assertNotFound();
+
+        $editor = $this->userWithPermissions(['teacher.index', 'teacher.edit', 'teacher.profile']);
+        $this->actingAs($editor)->post($this->tenantUrl("spa-api/v1/teachers/{$id}/photo"), ['photo' => UploadedFile::fake()->image('me.jpg', 200, 200)], ['Accept' => 'application/json'])->assertOk();
+
+        // Her own photo, without needing the teacher-profile permission.
+        $this->actingAs($user)->getJson($this->tenantUrl('spa-api/v1/me'))->assertJsonPath('data.user.photo_url', fn ($url) => str_ends_with((string) $url, '/me/photo'));
+        $this->actingAs($user)->get($this->tenantUrl('spa-api/v1/me/photo'))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    }
 }

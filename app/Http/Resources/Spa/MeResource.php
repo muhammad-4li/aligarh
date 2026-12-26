@@ -4,6 +4,8 @@ namespace App\Http\Resources\Spa;
 
 use App\Http\Controllers\Spa\V1\Admin\LoginAsController;
 use App\Model\AcademicSession;
+use App\Model\Employee;
+use App\Model\Teacher;
 use App\Model\User;
 use App\Services\Files\Images;
 use App\Support\DateFormats;
@@ -30,10 +32,15 @@ class MeResource extends JsonResource
             ->orderByDesc('id')
             ->get();
 
+        $person = self::person($this->resource);
+
         return [
             'user' => [
                 'id' => $this->id,
                 'name' => $this->name,
+                // The teacher's or employee's own name, for the avatar and greeting ("admin" is only the sign-in name).
+                'full_name' => $person['name'] ?? null,
+                'photo_url' => ($person['photo'] ?? null) ? url('spa-api/v1/me/photo') : null,
                 'email' => $this->email,
                 'type' => $this->user_type,
                 'is_developer' => app(Permissions::class)->isDeveloper($this->resource),
@@ -53,6 +60,18 @@ class MeResource extends JsonResource
             // Set while someone with "log in as" is acting as this user (D36).
             'acting_for' => $this->actingFor($request),
         ];
+    }
+
+    /** @return array{name: ?string, photo: ?string}|null the teacher or employee a sign-in belongs to */
+    public static function person(User $user): ?array
+    {
+        $row = match ($user->user_type) {
+            'teacher' => Teacher::query()->whereKey($user->foreign_id)->first(['name', 'image_dir as photo']),
+            'employee' => Employee::query()->whereKey($user->foreign_id)->first(['name', 'img_dir as photo']),
+            default => null,
+        };
+
+        return $row ? ['name' => trim((string) $row->name) ?: null, 'photo' => $row->photo ?: null] : null;
     }
 
     private function actingFor(Request $request): ?array

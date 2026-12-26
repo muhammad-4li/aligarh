@@ -13,6 +13,13 @@ class MeUser
     #[OA\Schema(example: 'admin')]
     public string $name;
 
+    /** The teacher's or employee's own name, when the sign-in belongs to one. */
+    #[OA\Schema(example: 'Ayesha Siddiqui')]
+    public ?string $full_name;
+
+    #[OA\Schema(format: 'uri', description: 'Their photo, when they have one.')]
+    public ?string $photo_url;
+
     #[OA\Schema(format: 'email')]
     public string $email;
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { GraduationCap } from '@lucide/vue'
 import { computed, ref } from 'vue'
+
+/** The school's own logo when it has one; otherwise the Aligarh crest (public/img/aligarh-crest.png). */
 
 const props = defineProps<{ src?: string | null; name?: string | null; compact?: boolean }>()
 const failed = ref(false)
@@ -9,9 +10,9 @@ const showImage = computed(() => Boolean(props.src) && !failed.value)
 
 <template>
   <div class="flex min-w-0 items-center gap-3">
-    <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/10 ring-1 ring-gold-500/60">
+    <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-gold-500/60">
       <img v-if="showImage" :src="src!" alt="" class="size-full object-contain p-0.5" @error="failed = true" />
-      <GraduationCap v-else class="size-5 text-gold-400" aria-hidden="true" />
+      <img v-else src="/img/aligarh-crest.png" alt="" class="size-full object-contain p-0.5" data-testid="aligarh-crest" />
     </span>
     <span v-if="!compact" class="min-w-0">
       <span class="block truncate text-sm font-semibold text-white">{{ name || 'Aligarh' }}</span>

@@ -42,6 +42,9 @@ export interface Me {
     id: number
     name: string
     email: string
+    /** The teacher's or employee's own name, when the sign-in belongs to one. */
+    full_name?: string | null
+    photo_url?: string | null
     type: 'employee' | 'teacher'
     is_developer: boolean
   }

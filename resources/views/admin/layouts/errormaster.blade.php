@@ -7,7 +7,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
       <title>@yield('title')</title>
-      <link rel="icon" href="{{ asset('src/icon/favicon.png') }}">
+      <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
 
       <link href="{{ asset('src/css/bootstrap.min.css') }}" rel="stylesheet">
       <link href="{{ asset('src/font-awesome/css/font-awesome.css')}}" rel="stylesheet">
