@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\TMS;
 
+use App\Services\Files\Photos;
 use Validator;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -95,14 +96,11 @@ class AttendanceController extends Controller
 					]
 				);
 				
-				if($student->image_dir && Storage::exists($student->image_dir)){
-					$image = Storage::get($student->image_dir);
-					$type = pathinfo($student->image_dir, PATHINFO_EXTENSION);
-				}
+				$photo = app(Photos::class)->dataUri($student->image_dir);
 			return [
 				'data'	=>	$student,
 				'time_stamp'	=>	Carbon::now()->toDateTimeString(),
-				'image_base64' => isset($image)? 'data:image/' . $type . ';base64,' . base64_encode($image) : '',
+				'image_base64' => $photo ?? '',
 			];
 		} else {
             return response()->json(['msg' => ['Inactive Student/Data Not Found!']], 422);
@@ -121,14 +119,11 @@ class AttendanceController extends Controller
 					'status'	=>	1,
 					]
 				);
-				if($teacher->image_dir && Storage::exists($teacher->image_dir)){
-					$image = Storage::get($teacher->image_dir);
-					$type = pathinfo($teacher->image_dir, PATHINFO_EXTENSION);
-				}
+				$photo = app(Photos::class)->dataUri($teacher->image_dir);
 			return [
 					'data'	=>	$teacher,
 					'time_stamp'	=>	Carbon::now()->toDateTimeString(),
-					'image_base64' => isset($image)? 'data:image/' . $type . ';base64,' . base64_encode($image) : '',
+					'image_base64' => $photo ?? '',
 				];
 		} else {
             return response()->json(['msg' => ['Inactive Teacher/Data Not Found!']], 422);
@@ -147,14 +142,12 @@ class AttendanceController extends Controller
 					'status'	=>	1,
 				]
 			);
-			if($employee->image_dir && Storage::exists($employee->image_dir)){
-				$image = Storage::get($employee->image_dir);
-				$type = pathinfo($employee->image_dir, PATHINFO_EXTENSION);
-			}
+			// Employees keep their photo in img_dir; this read image_dir, so their photo never came back.
+			$photo = app(Photos::class)->dataUri($employee->img_dir);
 			return [
 					'data'	=>	$employee,
 					'time_stamp'	=>	Carbon::now()->toDateTimeString(),
-					'image_base64' => isset($image)? 'data:image/' . $type . ';base64,' . base64_encode($image) : '',
+					'image_base64' => $photo ?? '',
 				];
 		} else {
             return response()->json(['msg' => ['Inactive Employee/Data Not Found!']], 422);

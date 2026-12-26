@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Guardian;
 
+use App\Services\Files\Photos;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
@@ -34,10 +35,8 @@ class HomeController extends Controller
         }])->first();
 
         foreach ($guardian->Students as $key => $student) {
-			if($student->image_dir && Storage::exists($student->image_dir)){
-				$image = Storage::get($student->image_dir);
-				$type = pathinfo($student->image_dir, PATHINFO_EXTENSION);
-				$images_base64[$student->id] = 'data:image/' . $type . ';base64,' . base64_encode($image);
+			if($photo = app(Photos::class)->dataUri($student->image_dir)){
+				$images_base64[$student->id] = $photo;
 			}
         }
 

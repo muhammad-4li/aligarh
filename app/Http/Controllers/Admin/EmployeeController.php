@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Files\Images;
+use App\Services\Files\Photos;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Http\Request;
 use App\Model\Employee;
@@ -17,18 +19,8 @@ class EmployeeController extends Controller
   {
     $Employee = Employee::findOrFail($id);
 
-    // Check if file exists in the current tenant's storage
-    if (!Storage::exists($Employee->img_dir)) {
-      abort(404, 'Image not found.');
-    }
-
-    // Get the image content using the default storage (which handles tenancy)
-    $image = Storage::get($Employee->img_dir);
-
-    // Get MIME type
-    $mime = Storage::mimeType($Employee->img_dir);
-
-    return response($image, 200)->header('Content-Type', $mime ?? 'image/jpeg');
+    // Photos are in the file store (App\Services\Files); older ones are still on the school's own disk.
+    return app(Photos::class)->response($Employee->img_dir);
   }
 
   public function GetProfile($id){
@@ -47,7 +39,7 @@ class EmployeeController extends Controller
         'role'      =>  'required',
         //'qualification'  =>  'required',
         'salary'      =>  'required|numeric',
-        'img'       =>    'image|mimes:jpg,jpeg,png|max:100',
+        'img'       =>    Images::rules('photo', false),
         'date_of_birth' => 'nullable|date|date_format:Y-m-d',
         'date_of_joining' => 'nullable|date|date_format:Y-m-d',
         'id_card' => 'nullable|string|max:255|unique:employees,id_card'. (($request->route('id'))? ','.$request->route('id') : ''),
@@ -234,26 +226,18 @@ class EmployeeController extends Controller
 
   protected function SaveImage($Employee, $request)
   {
-    $file = $request->file('img');
-
-    if ($Employee->img_dir && Storage::exists($Employee->img_dir)) {
-      Storage::delete($Employee->img_dir);
-    }
-
-    $extension = $file->getClientOriginalExtension();
-    $filename = $Employee->id;
-
-    $path = 'employee/' . $filename;
-    Storage::put($path . '.' . $extension, File::get($file));
-
-    $Employee->img_dir = "{$path}" . '.' . $extension;
-    $Employee->img_url = 'employee/image/' . $filename;
+    // Checked, shrunk to 800 x 800 and saved again as JPEG in the file store, never under the name the browser gave.
+    $photos = app(Photos::class);
+    $old = $Employee->img_dir;
+    $Employee->img_dir = $photos->store($request->file('img'), 'employees', $Employee, 'img');
+    $Employee->img_url = 'employee/image/' . $Employee->id;
+    $photos->delete($old);
   }
 
   protected function DeleteImage($Employee)
   {
     if ($Employee->img_dir) {
-      Storage::delete($Employee->img_dir);
+      app(Photos::class)->delete($Employee->img_dir);
       $Employee->img_dir = null;
       $Employee->img_url = null;
       $Employee->save();

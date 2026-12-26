@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Spa\Students;
 
+use App\Services\Files\Images;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StudentPhotoRequest extends FormRequest
@@ -13,14 +14,11 @@ class StudentPhotoRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192']];
+        return ['photo' => Images::rules('photo')];
     }
 
     public function messages(): array
     {
-        return [
-            'photo.mimes' => 'Choose a JPG, PNG or WebP picture.',
-            'photo.max' => 'The picture must be 8 MB or smaller.',
-        ];
+        return Images::messages('photo', 'photo');
     }
 }

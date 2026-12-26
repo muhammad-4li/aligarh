@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Files\Images;
+use App\Services\Files\Photos;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Http\Request;
 use App\Model\Teacher;
@@ -18,17 +20,8 @@ class TeacherController extends Controller
   {
     $teacher = Teacher::findOrFail($id);
 
-    // Check if file exists in the current tenant's storage
-    if (!Storage::exists($teacher->image_dir)) {
-      abort(404, 'Image not found.');
-    }
-    // Get the image content using the default storage (which handles tenancy)
-    $image = Storage::get($teacher->image_dir);
-
-    // Get MIME type
-    $mime = Storage::mimeType($teacher->image_dir);
-		return response($image, 200)->header('Content-Type', $mime ?? 'image/jpeg');
-
+    // Photos are in the file store (App\Services\Files); older ones are still on the school's own disk.
+    return app(Photos::class)->response($teacher->image_dir);
   }
 
   public function GetProfile($id){
@@ -44,7 +37,7 @@ class TeacherController extends Controller
         //'email'     =>  'required|email',
         'qualification'  =>  'required',
         'salary'      =>  'required|numeric',
-        'img'       => 	'image|mimes:jpg,jpeg,png|max:100',
+        'img'       => 	Images::rules('photo', false),
         'date_of_birth' => 'nullable|date|date_format:Y-m-d',
         'date_of_joining' => 'nullable|date|date_format:Y-m-d',
         'id_card' => 'nullable|string|max:255|unique:teachers,id_card'. (($request->route('id'))? ','.$request->route('id') : ''),
@@ -203,26 +196,18 @@ class TeacherController extends Controller
 
   protected function SaveImage($Teacher, $request)
   {
-    $file = $request->file('img');
-
-    if ($Teacher->image_dir && Storage::exists($Teacher->image_dir)) {
-      Storage::delete($Teacher->image_dir);
-    }
-    
-    $extension = $file->getClientOriginalExtension();
-    $filename = $Teacher->id;
-
-    $path = 'teacher/' . $filename;
-    Storage::put($path . '.' . $extension, File::get($file));
-
-    $Teacher->image_dir = "{$path}" . '.' . $extension;
-    $Teacher->image_url = 'teacher/image/' . $filename;
+    // Checked, shrunk to 800 x 800 and saved again as JPEG in the file store, never under the name the browser gave.
+    $photos = app(Photos::class);
+    $old = $Teacher->image_dir;
+    $Teacher->image_dir = $photos->store($request->file('img'), 'teachers', $Teacher, 'img');
+    $Teacher->image_url = 'teacher/image/' . $Teacher->id;
+    $photos->delete($old);
   }
 
   protected function DeleteImage($Teacher)
   {
     if ($Teacher->image_dir) {
-      Storage::delete($Teacher->image_dir);
+      app(Photos::class)->delete($Teacher->image_dir);
       $Teacher->image_dir = null;
       $Teacher->image_url = null;
       $Teacher->save();

@@ -26,6 +26,10 @@ class Me
     #[OA\Schema(type: 'array', items: new OA\Schema(type: 'string'), example: ['dashboard', 'students.index'])]
     public array $permissions;
 
+    /** What each kind of upload accepts: { photo: { max_kb, types }, logo: { max_kb, types } }. */
+    #[OA\Schema(type: 'object', additionalProperties: new OA\Schema(type: 'object', required: ['max_kb', 'types'], properties: ['max_kb' => new OA\Schema(type: 'integer'), 'types' => new OA\Schema(type: 'array', items: new OA\Schema(type: 'string'))]))]
+    public array $uploads;
+
     /** Set while someone with "log in as" is acting as this user: the person to go back to. */
     #[OA\Schema(type: 'object', nullable: true, required: ['id', 'name'], properties: ['id' => new OA\Schema(type: 'integer'), 'name' => new OA\Schema(type: 'string')])]
     public ?array $acting_for;

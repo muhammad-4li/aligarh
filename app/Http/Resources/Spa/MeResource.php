@@ -5,6 +5,7 @@ namespace App\Http\Resources\Spa;
 use App\Http\Controllers\Spa\V1\Admin\LoginAsController;
 use App\Model\AcademicSession;
 use App\Model\User;
+use App\Services\Files\Images;
 use App\Support\DateFormats;
 use App\Support\Dates;
 use App\Support\Permissions;
@@ -47,6 +48,8 @@ class MeResource extends JsonResource
             'academic_session' => $this->sessionPayload($sessions->firstWhere('id', (int) $this->academic_session)),
             'academic_sessions' => $sessions->map(fn ($session) => $this->sessionPayload($session))->values(),
             'permissions' => app(Permissions::class)->namesFor($this->resource),
+            // What the upload boxes accept (config/files.php), so the page says the same as the server.
+            'uploads' => Images::limits(),
             // Set while someone with "log in as" is acting as this user (D36).
             'acting_for' => $this->actingFor($request),
         ];

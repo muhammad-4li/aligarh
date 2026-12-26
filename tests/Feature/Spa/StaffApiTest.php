@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Spa;
 
+use App\Model\StoredFile;
+use App\Services\Files\FileStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -72,15 +74,18 @@ class StaffApiTest extends TenantTestCase
 
     public function test_staff_photo(): void
     {
-        Storage::fake();
         $id = DB::table('teachers')->where('name', 'Ayesha Siddiqui')->value('id');
         $user = $this->userWithPermissions(['teacher.index', 'teacher.edit', 'teacher.profile']);
 
         $this->actingAs($user)->post($this->tenantUrl("spa-api/v1/teachers/{$id}/photo"), ['photo' => UploadedFile::fake()->image('me.jpg', 1200, 1600)], ['Accept' => 'application/json'])
             ->assertOk()->assertJsonPath('data.photo_url', fn ($url) => str_contains((string) $url, "/teachers/{$id}/photo"));
-        Storage::assertExists("teacher/{$id}.jpg");
-        $this->actingAs($user)->get($this->tenantUrl("spa-api/v1/teachers/{$id}/photo"))->assertOk();
+        $ref = DB::table('teachers')->where('id', $id)->value('image_dir');
+        $file = StoredFile::query()->findOrFail(substr($ref, strlen(FileStore::REF)));
+        $this->assertSame(['demo', 'teachers'], [$file->tenant_id, $file->category]);
+        Storage::disk('files')->assertExists($file->path);
+        $this->actingAs($user)->get($this->tenantUrl("spa-api/v1/teachers/{$id}/photo"))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
 
         $this->actingAs($user)->deleteJson($this->tenantUrl("spa-api/v1/teachers/{$id}/photo"))->assertOk()->assertJsonPath('data.photo_url', null);
+        Storage::disk('files')->assertMissing($file->path);
     }
 }

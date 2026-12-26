@@ -2,14 +2,16 @@
 
 namespace Tests\Feature\Smoke;
 
+use App\Model\StoredFile;
 use App\Model\Teacher;
+use App\Services\Files\FileStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TenantTestCase;
 
 /**
- * File storage (Flysystem) as the screens use it: a photo saved with a record and
- * served back. Each school's files live on its own (tenant-suffixed) disk.
+ * File storage as the classic screens use it: a photo saved with a record and served back.
+ * Photos go to the file store (`files` table, files disk, under tenants/{school}/).
  */
 class UploadsTest extends TenantTestCase
 {
@@ -32,8 +34,11 @@ class UploadsTest extends TenantTestCase
             ->assertRedirect($this->tenantUrl('teacher'));
 
         $teacher = Teacher::where('name', 'Bilal Ahmed')->firstOrFail();
-        $this->assertSame("teacher/{$teacher->id}.jpg", $teacher->image_dir);
-        Storage::disk('local')->assertExists($teacher->image_dir);
+        $this->assertTrue(FileStore::isRef($teacher->image_dir));
+        $file = StoredFile::query()->findOrFail(substr($teacher->image_dir, strlen(FileStore::REF)));
+        $this->assertSame(['demo', 'teachers', 'image/jpeg'], [$file->tenant_id, $file->category, $file->mime_type]);
+        $this->assertStringStartsWith('tenants/demo/teachers/', $file->path);
+        Storage::disk('files')->assertExists($file->path);
 
         $this->get($this->tenantUrl("teacher/image/{$teacher->id}"))
             ->assertOk()
@@ -46,7 +51,7 @@ class UploadsTest extends TenantTestCase
             ->from($this->tenantUrl('teacher'))
             ->post($this->tenantUrl('teacher/add'), [
                 'name' => 'Too Big', 'gender' => 'Male', 'qualification' => 'B.Ed', 'salary' => 1,
-                'img' => UploadedFile::fake()->image('photo.jpg')->size(500),
+                'img' => UploadedFile::fake()->image('photo.jpg')->size(9000),
             ])
             ->assertSessionHasErrors('img');
 

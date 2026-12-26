@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -55,6 +56,9 @@ abstract class TenantTestCase extends TestCase
 
         $this->tenant = Tenant::findOrFail(self::TENANT_ID);
         tenancy()->initialize($this->tenant);
+
+        // Uploaded files go to a throwaway disk; their rows in `files` are rolled back below.
+        Storage::fake('files');
 
         // Roll back everything a test writes, in the tenant DB and in the landlord DB
         // (for example a test that deactivates the school).

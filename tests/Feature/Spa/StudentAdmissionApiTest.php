@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Spa;
 
+use App\Model\StoredFile;
+use App\Services\Files\FileStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -160,7 +162,6 @@ class StudentAdmissionApiTest extends TenantTestCase
 
     public function test_photo_is_shrunk_and_can_be_removed(): void
     {
-        Storage::fake();
         $user = $this->userWithPermissions(['students.profile', 'students.edit', 'students.index']);
 
         $this->actingAs($user)
@@ -168,8 +169,9 @@ class StudentAdmissionApiTest extends TenantTestCase
             ->assertOk()
             ->assertJsonPath('data.photo_url', fn ($url) => str_contains((string) $url, '/students/3/photo'));
 
-        Storage::assertExists('students/3.jpg');
-        [$width, $height] = getimagesizefromstring(Storage::get('students/3.jpg'));
+        $file = StoredFile::query()->findOrFail(substr(DB::table('students')->where('id', 3)->value('image_dir'), strlen(FileStore::REF)));
+        $this->assertSame(['demo', 'students', 3], [$file->tenant_id, $file->category, $file->owner_id]);
+        [$width, $height] = getimagesizefromstring(Storage::disk('files')->get($file->path));
         $this->assertSame([800, 600], [$width, $height]);
 
         $this->actingAs($user)
@@ -177,7 +179,7 @@ class StudentAdmissionApiTest extends TenantTestCase
             ->assertStatus(422)->assertJsonValidationErrors('photo');
 
         $this->actingAs($user)->deleteJson($this->tenantUrl('spa-api/v1/students/3/photo'))->assertOk()->assertJsonPath('data.photo_url', null);
-        Storage::assertMissing('students/3.jpg');
+        Storage::disk('files')->assertMissing($file->path);
     }
 
     public function test_guardian_lookup_and_quick_add(): void

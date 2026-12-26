@@ -13,14 +13,14 @@ use App\OpenApi\Spa\ModuleSettingsInput;
 use App\OpenApi\Spa\ModuleSettingsResponse;
 use App\OpenApi\Spa\NotificationSettingsInput;
 use App\OpenApi\Spa\SchoolSettingsResponse;
+use App\Services\Files\Images;
+use App\Services\Files\SchoolLogo;
 use App\Services\PermissionDependencyService;
 use App\Support\DateFormats;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use OpenApi\Spec as OA;
 
@@ -39,7 +39,7 @@ class SettingsController extends Controller
         'send_msg' => 'Messages',
     ];
 
-    public function __construct(private PermissionDependencyService $modules) {}
+    public function __construct(private PermissionDependencyService $modules, private SchoolLogo $logos) {}
 
     #[OA\Operation\Get(path: '/settings', operationId: 'schoolSettings', summary: 'The school\'s settings', tags: ['Administration'])]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(SchoolSettingsResponse::class))]
@@ -101,19 +101,14 @@ class SettingsController extends Controller
         return response()->json(['data' => $this->toApi()]);
     }
 
-    #[OA\Operation\Post(path: '/settings/logo', operationId: 'uploadLogo', summary: 'Upload the school logo', description: 'multipart/form-data with `logo` (JPG or PNG, 100 KB at most).', tags: ['Administration'])]
+    #[OA\Operation\Post(path: '/settings/logo', operationId: 'uploadLogo', summary: 'Upload the school logo', description: 'multipart/form-data with `logo` (JPG, PNG or WebP, 2 MB at most by default). It is shrunk to fit 600 x 600 and kept as PNG.', tags: ['Administration'])]
     #[OA\Response(response: 200, description: 'Saved', content: new OA\Schema\Ref(SchoolSettingsResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
     public function uploadLogo(Request $request): JsonResponse
     {
-        $request->validate(['logo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:100']], ['logo.max' => 'The logo must be 100 KB or smaller.']);
-        $tenant = tenancy()->tenant;
-        $this->removeLogoFile($tenant);
-        $file = $request->file('logo');
-        $name = 'logo_' . $tenant->id . '.' . strtolower($file->getClientOriginalExtension());
-        Storage::disk('public')->put($name, File::get($file));
-        $this->merge(['general' => ['logo' => $name]]);
+        $request->validate(['logo' => Images::rules('logo')], Images::messages('logo', 'logo'));
+        $this->logos->replace($request->file('logo'));
 
         return response()->json(['data' => $this->toApi()]);
     }
@@ -123,8 +118,7 @@ class SettingsController extends Controller
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function removeLogo(): JsonResponse
     {
-        $this->removeLogoFile(tenancy()->tenant);
-        $this->merge(['general' => ['logo' => null]]);
+        $this->logos->remove();
 
         return response()->json(['data' => $this->toApi()]);
     }
@@ -257,14 +251,6 @@ class SettingsController extends Controller
     {
         $tenant = tenancy()->tenant;
         $tenant->fill(['system_info' => array_merge_recursive_distinct($tenant->system_info ?? [], $update)])->save();
-    }
-
-    private function removeLogoFile($tenant): void
-    {
-        $logo = $tenant->system_info['general']['logo'] ?? null;
-        if ($logo && Storage::disk('public')->exists($logo)) {
-            Storage::disk('public')->delete($logo);
-        }
     }
 
     private function toApi(): array

@@ -22,13 +22,13 @@ use App\OpenApi\Spa\StudentListResponse;
 use App\OpenApi\Spa\StudentProfileResponse;
 use App\Services\Fees\FeeScenario;
 use App\Services\Students\StudentAdmission;
+use App\Services\Files\Photos;
 use App\Services\Students\StudentPhoto;
 use App\Support\ListQuery;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use OpenApi\Spec as OA;
 use RuntimeException;
@@ -96,14 +96,9 @@ class StudentController extends Controller
     #[OA\Parameter\Path(name: 'student', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: 200, description: 'The image', content: [new OA\MediaType(mediaType: 'image/*')])]
     #[OA\Response(response: 404, description: 'No photo')]
-    public function photo(Student $student): Response
+    public function photo(Student $student, Photos $photos): Response
     {
-        abort_if(! $student->image_dir || ! Storage::exists($student->image_dir), 404, 'No photo.');
-
-        return response(Storage::get($student->image_dir), 200, [
-            'Content-Type' => Storage::mimeType($student->image_dir) ?: 'image/jpeg',
-            'Cache-Control' => 'private, max-age=3600',
-        ]);
+        return $photos->response($student->image_dir, 3600);
     }
 
     #[OA\Operation\Get(path: '/students/{student}', operationId: 'showStudent', summary: 'A student\'s profile', tags: ['Students'])]

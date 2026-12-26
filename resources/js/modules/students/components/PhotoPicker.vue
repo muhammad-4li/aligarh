@@ -2,6 +2,7 @@
 import { ImagePlus, Trash2 } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Button } from '@/components/ui'
+import { checkUpload, uploadHint, uploadLimit } from '@/lib/uploads'
 import StudentAvatar from './StudentAvatar.vue'
 
 /**
@@ -15,7 +16,6 @@ const input = ref<HTMLInputElement | null>(null)
 const localError = ref<string | null>(null)
 const preview = ref<string | null>(null)
 
-const MAX_BYTES = 8 * 1024 * 1024
 watch(file, (chosen) => {
   if (preview.value) URL.revokeObjectURL(preview.value)
   preview.value = chosen ? URL.createObjectURL(chosen) : null
@@ -28,12 +28,9 @@ function onChoose(event: Event): void {
   const chosen = (event.target as HTMLInputElement).files?.[0]
   ;(event.target as HTMLInputElement).value = ''
   if (!chosen) return
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(chosen.type)) {
-    localError.value = 'Choose a JPG, PNG or WebP picture.'
-    return
-  }
-  if (chosen.size > MAX_BYTES) {
-    localError.value = 'The picture must be 8 MB or smaller.'
+  const problem = checkUpload(chosen, 'photo')
+  if (problem) {
+    localError.value = problem
     return
   }
   localError.value = null
@@ -57,9 +54,9 @@ function clear(): void {
         </Button>
         <Button v-if="shown" type="button" variant="ghost" size="sm" @click="clear"><Trash2 aria-hidden="true" />Remove</Button>
       </div>
-      <p class="text-xs text-muted-foreground">JPG, PNG or WebP, up to 8 MB. Large photos are made smaller.</p>
+      <p class="text-xs text-muted-foreground">{{ uploadHint('photo') }}. Large photos are made smaller.</p>
       <p v-if="localError || error" class="text-xs font-medium text-danger" role="alert">{{ localError ?? error }}</p>
     </div>
-    <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" aria-label="Student photo" @change="onChoose" />
+    <input ref="input" type="file" :accept="uploadLimit('photo').types.join(',')" class="sr-only" aria-label="Student photo" @change="onChoose" />
   </div>
 </template>

@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Spa\V1\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Services\Files\Images;
+use App\Services\Files\Photos;
 use App\Support\Dates;
 use App\Support\ListQuery;
 use App\Support\Money;
-use App\Support\ResizedJpeg;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -103,36 +103,21 @@ abstract class StaffController extends Controller
 
     public function photo(int $id): Response
     {
-        $person = $this->find($id);
-        $dir = $person->{$this->photoColumn()};
-        abort_unless($dir && Storage::exists($dir), 404);
-
-        return response(Storage::get($dir), 200, [
-            'Content-Type' => Storage::mimeType($dir) ?: 'image/jpeg',
-            'Cache-Control' => 'private, max-age=300',
-        ]);
+        return app(Photos::class)->response($this->find($id)->{$this->photoColumn()});
     }
 
     public function uploadPhoto(Request $request, int $id): JsonResponse
     {
         $person = $this->find($id);
         $this->guardEditable($request, $person);
-        $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192']], [
-            'photo.mimes' => 'Choose a JPG, PNG or WebP picture.',
-            'photo.max' => 'The picture must be 8 MB or smaller.',
-        ]);
+        $request->validate(['photo' => Images::rules('photo')], Images::messages('photo', 'photo'));
 
         try {
-            $jpeg = ResizedJpeg::from($request->file('photo'));
+            $legacy = $this->legacyFolder();
+            app(Photos::class)->replace($person, $this->photoColumn(), $this->photoUrlColumn(), "{$legacy}/image/{$person->id}", $request->file('photo'), "{$legacy}s");
         } catch (RuntimeException $failure) {
             throw ValidationException::withMessages(['photo' => $failure->getMessage()]);
         }
-
-        $this->deletePhotoFile($person);
-        $legacy = $this->legacyFolder();
-        $path = "{$legacy}/{$person->id}.jpg";
-        Storage::put($path, $jpeg);
-        $person->forceFill([$this->photoColumn() => $path, $this->photoUrlColumn() => "{$legacy}/image/{$person->id}"])->save();
 
         return response()->json(['data' => $this->toApi($person->refresh(), true)]);
     }
@@ -141,8 +126,9 @@ abstract class StaffController extends Controller
     {
         $person = $this->find($id);
         $this->guardEditable($request, $person);
-        $this->deletePhotoFile($person);
+        $old = $person->{$this->photoColumn()};
         $person->forceFill([$this->photoColumn() => $this->emptyPhotoValue(), $this->photoUrlColumn() => $this->emptyPhotoValue()])->save();
+        app(Photos::class)->delete($old);
 
         return response()->json(['data' => $this->toApi($person->refresh(), true)]);
     }
@@ -153,14 +139,6 @@ abstract class StaffController extends Controller
     protected function emptyPhotoValue(): ?string
     {
         return null;
-    }
-
-    private function deletePhotoFile(Model $person): void
-    {
-        $dir = $person->{$this->photoColumn()};
-        if ($dir && Storage::exists($dir)) {
-            Storage::delete($dir);
-        }
     }
 
     protected function find(int $id): Model

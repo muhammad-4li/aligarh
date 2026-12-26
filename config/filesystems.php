@@ -55,12 +55,29 @@ return [
             'visibility' => 'public',
         ],
 
+        // Uploaded files when FILES_DISK=files (the default): this server, outside the web root,
+        // shared by all schools; each school's files sit under tenants/{tenant}/ (config/files.php).
+        'files' => [
+            'driver' => 'local',
+            'root' => storage_path('app/files'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
+        // Uploaded files when FILES_DISK=s3. The bucket stays private: files are only ever sent
+        // through the app, after the permission check. AWS_KEY / AWS_SECRET / AWS_REGION still work.
         's3' => [
             'driver' => 's3',
-            'key' => env('AWS_KEY'),
-            'secret' => env('AWS_SECRET'),
-            'region' => env('AWS_REGION'),
+            'key' => env('AWS_ACCESS_KEY_ID', env('AWS_KEY')),
+            'secret' => env('AWS_SECRET_ACCESS_KEY', env('AWS_SECRET')),
+            'region' => env('AWS_DEFAULT_REGION', env('AWS_REGION', 'us-east-1')),
             'bucket' => env('AWS_BUCKET'),
+            'url' => env('AWS_URL'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'root' => env('AWS_ROOT', ''),
+            'visibility' => 'private',
+            'throw' => false,
         ],
 
     ],

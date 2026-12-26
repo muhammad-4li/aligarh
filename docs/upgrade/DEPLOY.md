@@ -68,7 +68,12 @@ docker compose exec web php artisan tenants:migrate --force                     
 docker compose exec web php artisan tenants:passport-clients                           # every school: login client for the apps
 docker compose exec web php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # every school: new and retired permissions
 docker compose exec web php artisan tenants:run permission:cache-reset                 # every school: clear cached permissions
+docker compose exec web php artisan files:import-legacy                                # every school: photos and logos into the file store
 ```
+
+`files:import-legacy` copies the photos and logos saved before the file store into it (see "File storage"
+in Part 2). Old photos keep showing even before it runs. It leaves the old files where they are; once you
+have checked a few photos, `files:import-legacy --delete-old` removes them. It is safe to run again.
 
 If `tenants:migrate` stops on a school that already has old Passport tables (`oauth_clients` with a
 number `id`), drop that school's five `oauth_*` tables and run it again; no app uses them today.
@@ -111,6 +116,38 @@ Restore the database backups from step 1 and the old `.env`, then
 `docker compose exec web php artisan optimize:clear` and `docker compose exec web php artisan up`.
 
 # Part 2: details
+
+## File storage
+
+Every uploaded file (student, teacher and employee photos, the school logo) is listed in one table,
+`files`, in the landlord database, with the school it belongs to (`tenant_id`), its type, size and a
+SHA-256 checksum. The file itself is kept on the files disk under `tenants/<school id>/<kind>/<id>.<ext>`,
+so one school's files sit together. A school only ever reaches its own rows; files are sent through the
+app after the permission check, never from a public address. The code is `App\Services\Files`.
+
+By default the files disk is this server, `storage/app/files` (keep it in your backups). To use S3, or an
+S3-compatible store such as DigitalOcean Spaces, Cloudflare R2 or MinIO, set in `.env`:
+
+```env
+FILES_DISK=s3
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_DEFAULT_REGION=ap-south-1           # your bucket's region
+AWS_BUCKET=aligarh-files                # a private bucket (no public access)
+# Only for S3-compatible stores:
+# AWS_ENDPOINT=https://<region>.digitaloceanspaces.com
+# AWS_USE_PATH_STYLE_ENDPOINT=true      # MinIO
+```
+
+Then run `php artisan optimize:clear`. New uploads go to S3 at once. `files:import-legacy` moves the older,
+pre-store photos into whichever disk is set. Files already in the store on this server stay readable
+(each row remembers its disk); to move them to S3 as well, copy `storage/app/files/tenants` into the
+bucket's root as it is, then run `UPDATE files SET disk = 's3' WHERE disk = 'files';` on the landlord database.
+
+Upload limits are in `config/files.php` (photos 8 MB, logo 2 MB, 40 megapixels at most; change with
+`FILES_PHOTO_MAX_KB`, `FILES_LOGO_MAX_KB`, `FILES_MAX_PIXELS`). Pictures are checked by their content,
+shrunk (photos to 800 x 800 JPEG, the logo to 600 x 600 PNG) and saved again, so nothing hidden in a file
+is kept. PHP's own limits are in `docker/php.ini` (10 MB a file); rebuild the image after changing it.
 
 ## Backups and maintenance mode
 

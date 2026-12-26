@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Files\Images;
+use App\Services\Files\Photos;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
@@ -41,18 +43,8 @@ class StudentsController extends Controller
 	{
 		$student = Student::findOrFail($id);
 
-		// Check if file exists in the current tenant's storage
-		if (!Storage::exists($student->image_dir)) {
-			abort(404, 'Image not found.');
-		}
-
-		// Get the image content using the default storage (which handles tenancy)
-		$image = Storage::get($student->image_dir);
-
-		// Get MIME type
-		$mime = Storage::mimeType($student->image_dir);
-
-		return response($image, 200)->header('Content-Type', $mime ?? 'image/jpeg');
+		// Photos are in the file store (App\Services\Files); older ones are still on the school's own disk.
+		return app(Photos::class)->response($student->image_dir);
 	}
 
 	public function GetProfile($id) {
@@ -84,7 +76,7 @@ class StudentsController extends Controller
 				'dob'       =>  'required',
 				'doa'       =>  'required',
 				'doe'       =>  'required',
-				'img'       => 	'image|mimes:jpg,jpeg,png|max:100',
+				'img'       => 	Images::rules('photo', false),
 		], [
 				'name.required'    =>  __('validation.name_required'),
 				'father_name.required'    =>  __('validation.father_name_required'),
@@ -607,25 +599,17 @@ class StudentsController extends Controller
 
 	protected function SaveImage($Student, $request)
 	{
-		$file = $request->file('img');
-
-		if ($Student->image_dir && Storage::exists($Student->image_dir)) {
-			Storage::delete($Student->image_dir);
-		}
-
-		$extension = $file->getClientOriginalExtension();
-		$filename = $Student->id;
-		
-		$path = 'students/' . $filename;
-		Storage::put($path . '.' . $extension, File::get($file));
-
-		$Student->image_dir = "{$path}" . '.' . $extension;
-		$Student->image_url = 'students/image/' . $filename;
+		// Checked, shrunk to 800 x 800 and saved again as JPEG in the file store, never under the name the browser gave.
+		$photos = app(Photos::class);
+		$old = $Student->image_dir;
+		$Student->image_dir = $photos->store($request->file('img'), 'students', $Student, 'img');
+		$Student->image_url = 'students/image/' . $Student->id;
+		$photos->delete($old);
 	}
 
 	protected function DeleteImage($Student){
 		if($Student->image_dir){
-			Storage::delete($Student->image_dir);
+			app(Photos::class)->delete($Student->image_dir);
 			$Student->image_dir = Null;
 			$Student->image_url = Null;
 			$Student->save();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Guardian;
 
+use App\Services\Files\Photos;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -147,11 +148,12 @@ class StudentProfileController extends Controller
 
 	public function GetImage(Request $request, $image){
         $student = $this->ownStudent($request, $image);
-        if (! $student->image_dir || ! Storage::exists($student->image_dir)) {
+        $photos = app(Photos::class);
+        if (! $photos->exists($student->image_dir)) {
             return response()->json(['message' => 'This student has no photo.'], 404);
         }
-        // The old code built a Windows path (storage\app\...), so photos never loaded on Linux.
-        return response()->file(Storage::path($student->image_dir));
+        // Read through the file store, so it works with S3 too (the old code built a Windows path).
+        return $photos->response($student->image_dir);
         //        $type = pathinfo($student->image_dir, PATHINFO_EXTENSION);
         //		$image = Storage::get($student->image_dir);
 //        return Response('data:image/' . $type . ';base64,' . base64_encode($image))->header('Content-Type', 'image');

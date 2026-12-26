@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Files\Images;
+use App\Services\Files\SchoolLogo;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Model\SystemInvoice;
@@ -24,17 +26,8 @@ class SystemSettingController extends Controller
 	}
 	public function GetLog()
 	{
-		$logo = tenancy()->tenant->system_info['general']['logo'] ?? '';
-
-		// Logos are saved on the public disk (SaveImage); this used to read the local disk only,
-		// so the saved logo was never found (B45). Older logos on the local disk still work.
-		$disk = collect(['public', 'local'])->first(fn ($name) => $logo !== '' && Storage::disk($name)->exists($logo));
-		if (!$disk) {
-			abort(404, 'Image not found.');
-		}
-		$image = Storage::disk($disk)->get($logo);
-		$mime = Storage::disk($disk)->mimeType($logo);
-		return response($image, 200)->header('Content-Type', $mime ?: 'image/jpeg');
+		// The logo is in the file store; older ones on the public (or local) disk still show (B45).
+		return app(SchoolLogo::class)->response();
 	}
 	public function GetSetting()
 	{
@@ -96,7 +89,7 @@ class SystemSettingController extends Controller
 			'show_bank_copy'                => 'boolean',
 			'show_chalan_barcode'           => 'boolean',
 			'percentage_decimal_places'     => 'required|integer|min:0|max:4',
-			'logo'            				=> 'image|mimes:jpg,jpeg,png|max:100',
+			'logo'            				=> Images::rules('logo', false),
 		]);
 
 		$tenant = tenancy()->tenant;
@@ -289,24 +282,18 @@ class SystemSettingController extends Controller
 
 	protected function SaveImage($tenant, $request)
 	{
-		$file = $request->file('logo');
-
-		if (isset($tenant->system_info['general']['logo']) && Storage::disk('public')->exists($tenant->system_info['general']['logo'])) {
-			Storage::disk('public')->delete($tenant->system_info['general']['logo']);
-		}
-		$extension = $file->getClientOriginalExtension();
-		$filename = 'logo_' . $tenant->id . '.' . $extension;
-		Storage::disk('public')->put($filename, File::get($file));
+		// Checked, shrunk to fit 600 x 600 and saved again as PNG in the file store.
+		$logos = app(SchoolLogo::class);
 		$systemInfo = $tenant->system_info ?? [];
-		$systemInfo['general']['logo'] = $filename; // Store as: /logo_demo.jpg
+		$old = $systemInfo['general']['logo'] ?? null;
+		$systemInfo['general']['logo'] = $logos->store($request->file('logo'));
 		$tenant->system_info = $systemInfo;
+		$logos->discard($old);
 	}
 
 	protected function DeleteImage($tenant)
 	{
-		if (isset($tenant->system_info['general']['logo']) && Storage::disk('public')->exists($tenant->system_info['general']['logo'])) {
-			Storage::disk('public')->delete($tenant->system_info['general']['logo']);
-		}
+		app(SchoolLogo::class)->discard($tenant->system_info['general']['logo'] ?? null);
 		$systemInfo = $tenant->system_info ?? [];
 		if (isset($systemInfo['general'])) {
 			$systemInfo['general']['logo'] = null;

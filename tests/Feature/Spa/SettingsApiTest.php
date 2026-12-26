@@ -3,6 +3,8 @@
 namespace Tests\Feature\Spa;
 
 use App\Model\Landloard\Tenant;
+use App\Model\StoredFile;
+use App\Services\Files\FileStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -98,13 +100,19 @@ class SettingsApiTest extends TenantTestCase
         $this->putJson($this->url('settings/notifications'), ['alerts' => [['id' => $id, 'mail' => false, 'sms' => true, 'whatsapp' => false]]])->assertOk();
         $this->assertSame(1, (int) DB::connection('tenant')->table('notifications_settings')->where('id', $id)->value('sms'));
 
-        Storage::fake('public');
-        $this->post($this->url('settings/logo'), ['logo' => UploadedFile::fake()->image('logo.png', 80, 80)->size(20)], ['Accept' => 'application/json'])
+        $this->post($this->url('settings/logo'), ['logo' => UploadedFile::fake()->image('logo.png', 1200, 400)->size(20)], ['Accept' => 'application/json'])
             ->assertOk()->assertJsonPath('data.general.logo_url', fn ($url) => str_contains((string) $url, 'system-setting/logo'));
-        Storage::disk('public')->assertExists('logo_demo.png');
-        $this->get($this->tenantUrl('system-setting/logo'))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $file = StoredFile::query()->where('tenant_id', 'demo')->where('category', 'logo')->sole();
+        $this->assertSame(FileStore::REF . $file->id, $this->info()['general']['logo']);
+        Storage::disk('files')->assertExists($file->path);
+        // Shrunk to fit 600 x 600 and kept as PNG.
+        $this->assertSame([600, 200], array_slice(getimagesizefromstring(Storage::disk('files')->get($file->path)), 0, 2));
+        $this->get($this->tenantUrl('system-setting/logo'))->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->post($this->url('settings/logo'), ['logo' => UploadedFile::fake()->create('logo.svg', 2, 'image/svg+xml')], ['Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors('logo');
         $this->deleteJson($this->url('settings/logo'))->assertOk()->assertJsonPath('data.general.logo_url', null);
-        Storage::disk('public')->assertMissing('logo_demo.png');
+        Storage::disk('files')->assertMissing($file->path);
+        $this->assertNull(StoredFile::query()->find($file->id));
 
         // Switching a module off takes its permissions away from every role but Developer.
         $all = collect($this->getJson($this->url('settings/modules'))->assertOk()->json('data.groups'))->flatMap(fn ($group) => array_column($group['permissions'], 'name'));

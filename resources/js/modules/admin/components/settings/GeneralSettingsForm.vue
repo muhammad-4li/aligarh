@@ -6,6 +6,7 @@ import FormField from '@/components/app/FormField.vue'
 import { Button, Card, CardContent, CardHeader, Input, Select, Switch, Textarea } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { toApiError } from '@/lib/errors'
+import { checkUpload, uploadHint, uploadLimit } from '@/lib/uploads'
 import { removeLogo, saveGeneralSettings, uploadLogo } from '../../api'
 import type { GeneralSettings, GeneralSettingsInput, SchoolSettings } from '../../types'
 
@@ -55,12 +56,9 @@ async function pickLogo(event: Event): Promise<void> {
   input.value = ''
   if (!file) return
   logoError.value = undefined
-  if (!['image/png', 'image/jpeg'].includes(file.type)) {
-    logoError.value = 'Pick a PNG or JPG picture.'
-    return
-  }
-  if (file.size > 100 * 1024) {
-    logoError.value = 'The logo must be 100 KB or smaller.'
+  const problem = checkUpload(file, 'logo')
+  if (problem) {
+    logoError.value = problem
     return
   }
   logoBusy.value = true
@@ -142,7 +140,7 @@ async function dropLogo(): Promise<void> {
     </div>
 
     <Card class="self-start">
-      <CardHeader title="Logo" description="PNG or JPG, 100 KB at most." />
+      <CardHeader title="Logo" :description="`${uploadHint('logo')}. It shows on screens, the browser tab and print-outs. A large logo is made smaller.`" />
       <CardContent class="grid justify-items-center gap-3">
         <div class="grid size-32 place-items-center overflow-hidden rounded-lg border bg-muted/40">
           <img v-if="general.logo_url" :src="general.logo_url" alt="School logo" class="max-h-full max-w-full object-contain" />
@@ -150,7 +148,7 @@ async function dropLogo(): Promise<void> {
         </div>
         <p v-if="logoError" role="alert" class="text-center text-xs font-medium text-danger">{{ logoError }}</p>
         <div v-if="canSave" class="flex flex-wrap justify-center gap-2">
-          <input ref="fileInput" type="file" accept="image/png,image/jpeg" class="sr-only" aria-label="Choose a logo" @change="pickLogo" />
+          <input ref="fileInput" type="file" :accept="uploadLimit('logo').types.join(',')" class="sr-only" aria-label="Choose a logo" @change="pickLogo" />
           <Button type="button" variant="outline" size="sm" :loading="logoBusy" @click="fileInput?.click()"><ImageUp aria-hidden="true" />{{ general.logo_url ? 'Change' : 'Add logo' }}</Button>
           <Button v-if="general.logo_url" type="button" variant="ghost" size="sm" :disabled="logoBusy" @click="dropLogo"><Trash2 aria-hidden="true" />Remove</Button>
         </div>

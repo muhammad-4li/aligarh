@@ -15,11 +15,14 @@ RUN apt-get update && \
         git \
         nano && \
     docker-php-ext-configure gd --with-freetype --with-jpeg && \
-    docker-php-ext-install pdo pdo_mysql gd zip && \
+    docker-php-ext-install pdo pdo_mysql gd zip exif && \
     a2enmod rewrite
 
 # Copy custom Apache virtual host configuration
 COPY docker/vhost.conf /etc/apache2/sites-available/000-default.conf
+
+# PHP settings: upload size limits, memory for shrinking photos, no errors shown to visitors
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-aligarh.ini
 
 # Install Composer globally
 RUN curl -sS https://getcomposer.org/installer | php && \
