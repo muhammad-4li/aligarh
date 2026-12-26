@@ -13,6 +13,7 @@ import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import { getSettings } from '../api'
 import AlertsForm from '../components/settings/AlertsForm.vue'
+import DisplaySettingsForm from '../components/settings/DisplaySettingsForm.vue'
 import GeneralSettingsForm from '../components/settings/GeneralSettingsForm.vue'
 import IntegrationsForm from '../components/settings/IntegrationsForm.vue'
 import ModulesForm from '../components/settings/ModulesForm.vue'
@@ -28,6 +29,7 @@ const canSave = computed(() => auth.can('system-setting.update'))
 
 const tabs = computed(() => [
   { value: 'school', label: 'School' },
+  { value: 'display', label: 'Dates and times' },
   { value: 'connections', label: 'Connections' },
   ...(auth.can('system-setting.notification.settings') ? [{ value: 'alerts', label: 'Alerts' }] : []),
   ...(auth.can('system-setting.module.permissions') ? [{ value: 'modules', label: 'Modules' }] : []),
@@ -85,6 +87,9 @@ const month = (value: string) => formatDate(`${value}-01`, 'MMMM YYYY')
     <Tabs v-else-if="settings" v-model="tab" :tabs="tabs">
       <template #school>
         <GeneralSettingsForm :general="settings.general" :can-save="canSave" @saved="settings = $event" @dirty="dirty.school = $event" />
+      </template>
+      <template #display>
+        <DisplaySettingsForm :display="settings.display" :can-save="canSave" @saved="settings = $event" @dirty="dirty.display = $event" />
       </template>
       <template #connections>
         <IntegrationsForm :integrations="settings.integrations" :can-save="canSave" @saved="settings = $event" @dirty="dirty.connections = $event" />

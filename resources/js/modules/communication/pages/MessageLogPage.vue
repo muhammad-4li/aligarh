@@ -9,7 +9,7 @@ import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { Badge, Select, Tabs } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
-import { dayjs } from '@/lib/dates'
+import { formatDateTime } from '@/lib/dates'
 import { useAuthStore } from '@/stores/auth'
 import type { Paginated } from '@/types/api'
 import { listMessageLogs, listSmsHistory } from '../api'
@@ -36,7 +36,7 @@ function setFilter(table: { state: { filters: Record<string, string | undefined>
 function setHistoryDates(range: DateRangeValue): void {
   history.state.filters = { ...history.state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
 }
-const when = (value: string | null) => (value ? dayjs(value).format('D MMM YYYY, h:mm A') : '–')
+const when = (value: string | null) => formatDateTime(value) || '–'
 
 const logColumns: Column[] = [
   { key: 'to', label: 'To', primary: true },

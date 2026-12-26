@@ -7,7 +7,7 @@ import EmptyState from '@/components/app/EmptyState.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import TablePagination from '@/components/app/TablePagination.vue'
 import { Button, Card, Skeleton, Tabs } from '@/components/ui'
-import { dayjs } from '@/lib/dates'
+import { formatDateTime } from '@/lib/dates'
 import { toApiError, type ApiError } from '@/lib/errors'
 import type { PaginationMeta } from '@/types/api'
 import { listNotifications, readAllNotifications, readNotification, unreadNotifications } from '../api'
@@ -84,7 +84,7 @@ const tabs = computed(() => [{ value: 'unread', label: `Unread${unreadNotificati
             <span class="mt-1.5 size-2 shrink-0 rounded-full" :class="item.read ? 'bg-transparent' : 'bg-primary'" aria-hidden="true" />
             <span class="min-w-0 flex-1">
               <span class="block" :class="!item.read && 'font-medium'">{{ item.text }}</span>
-              <span class="block text-xs text-muted-foreground">{{ item.created_at ? dayjs(item.created_at).format('D MMM YYYY, h:mm A') : '' }}<template v-if="!item.read"> · Unread</template></span>
+              <span class="block text-xs text-muted-foreground">{{ formatDateTime(item.created_at) }}<template v-if="!item.read"> · Unread</template></span>
             </span>
           </button>
         </li>

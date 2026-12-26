@@ -394,6 +394,7 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         // System settings (6.13c)
         Route::get('settings', [SettingsController::class, 'show'])->middleware('permission.route:system-setting.index')->name('settings.show');
         Route::put('settings/general', [SettingsController::class, 'general'])->middleware('permission.route:system-setting.update')->name('settings.general');
+        Route::put('settings/display', [SettingsController::class, 'display'])->middleware('permission.route:system-setting.update')->name('settings.display');
         Route::post('settings/logo', [SettingsController::class, 'uploadLogo'])->middleware('permission.route:system-setting.update')->name('settings.logo.upload');
         Route::delete('settings/logo', [SettingsController::class, 'removeLogo'])->middleware('permission.route:system-setting.update')->name('settings.logo.remove');
         Route::put('settings/integrations', [SettingsController::class, 'integrations'])->middleware('permission.route:system-setting.update')->name('settings.integrations');

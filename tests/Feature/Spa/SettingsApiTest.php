@@ -57,6 +57,21 @@ class SettingsApiTest extends TenantTestCase
         $this->putJson($this->url('settings/general'), ['name' => ''] + $this->general)->assertUnprocessable()->assertJsonValidationErrors('name');
     }
 
+    public function test_date_and_time_formats_are_saved_and_reach_every_signed_in_user(): void
+    {
+        $this->getJson($this->url('me'))->assertOk()
+            ->assertJsonPath('data.school.date_format', 'D MMM YYYY')->assertJsonPath('data.school.time_format', 'h:mm A');
+
+        $this->putJson($this->url('settings/display'), ['date_format' => 'DD/MM/YYYY', 'time_format' => 'HH:mm'])->assertOk()
+            ->assertJsonPath('data.display.date_format', 'DD/MM/YYYY')->assertJsonPath('data.display.time_format', 'HH:mm');
+        $this->assertSame('DD/MM/YYYY', $this->info()['general']['date_format']);
+        $this->assertArrayHasKey('name', $this->info()['general'], 'Saving the formats keeps the other school details.');
+        $this->getJson($this->url('me'))->assertJsonPath('data.school.date_format', 'DD/MM/YYYY')->assertJsonPath('data.school.time_format', 'HH:mm');
+
+        $this->putJson($this->url('settings/display'), ['date_format' => 'Y-m-d<script>', 'time_format' => 'HH:mm'])
+            ->assertUnprocessable()->assertJsonValidationErrors('date_format');
+    }
+
     public function test_secrets_are_never_sent_back_and_an_empty_one_keeps_what_is_saved(): void
     {
         $info = $this->info();

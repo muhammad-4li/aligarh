@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Model\NotificationsSetting;
 use App\Model\Role;
 use App\Model\SystemInvoice;
+use App\OpenApi\Spa\DisplaySettingsInput;
 use App\OpenApi\Spa\GeneralSettingsInput;
 use App\OpenApi\Spa\IntegrationSettingsInput;
 use App\OpenApi\Spa\ModuleSettingsInput;
@@ -13,6 +14,7 @@ use App\OpenApi\Spa\ModuleSettingsResponse;
 use App\OpenApi\Spa\NotificationSettingsInput;
 use App\OpenApi\Spa\SchoolSettingsResponse;
 use App\Services\PermissionDependencyService;
+use App\Support\DateFormats;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -79,6 +81,22 @@ class SettingsController extends Controller
             'percentage_decimal_places' => (int) $data['percentage_decimal_places'],
             'bank' => ['name' => $data['bank_name'], 'address' => $data['bank_address'], 'account_no' => $data['bank_account_no']],
         ]]);
+
+        return response()->json(['data' => $this->toApi()]);
+    }
+
+    #[OA\Operation\Put(path: '/settings/display', operationId: 'updateDisplaySettings', summary: 'Choose how dates and times are shown', description: 'Patterns are the front end\'s (dayjs). Only the listed ones are accepted.', tags: ['Administration'])]
+    #[OA\RequestBody(required: true, content: new OA\Schema\Ref(DisplaySettingsInput::class))]
+    #[OA\Response(response: 200, description: 'Saved', content: new OA\Schema\Ref(SchoolSettingsResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
+    public function display(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'date_format' => ['required', 'string', Rule::in(array_keys(DateFormats::DATE))],
+            'time_format' => ['required', 'string', Rule::in(array_keys(DateFormats::TIME))],
+        ], ['date_format.in' => 'Choose one of the date formats listed.', 'time_format.in' => 'Choose 12-hour or 24-hour time.']);
+        $this->merge(['general' => ['date_format' => $data['date_format'], 'time_format' => $data['time_format']]]);
 
         return response()->json(['data' => $this->toApi()]);
     }
@@ -266,6 +284,7 @@ class SettingsController extends Controller
                 'show_chalan_barcode' => (bool) ($general['show_chalan_barcode'] ?? false), 'percentage_decimal_places' => (int) ($general['percentage_decimal_places'] ?? 2),
                 'logo_url' => ! empty($general['logo']) ? url('system-setting/logo') . '?v=' . substr(md5($general['logo'] . tenancy()->tenant->updated_at), 0, 8) : null,
             ],
+            'display' => DateFormats::current(),
             'plan' => [
                 'student_capacity' => isset($general['student_capacity']) ? (int) $general['student_capacity'] : null,
                 'validity' => $general['validity'] ?? null,

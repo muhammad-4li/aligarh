@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { confirmState, settleConfirm } from '@/composables/useConfirm'
+import { formatDate, setDisplayFormats } from '@/lib/dates'
 import { useAuthStore } from '@/stores/auth'
 import * as api from '../api'
 import SettingsPage from '../pages/SettingsPage.vue'
@@ -45,6 +46,24 @@ async function setup(permissions: string[], query = '') {
 const button = (wrapper: ReturnType<typeof mount>, text: string) => wrapper.findAll('button').find((item) => item.text().includes(text))!
 
 describe('System settings', () => {
+  it('saves the date and time format and every date on screen follows it at once', async () => {
+    vi.spyOn(api, 'getSettings').mockResolvedValue({ ...settings(), display: { date_format: 'D MMM YYYY', time_format: 'h:mm A' } })
+    const save = vi.spyOn(api, 'saveDisplaySettings').mockResolvedValue({ ...settings(), display: { date_format: 'DD/MM/YYYY', time_format: 'HH:mm' } })
+    const { wrapper } = await setup(['system-setting.index', 'system-setting.update'], '?tab=display')
+    const form = wrapper.findComponent({ name: 'DisplaySettingsForm' })
+    const [date, time] = form.findAllComponents({ name: 'Select' })
+    date!.vm.$emit('update:modelValue', 'DD/MM/YYYY')
+    time!.vm.$emit('update:modelValue', 'HH:mm')
+    await flushPromises()
+    await button(wrapper, 'Save formats').trigger('click')
+    await flushPromises()
+    expect(save).toHaveBeenCalledWith({ date_format: 'DD/MM/YYYY', time_format: 'HH:mm' })
+    expect(formatDate('2025-10-14')).toBe('14/10/2025')
+    expect(useAuthStore().school?.date_format).toBe('DD/MM/YYYY')
+    wrapper.unmount()
+    setDisplayFormats(null, null)
+  })
+
   it('never shows a saved secret and keeps it when the field is left empty', async () => {
     vi.spyOn(api, 'getSettings').mockResolvedValue(settings())
     const save = vi.spyOn(api, 'saveIntegrations').mockResolvedValue(settings())
@@ -70,7 +89,7 @@ describe('System settings', () => {
     const name = wrapper.findAll('input').find((input) => (input.element as HTMLInputElement).value === 'Demo School')!
     await name.setValue('Aligarh Grammar School')
     const tabs = wrapper.findAll('[role="tab"]')
-    expect(tabs.map((tab) => tab.text())).toEqual(['School', 'Connections', 'Plan and bills'])
+    expect(tabs.map((tab) => tab.text())).toEqual(['School', 'Dates and times', 'Connections', 'Plan and bills'])
     await tabs[1]!.trigger('mousedown', { button: 0 })
     await flushPromises()
     expect(confirmState.open).toBe(true)
@@ -81,7 +100,7 @@ describe('System settings', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Aligarh Grammar School', bank_account_no: '0101', show_bank_copy: true }))
-    await wrapper.findAll('[role="tab"]')[2]!.trigger('mousedown', { button: 0 })
+    await wrapper.findAll('[role="tab"]')[3]!.trigger('mousedown', { button: 0 })
     await flushPromises()
     expect(confirmState.open).toBe(false)
     expect(router.currentRoute.value.query.tab).toBe('plan')

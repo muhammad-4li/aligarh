@@ -1,7 +1,7 @@
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
 import type {
-  AlertSetting, GeneralSettingsInput, IntegrationSettingsInput, ModuleSettings, PermissionGroup, RoleDetail, RoleSummary, SchoolSettings,
+  AlertSetting, DisplaySettings, GeneralSettingsInput, IntegrationSettingsInput, ModuleSettings, PermissionGroup, RoleDetail, RoleSummary, SchoolSettings,
   StaffUser, StaffUserInput, StaffUserOptions, StaffUserUpdate,
 } from './types'
 
@@ -52,6 +52,11 @@ export async function getSettings(): Promise<SchoolSettings> {
 
 export async function saveGeneralSettings(payload: GeneralSettingsInput): Promise<SchoolSettings> {
   const { data } = await http.put<ApiResource<SchoolSettings>>('/settings/general', payload)
+  return data.data
+}
+
+export async function saveDisplaySettings(payload: DisplaySettings): Promise<SchoolSettings> {
+  const { data } = await http.put<ApiResource<SchoolSettings>>('/settings/display', payload)
   return data.data
 }
 

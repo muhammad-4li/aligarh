@@ -2,6 +2,7 @@
 import { Plus } from '@lucide/vue'
 import { computed } from 'vue'
 import { cn } from '@/lib/cn'
+import { displayFormats, formatTime } from '@/lib/dates'
 import { DAYS, type Day, type Period } from '../types'
 
 /** A week as one column per day (Monday to Saturday, and Sunday when it has periods), periods in time order. */
@@ -19,6 +20,8 @@ function clock(time: string | null, withHalf: boolean): string {
   return withHalf ? `${text} ${h < 12 ? 'AM' : 'PM'}` : text
 }
 function range(period: Period): string {
+  // A school on 24-hour time reads "08:00 to 08:40" (System settings > Display).
+  if (displayFormats.time === 'HH:mm') return `${formatTime(period.from_time) || '?'} to ${formatTime(period.to_time) || '?'}`
   const sameHalf = period.from_time && period.to_time && Number(period.from_time.slice(0, 2)) < 12 === Number(period.to_time.slice(0, 2)) < 12
   return `${clock(period.from_time, !sameHalf)} to ${clock(period.to_time, true)}`
 }

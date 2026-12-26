@@ -123,8 +123,15 @@ export interface SystemInvoice {
   paid_on: string | null
 }
 
+export interface DisplaySettings {
+  date_format: string
+  time_format: string
+}
+
 export interface SchoolSettings {
   general: GeneralSettings
+  /** Older test data may leave it out; the page then shows the defaults. */
+  display?: DisplaySettings
   plan: PlanSettings
   integrations: IntegrationSettings
   alerts: AlertSetting[]

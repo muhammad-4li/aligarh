@@ -4,11 +4,14 @@ namespace App\OpenApi\Spa;
 
 use OpenApi\Spec as OA;
 
-#[OA\Schema(component: 'SchoolSettings', required: ['general', 'plan', 'integrations', 'alerts', 'invoices'])]
+#[OA\Schema(component: 'SchoolSettings', required: ['general', 'display', 'plan', 'integrations', 'alerts', 'invoices'])]
 class SchoolSettings
 {
     #[OA\Property]
     public GeneralSettings $general;
+
+    #[OA\Property]
+    public DisplaySettings $display;
 
     #[OA\Property]
     public PlanSettings $plan;

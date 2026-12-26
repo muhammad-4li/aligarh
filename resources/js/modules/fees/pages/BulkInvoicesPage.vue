@@ -9,7 +9,7 @@ import DateInput from '@/components/app/DateInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Button, Card, CardContent, CardHeader, Combobox, Label, Select, Tabs } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
-import { dayjs } from '@/lib/dates'
+import { dayjs, formatDate } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
 import { useClassOptions } from '@/lib/lookups/classes'
 import { useGuardianOptions } from '@/lib/lookups/guardians'
@@ -72,7 +72,7 @@ async function make(): Promise<void> {
   const list = months.value.map((month) => dayjs(`${month}-01`).format('MMM YYYY')).join(', ')
   const yes = await confirm({
     title: mode.value === 'class' ? `Make invoices for ${target.value}?` : `Make invoices for ${target.value}'s children?`,
-    description: `For ${list}, due ${dayjs(dueDate.value).format('D MMM YYYY')}. Students who cannot get one now are skipped and listed.`,
+    description: `For ${list}, due ${formatDate(dueDate.value)}. Students who cannot get one now are skipped and listed.`,
     confirmLabel: 'Make invoices',
   })
   if (!yes) return

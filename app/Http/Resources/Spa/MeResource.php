@@ -5,6 +5,7 @@ namespace App\Http\Resources\Spa;
 use App\Http\Controllers\Spa\V1\Admin\LoginAsController;
 use App\Model\AcademicSession;
 use App\Model\User;
+use App\Support\DateFormats;
 use App\Support\Dates;
 use App\Support\Permissions;
 use Illuminate\Http\Request;
@@ -41,6 +42,7 @@ class MeResource extends JsonResource
                 'name' => $general['name'] ?? null,
                 'title' => $general['title'] ?? null,
                 'logo_url' => ! empty($general['logo']) ? url('system-setting/logo') : null,
+                ...DateFormats::current(),
             ],
             'academic_session' => $this->sessionPayload($sessions->firstWhere('id', (int) $this->academic_session)),
             'academic_sessions' => $sessions->map(fn ($session) => $this->sessionPayload($session))->values(),

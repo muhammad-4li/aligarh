@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { setDisplayFormats } from '@/lib/dates'
 import { http } from '@/lib/http'
 import { allows, type PermissionRule, DEVELOPER } from '@/lib/permissions'
 import type { ApiResource, Me, Message } from '@/types/api'
@@ -21,6 +22,8 @@ export const useAuthStore = defineStore('auth', () => {
   const academicSession = computed(() => me.value?.academic_session ?? null)
   const academicSessions = computed(() => me.value?.academic_sessions ?? [])
   const isSignedIn = computed(() => me.value !== null)
+  // Every date on screen follows the school's chosen format.
+  watch(() => [school.value?.date_format, school.value?.time_format], ([date, time]) => setDisplayFormats(date, time), { immediate: true })
   const permissionSet = computed(() => {
     const names = new Set(me.value?.permissions ?? [])
     if (me.value?.user.is_developer) names.add(DEVELOPER)

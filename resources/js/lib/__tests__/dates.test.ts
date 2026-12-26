@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, parseApiDate, toApiDate } from '../dates'
+import { afterEach } from 'vitest'
+import { formatDate, formatDateTime, formatTime, parseApiDate, setDisplayFormats, toApiDate } from '../dates'
 
 describe('dates', () => {
   it('reads only real YYYY-MM-DD dates', () => {
@@ -12,6 +13,29 @@ describe('dates', () => {
   it('shows dates as 1 Apr 2025', () => {
     expect(formatDate('2025-04-01')).toBe('1 Apr 2025')
     expect(formatDate('')).toBe('')
+  })
+
+  describe('the school\'s chosen format', () => {
+    afterEach(() => setDisplayFormats(null, null))
+
+    it('shows every date, time and moment the way the school chose', () => {
+      setDisplayFormats('DD/MM/YYYY', 'HH:mm')
+      expect(formatDate('2025-10-14')).toBe('14/10/2025')
+      expect(formatTime('14:30:00')).toBe('14:30')
+      expect(formatDateTime('2025-10-14 14:30:00')).toBe('14/10/2025, 14:30')
+      // A part of a date asked for by name keeps its own pattern.
+      expect(formatDate('2025-10-14', 'MMMM YYYY')).toBe('October 2025')
+    })
+
+    it('falls back to 14 Oct 2025 and 12-hour time for an unknown pattern', () => {
+      setDisplayFormats('Y-m-d<script>', 'nope')
+      expect(formatDate('2025-10-14')).toBe('14 Oct 2025')
+      expect(formatTime('14:30')).toBe('2:30 PM')
+    })
+
+    it('never guesses at a date that is not ISO', () => {
+      expect(formatDate('01/04/2025')).toBe('')
+    })
   })
 
   it('sends dates as YYYY-MM-DD', () => {

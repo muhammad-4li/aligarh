@@ -50,6 +50,9 @@ export interface Me {
     name: string | null
     title: string | null
     logo_url: string | null
+    /** How the school shows dates and times (dayjs patterns), from System settings > Display. */
+    date_format?: string
+    time_format?: string
   }
   academic_session: AcademicSession | null
   academic_sessions: AcademicSession[]
