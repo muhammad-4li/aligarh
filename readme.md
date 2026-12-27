@@ -241,6 +241,7 @@ Each tenant can have custom printable templates in `resources/views/admin/printa
 - **Web app API** `/spa-api/v1/*`: everything the new interface does, signed in with the normal session.
 - **Guardian app** `/api/guardian/*`: a parent's children, attendance, fees, results, timetable and notices (Passport token; each parent sees only their own children).
 - **TMS app** `/api/tms/*`: attendance scans by teachers and staff, with offline sync (Passport token).
+- **Mobile apps plan:** Aligarh Parents, Aligarh Staff and Aligarh Attendance (TMS), with their new `/api/mobile/v1` API and build rules for Claude, in [docs/mobile](docs/mobile/README.md). Brand guide: [docs/brand/BRAND.md](docs/brand/BRAND.md).
 
 ---
 
