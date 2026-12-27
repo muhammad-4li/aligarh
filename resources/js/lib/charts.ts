@@ -34,7 +34,7 @@ export function useChartTheme() {
       grid: cssVar('--border') || '#e2e8f0',
       series: [
         cssVar('--primary') || '#13497a',
-        cssVar('--color-gold-500') || '#c9a13b',
+        cssVar('--color-gold-500') || '#e3a83b',
         cssVar('--info') || '#0369a1',
         cssVar('--success') || '#047857',
         cssVar('--danger') || '#e11d48',

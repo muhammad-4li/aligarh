@@ -7,6 +7,8 @@ import { cn } from '@/lib/cn'
 import { visibleNavigation, type NavItem } from '@/router/nav'
 import { useAuthStore } from '@/stores/auth'
 import AppLogo from './AppLogo.vue'
+import BrandMark from './BrandMark.vue'
+import PoweredBy from './PoweredBy.vue'
 
 const props = defineProps<{ collapsed?: boolean }>()
 const emit = defineEmits<{ navigate: [] }>()
@@ -62,6 +64,11 @@ const itemClass = (active: boolean) =>
           </li>
         </ul>
       </div>
+    </div>
+
+    <div :class="cn('shrink-0 border-t border-sidebar-border px-4 py-3', collapsed && 'flex justify-center px-0')">
+      <BrandMark v-if="collapsed" variant="on-dark" :spark="false" class="size-5" title="Aligarh, powered by HashManagement" />
+      <PoweredBy v-else on-dark />
     </div>
   </nav>
 </template>

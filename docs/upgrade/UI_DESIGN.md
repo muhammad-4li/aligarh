@@ -19,17 +19,18 @@ jobs (mark attendance, collect a fee, find a student).
 
 ## 2. Colour theme
 
-Taken from the Aligarh logo (`public/img/logo-1.png`): its crest is a deep navy `#06243E`. Navy reads as
-trust and tradition, which suits a school; gold is the classic partner of navy in school crests and
-gives a warm highlight. Light and dark mode. Defined once as CSS variables in `styles/app.css` (`@theme`),
-so a school-specific brand colour can be added later by overriding `--color-primary-*`.
+Since 2026-12-27 the colours come from the new Aligarh brand, "The Learning Door" (brand guide:
+[docs/brand/BRAND.md](../brand/BRAND.md)): ink navy `#0B2A4A` and lamp gold `#E3A83B`, a shade deeper and
+warmer than the first theme, which was taken from the old crest (`#06243E` and `#C9A13B`). Light and dark mode.
+Defined once as CSS variables in `styles/app.css` (`@theme`), so a school-specific brand colour can be added
+later by overriding `--color-primary-*`.
 
 | Token | Light | Use |
 |---|---|---|
-| `brand` | navy `#06243E` (from the logo) | Sidebar background, logo area, login side panel |
+| `brand` | ink navy `#0B2A4A` (from the Aligarh mark) | Sidebar background, logo area, login side panel |
 | `primary` | navy 600 `#13497A` | Main buttons, active menu item, links (white text, contrast 9:1) |
 | `primary-hover` | navy 700 `#0E3A62` | Hover / pressed |
-| `accent` | gold `#C9A13B` | Highlights, active menu marker, "New admission" badges (navy text on gold) |
+| `accent` | lamp gold `#E3A83B` | Highlights, active menu marker, "New admission" badges (navy text on gold) |
 | `success` | emerald 700 `#047857` | Paid, Present, Active |
 | `warning` | amber 700 `#B45309` | Partly paid, Late, Leave |
 | `danger` | rose 600 `#E11D48` | Unpaid, Absent, Delete |
@@ -40,9 +41,9 @@ so a school-specific brand colour can be added later by overriding `--color-prim
 | `border` | slate 200 `#E2E8F0` | Lines |
 | `ring` | sky 600 `#0284C7` | Keyboard focus ring (3:1 or more on white and navy) |
 
-Dark mode: background navy 950 `#041628`, cards `#0A223B`, primary lightens to `#4C8BD0`, gold stays.
+Dark mode: background night navy `#071B31`, cards `#0A223B`, primary lightens to `#4C8BD0`, gold stays.
 The full 50–950 scales are in `resources/js/styles/app.css`. Checked in Phase 5.1 (WCAG 2.1 AA):
-white on primary 9.3:1, navy on gold 7.5:1, white on success/warning/info/danger 5.5/5.0/5.9/4.7:1,
+white on primary 9.3:1, night navy on lamp gold 8.2:1, white on success/warning/info/danger 5.5/5.0/5.9/4.7:1,
 muted text on white 4.8:1, sidebar text 12.6:1, dark-mode primary 5.1:1. Status colours were moved one
 step darker (600 → 700) because the 600 shades were below 4.5:1 for normal text.
 
