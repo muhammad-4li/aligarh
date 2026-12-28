@@ -128,4 +128,16 @@ describe('Fee setup', () => {
     expect(wrapper.find('a[href="/print/fees/invoices?class_id=1&status=unpaid"]').text()).toContain("Print Class 1's invoices")
     wrapper.unmount()
   })
+
+  it('prints what the filters show, and names each filter that is on', async () => {
+    const router = await setup(['fee.index', 'fee.bulk.print.invoice'], '/fees?filter.class_id=1&filter.month=2025-05&filter.amount_from=3000&filter.method=Chalan')
+    const wrapper = mount(InvoicesPage, { global: { plugins: [router, createHead()] }, attachTo: document.body })
+    await flushPromises()
+    expect(wrapper.find('a[href^="/print/fees/invoices"]').attributes('href')).toBe('/print/fees/invoices?class_id=1&month=2025-05&amount_from=3000&method=Chalan')
+    const on = wrapper.find('ul[aria-label="More filters that are on"]').text()
+    expect(on).toContain('Fee of May 2025')
+    expect(on).toContain('Amount: from Rs 3,000')
+    expect(on).toContain('Paid by: Bank')
+    wrapper.unmount()
+  })
 })

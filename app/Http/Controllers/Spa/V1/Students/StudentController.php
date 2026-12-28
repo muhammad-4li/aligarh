@@ -23,6 +23,7 @@ use App\OpenApi\Spa\StudentProfileResponse;
 use App\Services\Fees\FeeScenario;
 use App\Services\Students\StudentAdmission;
 use App\Services\Files\Photos;
+use App\Services\Students\StudentFilters;
 use App\Services\Students\StudentPhoto;
 use App\Support\ListQuery;
 use App\Support\Permissions;
@@ -46,6 +47,13 @@ class StudentController extends Controller
     #[OA\Parameter\Query(name: 'filter[section_id]', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'filter[gender]', schema: new OA\Schema(type: 'string', enum: ['Male', 'Female']))]
     #[OA\Parameter\Query(name: 'filter[active]', schema: new OA\Schema(type: 'string', enum: ['1', '0'], description: '1 studying (default), 0 left'))]
+    #[OA\Parameter\Query(name: 'filter[admitted_from]', description: 'Admitted on or after this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[admitted_to]', description: 'Admitted on or before this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[age_from]', description: 'Age today in whole years, at least', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[age_to]', description: 'Age today in whole years, at most', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[missing]', description: 'Students without this detail', schema: new OA\Schema(type: 'string', enum: ['phone', 'photo']))]
+    #[OA\Parameter\Query(name: 'filter[discount]', description: '1 with a monthly discount, 0 without. Needs fee.index, ignored otherwise', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
+    #[OA\Parameter\Query(name: 'filter[fee]', description: 'By the latest invoice. Needs fee.index, ignored otherwise', schema: new OA\Schema(type: 'string', enum: ['unpaid', 'paid', 'none']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(StudentListResponse::class))]
@@ -65,6 +73,9 @@ class StudentController extends Controller
         if (! $request->has('filter.active')) {
             $query->where('students.active', 1);
         }
+
+        $withFees = $this->permissions->allows($request->user(), 'fee.index');
+        StudentFilters::apply($query, (array) $request->query('filter', []), $withFees);
 
         $page = ListQuery::for($request)
             ->searchable('students.name', 'students.father_name', 'students.gr_no', 'students.phone')
@@ -86,8 +97,6 @@ class StudentController extends Controller
         // Class names for the page in one query (the class of the session, not the current one).
         $classes = Classe::whereIn('id', $page->getCollection()->pluck('session_class_id')->unique())->get(['id', 'name'])->keyBy('id');
         $page->getCollection()->each(fn ($student) => $student->setRelation('sessionClass', $classes->get($student->session_class_id)));
-
-        $withFees = $this->permissions->allows($request->user(), 'fee.index');
 
         return StudentListResource::collection($page->through(fn ($student) => new StudentListResource($student, $withFees)));
     }

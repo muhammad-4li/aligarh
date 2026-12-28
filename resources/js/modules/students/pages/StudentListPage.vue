@@ -4,14 +4,12 @@ import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
 import DataTable from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
-import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import TablePagination from '@/components/app/TablePagination.vue'
 import type { Column } from '@/components/app/types'
-import { Badge, Button, Card, ChoiceGroup, Select, Skeleton, Tooltip } from '@/components/ui'
+import { Badge, Button, Card, Skeleton, Tooltip } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
 import { formatDate } from '@/lib/dates'
-import { useClassOptions } from '@/lib/lookups/classes'
 import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import { classic, listStudents } from '../api'
@@ -19,11 +17,11 @@ import FeeStatusBadge from '../components/FeeStatusBadge.vue'
 import StudentActions from '../components/StudentActions.vue'
 import StudentAvatar from '../components/StudentAvatar.vue'
 import StudentCard from '../components/StudentCard.vue'
+import StudentFilterBar from '../components/StudentFilterBar.vue'
 import type { StudentListItem } from '../types'
 import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const auth = useAuthStore()
-const { classes } = useClassOptions()
 
 const table = useTable(listStudents, { defaultSort: 'name', filters: { active: '1' } })
 const { state } = table
@@ -32,32 +30,6 @@ const { state } = table
 const canUseCards = computed(() => auth.can('students.grid'))
 const layout = useLocalStorage<'table' | 'cards'>('aligarh-students-layout', 'table')
 const showCards = computed(() => canUseCards.value && layout.value === 'cards')
-
-// Select items cannot use an empty value, so "all" stands for "no filter".
-const ALL = 'all'
-const classOptions = computed(() => [{ value: ALL, label: 'All classes' }, ...classes.value.map((c) => ({ value: String(c.id), label: c.name }))])
-const sectionOptions = computed(() => {
-  const selected = classes.value.find((c) => String(c.id) === state.filters.class_id)
-  return [{ value: ALL, label: 'All sections' }, ...(selected?.sections ?? []).map((s) => ({ value: String(s.id), label: s.name }))]
-})
-const statusOptions = [
-  { value: '1', label: 'Studying' },
-  { value: '0', label: 'Left the school' },
-  { value: '0,1', label: 'Everyone' },
-]
-const genderOptions = [
-  { value: ALL, label: 'Any gender' },
-  { value: 'Male', label: 'Boys' },
-  { value: 'Female', label: 'Girls' },
-]
-
-function setClass(value: string | undefined): void {
-  state.filters = { ...state.filters, class_id: value === ALL ? undefined : value, section_id: undefined }
-}
-
-function setFilter(key: string, value: string | undefined): void {
-  state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
-}
 
 const showFees = computed(() => auth.can('fee.index'))
 const columns = computed<Column[]>(() => [
@@ -110,12 +82,7 @@ const total = computed(() => table.meta.value?.total)
         @clear-filters="table.clearFilters"
       >
         <template #toolbar>
-          <FilterBar v-model:search="state.search" placeholder="Name, father, GR no. or phone" :active="table.hasFilters.value" @clear="table.clearFilters">
-            <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="setClass" />
-            <Select v-if="state.filters.class_id" :model-value="state.filters.section_id ?? ALL" :options="sectionOptions" class="w-36" aria-label="Section" @update:model-value="(v) => setFilter('section_id', v)" />
-            <ChoiceGroup :block="false" :model-value="state.filters.gender ?? ALL" :options="genderOptions" aria-label="Gender" @update:model-value="(v) => setFilter('gender', v)" />
-            <ChoiceGroup :block="false" v-model="state.filters.active" :options="statusOptions" aria-label="Status" />
-          </FilterBar>
+          <StudentFilterBar :table="table" />
         </template>
 
         <template #cell-name="{ row }">
@@ -151,11 +118,7 @@ const total = computed(() => table.meta.value?.total)
     <!-- Cards -->
     <div v-else class="grid gap-4">
       <Card class="p-3">
-        <FilterBar v-model:search="state.search" placeholder="Name, father, GR no. or phone" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="setClass" />
-          <Select v-if="state.filters.class_id" :model-value="state.filters.section_id ?? ALL" :options="sectionOptions" class="w-36" aria-label="Section" @update:model-value="(v) => setFilter('section_id', v)" />
-          <ChoiceGroup :block="false" v-model="state.filters.active" :options="statusOptions" aria-label="Status" />
-        </FilterBar>
+        <StudentFilterBar :table="table" />
       </Card>
       <div v-if="table.loading.value && rows.length === 0" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Skeleton v-for="n in 6" :key="n" class="h-40 rounded-lg" />

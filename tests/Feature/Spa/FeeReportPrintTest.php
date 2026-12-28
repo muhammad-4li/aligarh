@@ -57,6 +57,10 @@ class FeeReportPrintTest extends TenantTestCase
     public function test_nothing_to_print_shows_a_plain_page(): void
     {
         $this->get($this->tenantUrl('print/fees/invoices?class_id=2&status=paid'))->assertStatus(422)->assertSee('No invoices match.');
+        // The other filters of the invoice list narrow the print too.
+        $may = $this->page($this->get($this->tenantUrl('print/fees/invoices?class_id=1&month=2025-05'))->assertOk()->getContent());
+        $this->assertSame($this->page($this->get($this->tenantUrl('print/fees/invoices?ids[]=2'))->assertOk()->getContent()), $may);
+        $this->get($this->tenantUrl('print/fees/invoices?class_id=1&status=partly_paid'))->assertStatus(422)->assertSee('No invoices match.');
         $this->get($this->tenantUrl('print/fees/invoices?' . http_build_query(['ids' => range(1, 51)])))->assertStatus(422);
         DB::connection('tenant')->table('invoice_master')->update(['paid_amount' => 1, 'date_of_payment' => '2025-10-01']);
         $guardian = (int) DB::connection('tenant')->table('students')->where('id', 1)->value('guardian_id');

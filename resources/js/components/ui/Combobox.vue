@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string | number">
-import { Check, ChevronsUpDown } from '@lucide/vue'
+import { Check, ChevronsUpDown, X } from '@lucide/vue'
 import {
   ComboboxAnchor, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxPortal,
   ComboboxRoot, ComboboxTrigger, ComboboxViewport,
@@ -9,7 +9,11 @@ import { cn } from '@/lib/cn'
 import type { SelectOption } from './types'
 import { fieldClass } from './variants'
 
-/** A select you can type in to filter: for classes, subjects, vendors and other long lists. */
+/**
+ * A select you can type in to filter: for classes, subjects, vendors and other long lists.
+ * Opening it always shows the whole list, with the current choice ticked and in grey in the box; typing
+ * narrows the list. The X takes the choice away, back to the list's "all" or "none" choice if it has one.
+ */
 const props = defineProps<{
   options: SelectOption<T>[]
   placeholder?: string
@@ -25,6 +29,8 @@ const props = defineProps<{
 defineOptions({ inheritAttrs: false })
 const model = defineModel<T | undefined>()
 const search = ref('')
+const open = ref(false)
+const root = ref<HTMLElement | null>(null)
 
 const filtered = computed(() => {
   const words = search.value.toLowerCase().split(/\s+/).filter(Boolean)
@@ -39,20 +45,50 @@ const shown = computed(() => {
 })
 const hidden = computed(() => filtered.value.length - shown.value.length)
 const labelOf = (value: unknown) => props.options.find((option) => option.value === value)?.label ?? ''
+
+/** The values this app gives to "All classes", "No teacher chosen" and the like. */
+const EMPTY: Array<string | number> = ['all', 'none', '', 0]
+const emptyOption = computed(() => props.options.find((option) => EMPTY.includes(option.value)))
+const hasChoice = computed(() => model.value !== undefined && model.value !== null && model.value !== emptyOption.value?.value && labelOf(model.value) !== '')
+const canClear = computed(() => !props.disabled && (open.value ? search.value !== '' : hasChoice.value))
+const hint = computed(() => (open.value && labelOf(model.value)) || props.placeholder || 'Type to search…')
+
+function onOpen(value: boolean): void {
+  open.value = value
+  // While closed the box holds the name of the choice. Left there, it would filter the list down to that
+  // one option. Anything else in the box is what the user has just typed, so it stays.
+  if (!value || search.value === labelOf(model.value)) search.value = ''
+}
+function clear(): void {
+  if (open.value) search.value = ''
+  else model.value = emptyOption.value?.value
+  root.value?.querySelector('input')?.focus()
+}
 </script>
 
 <template>
-  <ComboboxRoot v-model="model" :name="name" :disabled="disabled" ignore-filter open-on-click @update:open="(open) => !open && (search = '')">
+  <ComboboxRoot v-model="model" :name="name" :disabled="disabled" ignore-filter open-on-click @update:open="onOpen">
     <ComboboxAnchor :class="cn(fieldClass, 'items-center gap-2 p-0 pr-2', props.class)" :aria-invalid="invalid || undefined">
-      <ComboboxInput
-        :id="id"
-        v-bind="$attrs"
-        v-model="search"
-        :display-value="labelOf"
-        :placeholder="placeholder ?? 'Type to search…'"
-        class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
-        @focus="($event.target as HTMLInputElement).select()"
-      />
+      <span ref="root" class="contents">
+        <ComboboxInput
+          :id="id"
+          v-bind="$attrs"
+          v-model="search"
+          :display-value="labelOf"
+          :placeholder="hint"
+          class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+          @focus="($event.target as HTMLInputElement).select()"
+        />
+      </span>
+      <button
+        v-if="canClear"
+        type="button"
+        :aria-label="open ? 'Clear search' : 'Clear choice'"
+        class="-mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        @click.stop="clear"
+      >
+        <X class="size-3.5" aria-hidden="true" />
+      </button>
       <ComboboxTrigger aria-label="Show options"><ChevronsUpDown class="size-4 opacity-60" aria-hidden="true" /></ComboboxTrigger>
     </ComboboxAnchor>
     <ComboboxPortal>

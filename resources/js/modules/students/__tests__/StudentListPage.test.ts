@@ -23,7 +23,7 @@ function page(rows: StudentListItem[]): Paginated<StudentListItem> {
   }
 }
 
-async function mountPage(permissions: string[]) {
+async function mountPage(permissions: string[], address = '/students') {
   setActivePinia(createPinia())
   useAuthStore().me = {
     user: { id: 1, name: 'admin', email: 'a@b.c', type: 'employee', is_developer: false },
@@ -33,8 +33,8 @@ async function mountPage(permissions: string[]) {
     permissions,
   }
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/students', component: StudentListPage }, { path: '/students/:id', name: 'student', component: { template: '<p />' } }] })
-  await router.push('/students')
-  const wrapper = mount(StudentListPage, { global: { plugins: [router] } })
+  await router.push(address)
+  const wrapper = mount(StudentListPage, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()
   return wrapper
 }
@@ -65,6 +65,36 @@ describe('StudentListPage', () => {
     expect(text).not.toContain('Admit a student')
     expect(wrapper.find('[aria-label="Show as cards"]').exists()).toBe(false)
     expect(wrapper.find('a[href="/students/1"]').exists()).toBe(false)
+  })
+
+  it('keeps less used filters behind "More filters", and shows and removes them as tags', async () => {
+    const list = vi.spyOn(api, 'listStudents').mockResolvedValue(page([ali]))
+    const wrapper = await mountPage(['students.index', 'fee.index'], '/students?filter.gender=Female&filter.age_from=6&filter.discount=1')
+    expect(wrapper.find('ul[aria-label="More filters that are on"]').text()).toMatch(/Girls.*Age: from 6.*With discount/)
+
+    await wrapper.get('button[aria-label="Remove filter Age: from 6"]').trigger('click')
+    await flushPromises()
+    expect(list.mock.lastCall![0].filter).toMatchObject({ active: '1', gender: 'Female', discount: '1', age_from: undefined })
+
+    await wrapper.findAll('button').find((item) => item.text().includes('More filters'))!.trigger('click')
+    await flushPromises()
+    const panel = document.querySelector('[role="dialog"]')!
+    ;[...panel.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((item) => item.textContent?.trim() === 'No phone')!.click()
+    await flushPromises()
+    expect(list.mock.lastCall![0].filter).toMatchObject({ missing: 'phone', gender: 'Female' })
+    wrapper.unmount()
+  })
+
+  it('leaves the fee filters out for a role that cannot see fees', async () => {
+    vi.spyOn(api, 'listStudents').mockResolvedValue(page([ali]))
+    const wrapper = await mountPage(['students.index'], '/students?filter.discount=1')
+    expect(wrapper.text()).not.toContain('With discount')
+    await wrapper.findAll('button').find((item) => item.text().includes('More filters'))!.trigger('click')
+    await flushPromises()
+    const panel = document.querySelector('[role="dialog"]')!.textContent
+    expect(panel).toContain('Missing details')
+    expect(panel).not.toContain('Monthly discount')
+    wrapper.unmount()
   })
 
   it('asks the server for studying students sorted by name', async () => {

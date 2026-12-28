@@ -40,6 +40,69 @@ class FeeInvoiceApiTest extends TenantTestCase
             ->assertJsonPath('data.can_remove_payment', false);
     }
 
+    /** @return list<int> the invoices listed, oldest first */
+    private function listed(string $query): array
+    {
+        return collect($this->getJson($this->url("invoices?{$query}"))->assertOk()->json('data'))->pluck('id')->sort()->values()->all();
+    }
+
+    public function test_status_filter_matches_the_status_shown(): void
+    {
+        $this->actingAs($this->userWithPermissions(['fee.index']));
+        $invoice = fn (array $values) => DB::connection('tenant')->table('invoice_master')->where('id', 2)->update($values);
+
+        $this->assertSame([2], $this->listed('filter[status]=unpaid'));
+        $this->assertSame([2], $this->listed('filter[status]=overdue'));
+
+        // The net amount paid late still leaves the late fee of 200.
+        $invoice(['paid_amount' => 3000, 'date_of_payment' => '2025-06-01', 'payment_type' => 'Chalan']);
+        $this->assertSame([2], $this->listed('filter[status]=partly_paid'));
+        $this->assertSame([1], $this->listed('filter[status]=paid'));
+        $this->assertSame('partly_paid', $this->getJson($this->url('invoices/2'))->json('data.status'));
+
+        // The same money on the due date pays it in full.
+        $invoice(['date_of_payment' => '2025-05-10']);
+        $this->assertSame([], $this->listed('filter[status]=partly_paid'));
+        $this->assertSame([1, 2], $this->listed('filter[status]=paid'));
+        $this->assertSame('paid', $this->getJson($this->url('invoices/2'))->json('data.status'));
+
+        // Due today is not overdue yet.
+        $invoice(['paid_amount' => 0, 'date_of_payment' => '0000-00-00', 'due_date' => '2025-10-20']);
+        $this->assertSame([], $this->listed('filter[status]=overdue'));
+    }
+
+    public function test_more_filters(): void
+    {
+        $this->actingAs($this->userWithPermissions(['fee.index']));
+        $tenant = DB::connection('tenant');
+        $tenant->table('invoice_details')->insert(['invoice_id' => 2, 'fee_name' => 'Arrears', 'amount' => 500]);
+        $tenant->table('invoice_master')->where('id', 2)->update(['net_amount' => 3500]);
+        $section = $tenant->table('students')->where('id', 1)->value('section_id');
+
+        $this->assertSame([1, 2], $this->listed("filter[section_id]={$section}"));
+        $this->assertSame([], $this->listed('filter[section_id]=9999'));
+        $this->assertSame([1], $this->listed('filter[month]=2025-04'));
+        $this->assertSame([2], $this->listed('filter[month]=2025-05'));
+        $this->assertSame([], $this->listed('filter[month]=2025-06'));
+        $this->assertSame([2], $this->listed('filter[due_from]=2025-05-01&filter[due_to]=2025-05-10'));
+        $this->assertSame([1], $this->listed('filter[paid_from]=2025-04-08&filter[paid_to]=2025-04-08'));
+        $this->assertSame([], $this->listed('filter[paid_from]=2025-04-09'));
+        // An invoice not paid has the payment day 0000-00-00, which is before every day.
+        $this->assertSame([1], $this->listed('filter[paid_to]=2025-12-31'));
+        $this->assertSame([2], $this->listed('filter[amount_from]=3001'));
+        $this->assertSame([1], $this->listed('filter[amount_from]=3000&filter[amount_to]=3499'));
+        $this->assertSame([2], $this->listed('filter[arrears]=1'));
+        $this->assertSame([1], $this->listed('filter[arrears]=0'));
+
+        $method = $tenant->table('invoice_master')->where('id', 1)->value('payment_type');
+        $this->assertContains($method, ['Cash', 'Chalan']);
+        $this->assertSame([1], $this->listed("filter[method]={$method}"));
+        $this->assertSame([], $this->listed('filter[method]=' . ($method === 'Cash' ? 'Chalan' : 'Cash')));
+
+        // A link that makes no sense shows the whole list.
+        $this->assertSame([1, 2], $this->listed('filter[month]=2025-13&filter[amount_from]=abc&filter[status]=odd&filter[section_id][]=1&filter[due_from]=2025-02-31&filter[method]=Gold'));
+    }
+
     public function test_recording_and_removing_a_payment(): void
     {
         $user = $this->userWithPermissions(['fee.index', 'fee.collect.store', 'fee.edit.invoice.post']);

@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import EmailInput from '@/components/app/EmailInput.vue'
@@ -8,6 +8,7 @@ import MoneyInput from '@/components/app/MoneyInput.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 import Button from '@/components/ui/Button.vue'
 import ChoiceGroup from '@/components/ui/ChoiceGroup.vue'
+import Combobox from '@/components/ui/Combobox.vue'
 import Input from '@/components/ui/Input.vue'
 import Select from '@/components/ui/Select.vue'
 
@@ -85,6 +86,76 @@ describe('Select', () => {
     expect(mount(Select, { props: { options: many, modelValue: '3' } }).find('input[role="combobox"]').exists()).toBe(true)
     expect(mount(Select, { props: { options: many.slice(0, 3), modelValue: '1' } }).find('input').exists()).toBe(false)
     expect(mount(Select, { props: { options: many.slice(0, 3), searchable: true } }).find('input[role="combobox"]').exists()).toBe(true)
+  })
+})
+
+describe('Combobox', () => {
+  const classes = Array.from({ length: 12 }, (_, index) => ({ value: String(index + 1), label: `Class ${index + 1}` }))
+  const settle = async () => {
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  }
+  const listed = () => [...document.querySelectorAll('[role="option"]')].map((item) => item.textContent?.trim())
+  function open(options: Array<{ value: string; label: string }>, start: string | undefined) {
+    const value = ref<string | undefined>(start)
+    const Host = defineComponent({ setup: () => () => h(Combobox<string>, { options, modelValue: value.value, 'onUpdate:modelValue': (v: string | undefined) => (value.value = v) }) })
+    const wrapper = mount(Host, { attachTo: document.body })
+    const input = wrapper.get('input')
+    return { value, wrapper, input, element: input.element as HTMLInputElement }
+  }
+
+  it('shows the whole list when something is already chosen, and puts the name back when closed', async () => {
+    const { wrapper, input, element } = open(classes, '3')
+    await settle()
+    expect(element.value).toBe('Class 3')
+
+    await input.trigger('click')
+    await settle()
+    expect(listed()).toHaveLength(12)
+    expect(element.value).toBe('')
+    expect(element.placeholder).toBe('Class 3')
+
+    await input.setValue('12')
+    await settle()
+    expect(listed()).toEqual(['Class 12'])
+
+    await wrapper.get('button[aria-label="Clear search"]').trigger('click')
+    await settle()
+    expect(listed()).toHaveLength(12)
+
+    await input.trigger('keydown', { key: 'Escape' })
+    await settle()
+    expect(listed()).toEqual([])
+    expect(element.value).toBe('Class 3')
+    wrapper.unmount()
+  })
+
+  it('keeps the first letter typed into a closed list', async () => {
+    const { wrapper, input } = open(classes, '3')
+    await settle()
+    await input.setValue('11')
+    await settle()
+    expect(listed()).toEqual(['Class 11'])
+    wrapper.unmount()
+  })
+
+  it('takes the choice away with the X, back to "all" when the list has it', async () => {
+    const plain = open(classes, '3')
+    await settle()
+    await plain.wrapper.get('button[aria-label="Clear choice"]').trigger('click')
+    await settle()
+    expect(plain.value.value).toBeUndefined()
+    expect(plain.element.value).toBe('')
+    plain.wrapper.unmount()
+
+    const filter = open([{ value: 'all', label: 'All classes' }, ...classes], '3')
+    await settle()
+    await filter.wrapper.get('button[aria-label="Clear choice"]').trigger('click')
+    await settle()
+    expect(filter.value.value).toBe('all')
+    expect(filter.element.value).toBe('All classes')
+    expect(filter.wrapper.find('button[aria-label="Clear choice"]').exists()).toBe(false)
+    filter.wrapper.unmount()
   })
 })
 

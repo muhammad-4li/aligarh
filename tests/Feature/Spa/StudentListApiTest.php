@@ -40,6 +40,58 @@ class StudentListApiTest extends TenantTestCase
         $this->assertSame(['Zainab Hussain', 'Sara Tariq', 'Hamza Hussain', 'Ali Tariq'], $names);
     }
 
+    /** @return list<string> first names, by name */
+    private function names(array $filter, array $permissions = ['students.index', 'fee.index']): array
+    {
+        return collect($this->list(['filter' => $filter], $permissions)->assertOk()->json('data'))->map(fn ($row) => strtok($row['name'], ' '))->all();
+    }
+
+    public function test_filters_by_admission_age_and_missing_details(): void
+    {
+        $student = fn (int $id, array $values) => DB::table('students')->where('id', $id)->update($values);
+        foreach ([1 => '2019-10-20', 2 => '2019-10-21', 3 => '2017-10-20', 4 => '2015-01-01'] as $id => $born) {
+            $student($id, ['date_of_birth' => $born, 'date_of_admission' => '2025-04-01', 'phone' => '03001234567', 'image_dir' => 'students/1.png']);
+        }
+        $name = DB::table('students')->pluck('name', 'id')->map(fn ($name) => strtok($name, ' '));
+        $sorted = fn (int ...$ids) => $name->only($ids)->sort()->values()->all();
+
+        // Today is 20 Oct 2025: student 1 turned 6 today, student 2 turns 6 tomorrow, student 3 is 8.
+        $this->assertSame($sorted(1, 3, 4), $this->names(['age_from' => '6']));
+        $this->assertSame($sorted(1, 2), $this->names(['age_to' => '7']));
+        $this->assertSame($sorted(1, 3), $this->names(['age_from' => '6', 'age_to' => '8']));
+
+        $student(2, ['date_of_admission' => '2025-05-15']);
+        $this->assertSame($sorted(2), $this->names(['admitted_from' => '2025-05-01', 'admitted_to' => '2025-05-15']));
+
+        $student(3, ['phone' => null]);
+        $student(4, ['phone' => '', 'image_dir' => null]);
+        $this->assertSame($sorted(3, 4), $this->names(['missing' => 'phone']));
+        $this->assertSame($sorted(4), $this->names(['missing' => 'photo']));
+
+        // A link that makes no sense shows the whole list.
+        $this->assertCount(4, $this->names(['age_from' => 'six', 'missing' => 'shoes', 'admitted_from' => '2025-02-31', 'fee' => 'odd', 'age_to' => ['x']]));
+    }
+
+    public function test_fee_filters_follow_the_latest_invoice_and_need_the_fee_permission(): void
+    {
+        $this->assertSame(['Ali'], $this->names(['fee' => 'unpaid']));
+        $this->assertSame([], $this->names(['fee' => 'paid']));
+        $this->assertCount(3, $this->names(['fee' => 'none']));
+
+        DB::table('invoice_master')->where('id', 2)->update(['paid_amount' => 3000]);
+        $this->assertSame([], $this->names(['fee' => 'unpaid']));
+        $this->assertSame(['Ali'], $this->names(['fee' => 'paid']));
+
+        DB::table('students')->update(['discount' => 0]);
+        DB::table('students')->where('id', 2)->update(['discount' => 500]);
+        $this->assertCount(1, $this->names(['discount' => '1']));
+        $this->assertCount(3, $this->names(['discount' => '0']));
+
+        // Without the fee permission these would give fees away, so they do nothing.
+        $this->assertCount(4, $this->names(['discount' => '1'], ['students.index']));
+        $this->assertCount(4, $this->names(['fee' => 'paid'], ['students.index']));
+    }
+
     public function test_students_who_left_are_shown_only_when_asked(): void
     {
         DB::table('students')->where('id', 4)->update(['active' => 0, 'date_of_leaving' => '2025-09-30']);

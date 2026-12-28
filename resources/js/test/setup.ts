@@ -15,6 +15,9 @@ if (!window.matchMedia) {
     }) as MediaQueryList
 }
 
+// jsdom has no layout, so no scrollIntoView; the lists of choices scroll to the chosen one when they open.
+window.HTMLElement.prototype.scrollIntoView ??= () => {}
+
 afterEach(() => {
   document.body.innerHTML = ''
   localStorage.clear()

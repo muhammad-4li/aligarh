@@ -8,7 +8,7 @@ import { dayjs } from '@/lib/dates'
 
 /** A month as YYYY-MM: the twelve months of a year on one panel, with arrows for other years. */
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ min?: string; max?: string; disabled?: boolean; placeholder?: string; class?: HTMLAttributes['class'] }>()
+const props = defineProps<{ min?: string; max?: string; disabled?: boolean; placeholder?: string; /** Adds "Any month", for filters. */ clearable?: boolean; class?: HTMLAttributes['class'] }>()
 const model = defineModel<string | null>()
 
 const open = ref(false)
@@ -33,7 +33,7 @@ const canGoBack = computed(() => !props.min || Number(props.min.slice(0, 4)) < y
 const canGoOn = computed(() => !props.max || Number(props.max.slice(0, 4)) > year.value)
 const text = computed(() => (model.value && /^\d{4}-\d{2}$/.test(model.value) ? dayjs(`${model.value}-01`).format('MMMM YYYY') : ''))
 
-function pick(value: string): void {
+function pick(value: string | null): void {
   model.value = value
   open.value = false
 }
@@ -78,6 +78,7 @@ const arrowClass = buttonVariants({ variant: 'ghost', size: 'icon-sm' })
           {{ month.short }}
         </button>
       </div>
+      <button v-if="clearable && model" type="button" :class="buttonVariants({ variant: 'ghost', size: 'sm', class: 'mt-2 w-full' })" @click="pick(null)">Any month</button>
     </div>
   </Popover>
 </template>

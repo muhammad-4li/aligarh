@@ -85,6 +85,11 @@ export function useTable<T>(fetcher: (params: ListParams) => Promise<Paginated<T
     state.filters = { ...defaultFilters }
   }
 
+  /** Put some filters back to what the page starts with, e.g. when a filter's tag is removed. */
+  function removeFilters(keys: string[]): void {
+    state.filters = { ...state.filters, ...Object.fromEntries(keys.map((key) => [key, defaultFilters[key]])) }
+  }
+
   // Search waits for the user to stop typing; everything else loads straight away.
   watchDebounced(() => state.search, () => (state.page === 1 ? load() : (state.page = 1)), { debounce: 300 })
   watch(() => JSON.stringify(state.filters), () => (state.page === 1 ? load() : (state.page = 1)))
@@ -111,7 +116,7 @@ export function useTable<T>(fetcher: (params: ListParams) => Promise<Paginated<T
 
   void load()
 
-  return { state, rows, meta, loading, error, hasFilters, load, toggleSort, sortDirection, clearFilters }
+  return { state, rows, meta, loading, error, hasFilters, load, toggleSort, sortDirection, clearFilters, removeFilters }
 }
 
 function str(value: LocationQuery[string] | undefined): string | undefined {

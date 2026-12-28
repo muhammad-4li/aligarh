@@ -7,6 +7,7 @@ use App\Model\InvoiceMaster;
 use App\OpenApi\Spa\FeeInvoiceListResponse;
 use App\OpenApi\Spa\FeeInvoiceResponse;
 use App\OpenApi\Spa\PaymentInput;
+use App\Services\Fees\InvoiceFilters;
 use App\Support\Dates;
 use App\Support\ListQuery;
 use App\Support\Money;
@@ -29,9 +30,19 @@ class InvoiceController extends Controller
     #[OA\Parameter\Query(name: 'filter[class_id]', description: "The student's class now", schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'filter[guardian_id]', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'filter[student_id]', schema: new OA\Schema(type: 'integer'))]
-    #[OA\Parameter\Query(name: 'filter[status]', schema: new OA\Schema(type: 'string', enum: ['unpaid', 'paid', 'overdue']))]
+    #[OA\Parameter\Query(name: 'filter[status]', schema: new OA\Schema(type: 'string', enum: ['unpaid', 'overdue', 'partly_paid', 'paid']))]
     #[OA\Parameter\Query(name: 'filter[from]', description: 'Issued on or after this day', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'filter[to]', description: 'Issued on or before this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[section_id]', description: 'The student\'s section now', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[due_from]', description: 'Due on or after this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[due_to]', description: 'Due on or before this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[paid_from]', description: 'Paid on or after this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[paid_to]', description: 'Paid on or before this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[month]', description: 'Invoices for this month\'s fee (YYYY-MM)', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[method]', description: 'How it was paid; Chalan is by bank', schema: new OA\Schema(type: 'string', enum: ['Cash', 'Chalan']))]
+    #[OA\Parameter\Query(name: 'filter[amount_from]', description: 'Net amount, at least', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[amount_to]', description: 'Net amount, at most', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[arrears]', description: '1 with arrears from before, 0 without', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['id', '-id', 'due_date', '-due_date']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
@@ -50,22 +61,7 @@ class InvoiceController extends Controller
                 ->orWhereHas('Student', fn ($q) => $q->where('name', 'like', $like)));
         }
         $filters = (array) $request->query('filter', []);
-        if (! empty($filters['class_id'])) {
-            $query->whereHas('Student', fn ($q) => $q->where('class_id', (int) $filters['class_id']));
-        }
-        if (! empty($filters['guardian_id'])) {
-            $query->whereHas('Student', fn ($q) => $q->where('guardian_id', (int) $filters['guardian_id']));
-        }
-        if (! empty($filters['student_id'])) {
-            $query->where('student_id', (int) $filters['student_id']);
-        }
-        match ($filters['status'] ?? null) {
-            'paid' => $query->where('paid_amount', '>', 0),
-            'unpaid' => $query->where('paid_amount', '<=', 0),
-            'overdue' => $query->where('paid_amount', '<=', 0)->where('due_date', '<', now()->toDateString()),
-            default => null,
-        };
-        ListQuery::applyDates($query, $filters, 'invoice_master.date');
+        InvoiceFilters::apply($query, $filters);
 
         $request->query->set('filter', []);
         $request->query->set('search', null);

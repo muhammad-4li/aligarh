@@ -869,6 +869,11 @@ class FeesController extends Controller
 			}
 		}
 
+		// The new UI's print link carries the filters of its invoice list (FeePrintController::invoices).
+		if($narrow = $request->attributes->get('narrow')) {
+			$narrow($invoices);
+		}
+
 		$invoices =	$invoices->get();
 
 		if ($invoices->isEmpty()) {

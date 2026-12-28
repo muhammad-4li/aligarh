@@ -4,13 +4,17 @@ import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
 import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
+import MonthInput from '@/components/app/MonthInput.vue'
+import NumberRangeInput, { type NumberRangeValue } from '@/components/app/NumberRangeInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { FilePlus2, Files, Printer } from '@lucide/vue'
-import { Button, Select } from '@/components/ui'
+import { Button, ChoiceGroup, Select } from '@/components/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useTable } from '@/composables/useTable'
 import { dayjs, formatDate } from '@/lib/dates'
+import { choiceTag, dateTag, numberTag, tagList } from '@/lib/filters'
 import { useClassOptions } from '@/lib/lookups/classes'
 import { formatMoney } from '@/lib/money'
 import { listInvoices, printLinks } from '../api'
@@ -28,15 +32,33 @@ const statusOptions = [
   { value: ALL, label: 'All invoices' },
   { value: 'unpaid', label: 'Not paid' },
   { value: 'overdue', label: 'Overdue' },
-  { value: 'paid', label: 'Paid' },
+  { value: 'partly_paid', label: 'Part paid' },
+  { value: 'paid', label: 'Paid in full' },
 ]
 const classOptions = computed(() => [{ value: ALL, label: 'All classes' }, ...classes.value.map((item) => ({ value: String(item.id), label: item.name }))])
-function setFilter(key: string, value: string | undefined): void {
-  state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
+const sectionOptions = computed(() => {
+  const selected = classes.value.find((item) => String(item.id) === state.filters.class_id)
+  return [{ value: ALL, label: 'All sections' }, ...(selected?.sections ?? []).map((item) => ({ value: String(item.id), label: item.name }))]
+})
+const methodOptions = [{ value: ALL, label: 'Any' }, { value: 'Cash', label: 'Cash' }, { value: 'Chalan', label: 'Bank' }]
+const arrearsOptions = [{ value: ALL, label: 'Any' }, { value: '1', label: 'With arrears' }, { value: '0', label: 'Without' }]
+
+function set(patch: Record<string, string | null | undefined>): void {
+  const clean = Object.entries(patch).map(([key, value]) => [key, value === ALL || !value ? undefined : value])
+  state.filters = { ...state.filters, ...Object.fromEntries(clean) }
 }
-function setDates(range: DateRangeValue): void {
-  state.filters = { ...state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
-}
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    choiceTag('section_id', on.section_id, sectionOptions.value, 'Section'),
+    !!on.month && { keys: ['month'], label: `Fee of ${formatDate(`${on.month}-01`, 'MMMM YYYY')}` },
+    dateTag('Due', ['due_from', 'due_to'], on.due_from, on.due_to),
+    dateTag('Paid', ['paid_from', 'paid_to'], on.paid_from, on.paid_to),
+    choiceTag('method', on.method, methodOptions, 'Paid by'),
+    numberTag('Amount', ['amount_from', 'amount_to'], on.amount_from, on.amount_to, formatMoney),
+    choiceTag('arrears', on.arrears, [arrearsOptions[1]!, { value: '0', label: 'Without arrears' }]),
+  )
+})
 
 const columns: Column[] = [
   { key: 'id', label: 'Invoice', sort: true, primary: true },
@@ -59,7 +81,7 @@ function months(list: string[]): string {
   <div>
     <PageHeader title="Fees" :description="total === undefined ? undefined : `${total.toLocaleString()} ${total === 1 ? 'invoice' : 'invoices'}`">
       <template #actions>
-        <Button v-if="state.filters.class_id && auth.can('fee.bulk.print.invoice')" as="a" :href="printLinks.classInvoices(state.filters.class_id, state.filters.status)" target="_blank" rel="noopener" variant="outline">
+        <Button v-if="state.filters.class_id && auth.can('fee.bulk.print.invoice')" as="a" :href="printLinks.classInvoices(state.filters.class_id, state.filters)" target="_blank" rel="noopener" variant="outline">
           <Printer aria-hidden="true" />Print {{ classes.find((item) => String(item.id) === state.filters.class_id)?.name ?? 'class' }}'s invoices
         </Button>
         <Button v-if="auth.can(['fee.bulk.create.invoice', 'fee.bulk.create.group.invoice'])" as-child variant="outline"><RouterLink :to="{ name: 'invoices-bulk' }"><Files aria-hidden="true" />Invoices for many</RouterLink></Button>
@@ -86,10 +108,42 @@ function months(list: string[]): string {
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Invoice number, student or GR number" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.status ?? ALL" :options="statusOptions" class="w-40" aria-label="Status" @update:model-value="(v) => setFilter('status', v)" />
-          <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="(v) => setFilter('class_id', v)" />
-          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Issued" class="w-56" @update:model-value="setDates" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Invoice number, student or GR number"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          :total="total"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.status ?? ALL" :options="statusOptions" class="w-40" aria-label="Status" @update:model-value="(value) => set({ status: value })" />
+          <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="(value) => set({ class_id: value, section_id: undefined })" />
+          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Issued" class="w-56" @update:model-value="(range: DateRangeValue) => set({ from: range.from, to: range.to })" />
+
+          <template #more>
+            <FormField v-slot="f" label="Section" :hint="state.filters.class_id ? undefined : 'Choose a class first.'">
+              <Select v-bind="f" :model-value="state.filters.section_id ?? ALL" :options="sectionOptions" :disabled="!state.filters.class_id" @update:model-value="(value) => set({ section_id: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Fee month">
+              <MonthInput v-bind="f" :model-value="state.filters.month" clearable placeholder="Any month" @update:model-value="(value) => set({ month: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Due date">
+              <DateRangeInput :id="f.id" :model-value="{ from: state.filters.due_from, to: state.filters.due_to }" label="Due date" @update:model-value="(range: DateRangeValue) => set({ due_from: range.from, due_to: range.to })" />
+            </FormField>
+            <FormField v-slot="f" label="Paid on">
+              <DateRangeInput :id="f.id" :model-value="{ from: state.filters.paid_from, to: state.filters.paid_to }" label="Paid on" @update:model-value="(range: DateRangeValue) => set({ paid_from: range.from, paid_to: range.to })" />
+            </FormField>
+            <FormField v-slot="f" label="Paid by">
+              <ChoiceGroup v-bind="f" :model-value="state.filters.method ?? ALL" :options="methodOptions" aria-label="Paid by" @update:model-value="(value) => set({ method: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Amount">
+              <NumberRangeInput :id="f.id" :model-value="{ from: state.filters.amount_from, to: state.filters.amount_to }" label="Amount" prefix="Rs" @update:model-value="(range: NumberRangeValue) => set({ amount_from: range.from, amount_to: range.to })" />
+            </FormField>
+            <FormField v-slot="f" label="Arrears from before">
+              <ChoiceGroup v-bind="f" :model-value="state.filters.arrears ?? ALL" :options="arrearsOptions" aria-label="Arrears from before" @update:model-value="(value) => set({ arrears: value })" />
+            </FormField>
+          </template>
         </FilterBar>
       </template>
       <template #cell-id="{ row }">

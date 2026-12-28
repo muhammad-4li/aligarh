@@ -26,8 +26,11 @@ export async function removePayment(id: number): Promise<FeeInvoice> {
 export const printLinks = {
   challan: (id: number) => `/print/fees/chalan/${id}`,
   receipt: (id: number) => `/print/fees/invoice/${id}`,
-  /** A class's invoices on one page, optionally only paid, unpaid or overdue ones. */
-  classInvoices: (classId: number | string, status?: string) => `/print/fees/invoices?${new URLSearchParams({ class_id: String(classId), ...(status ? { status } : {}) })}`,
+  /** A class's invoices on one page, narrowed by the invoice list's filters. */
+  classInvoices: (classId: number | string, filters: Record<string, string | undefined> = {}) => {
+    const others = Object.entries(filters).filter((entry): entry is [string, string] => entry[0] !== 'class_id' && !!entry[1])
+    return `/print/fees/invoices?${new URLSearchParams([['class_id', String(classId)], ...others])}`
+  },
   familyChallan: (guardianId: number | string) => `/print/fees/family-chalan/${guardianId}`,
   report: (name: 'receipts' | 'daily' | 'freeship' | 'unpaid' | 'yearly', params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams(Object.entries(params).filter((entry): entry is [string, string | number] => entry[1] !== undefined && entry[1] !== '').map(([key, value]) => [key, String(value)]))
