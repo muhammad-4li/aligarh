@@ -183,21 +183,20 @@ class FeeInvoicesTest extends TenantTestCase
         $this->assertSame($before, InvoiceMaster::count());
     }
 
-    public function test_single_invoice_stores_totals_sent_by_the_form(): void
+    public function test_single_invoice_works_out_the_totals_itself(): void
     {
         [$ali] = $this->classOneStudents();
 
-        // Current behaviour (risk, tracked in TRACKER): the server saves the totals the browser
-        // sends and does not recalculate them. Phase 6.9 moves this calculation to the server.
+        // Totals and arrears changed in the browser are ignored (B7); they used to be saved as sent.
         $this->actingAs($this->developer())->post($this->tenantUrl("fee/create/{$ali->id}"), [
             'months' => ['2025-10-01'],
             'issue_date' => '2025-10-20',
             'due_date' => '2025-10-30',
             'late_fee' => 200,
-            'total_amount' => 3000,
-            'arrears' => 3000,
+            'total_amount' => 1,
+            'arrears' => 0,
             'discount' => 0,
-            'net_amount' => 6000,
+            'net_amount' => 1,
             'total_tuition_fee' => 3000,
         ])->assertRedirect($this->tenantUrl('fee'));
 
@@ -205,6 +204,50 @@ class FeeInvoicesTest extends TenantTestCase
         $this->assertSame(6000, (int) $invoice->total_amount);
         $this->assertSame(6000, (int) $invoice->net_amount);
         $this->assertSame(['Tuition Fee' => 3000, 'Arrears' => 3000], $this->details($invoice));
+    }
+
+    public function test_single_invoice_keeps_what_the_form_lets_staff_change(): void
+    {
+        [, $hamza] = $this->classOneStudents();
+        $hamza->forceFill(['discount' => 500])->saveQuietly();
+        DB::table('additional_fees')->insert([
+            ['student_id' => $hamza->id, 'fee_name' => 'Transport', 'amount' => 500, 'onetime' => 0, 'active' => 1],
+            ['student_id' => $hamza->id, 'fee_name' => 'Admission', 'amount' => 1000, 'onetime' => 1, 'active' => 1],
+        ]);
+        $send = fn (array $input) => $this->actingAs($this->developer())->post($this->tenantUrl("fee/create/{$hamza->id}"), [
+            'months' => ['2025-10-01', '2025-11-01'], 'issue_date' => '2025-10-20', 'due_date' => '2025-10-30', ...$input,
+        ]);
+
+        $before = InvoiceMaster::count();
+        $send(['discount' => -5000])->assertSessionHasErrors('discount');
+        $send(['months' => ['2025-10-01', '2025-10-01']])->assertSessionHasErrors('months.0');
+        $this->assertSame($before, InvoiceMaster::count());
+
+        $send(['total_tuition_fee' => 5000, 'discount' => 200, 'late_fee' => 50])->assertRedirect($this->tenantUrl('fee'));
+
+        $invoice = InvoiceMaster::where('student_id', $hamza->id)->latest('id')->first();
+        $this->assertSame(['Tuition Fee' => 5000, 'Arrears' => 0, 'Transport' => 1000, 'Admission' => 1000], $this->details($invoice));
+        $this->assertSame([7000, 200, 6800, 50], [(int) $invoice->total_amount, (int) $invoice->discount, (int) $invoice->net_amount, (int) $invoice->late_fee]);
+        $this->assertSame(0, (int) DB::table('additional_fees')->where('fee_name', 'Admission')->value('active'));
+    }
+
+    public function test_editing_an_invoice_adds_up_its_lines(): void
+    {
+        $invoice = InvoiceMaster::orderBy('id')->skip(1)->first(); // the unpaid May invoice
+        $input = [
+            'invoice_id' => $invoice->id, 'months' => ['2025-05-01'], 'issue_date' => '2025-05-01', 'due_date' => '2025-05-10',
+            'total_amount' => 1, 'net_amount' => 1, 'discount' => 300, 'late_fee' => 100,
+            'additionalfee' => [['fee_name' => 'Tuition Fee', 'amount' => 3000], ['fee_name' => 'Arrears', 'amount' => -200], ['fee_name' => 'Books', 'amount' => 700]],
+        ];
+        $post = fn (array $change = []) => $this->actingAs($this->developer())->post($this->tenantUrl('fee/edit-invoice'), [...$input, ...$change]);
+
+        $post(['additionalfee' => null])->assertSessionHasErrors('additionalfee');
+        $post(['additionalfee' => [['fee_name' => 'Books', 'amount' => 'many']]])->assertSessionHasErrors('additionalfee.0.amount');
+        $post()->assertSessionHasNoErrors()->assertRedirect($this->tenantUrl('fee'));
+
+        $invoice->refresh();
+        $this->assertSame([3500, 300, 3200, 100], [(int) $invoice->total_amount, (int) $invoice->discount, (int) $invoice->net_amount, (int) $invoice->late_fee]);
+        $this->assertSame(['Tuition Fee' => 3000, 'Arrears' => -200, 'Books' => 700], $this->details($invoice));
     }
 
     public function test_printed_invoice_and_challan_text_is_unchanged(): void

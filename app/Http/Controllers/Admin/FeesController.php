@@ -18,6 +18,7 @@ use App\Http\Controllers\Controller;
 use App\Model\AcademicSession;
 use App\Model\Classe;
 use App\Helpers\PrintableViewHelper;
+use App\Services\Fees\InvoiceCreator;
 use Illuminate\Support\Facades\Validator;
 
 class FeesController extends Controller
@@ -220,9 +221,15 @@ class FeesController extends Controller
 
 		$this->validate($request, [
 			'invoice_id'		=>	'required',
-			'months'  			=>  'required',
+			'months'  			=>  'required|array',
+			'months.*'			=>	'required|date_format:Y-m-d|distinct',
 			'issue_date'		=>	'required|date',
 			'due_date'			=>	'required|date|after_or_equal:issue_date',
+			'additionalfee'				=>	'required|array',
+			'additionalfee.*.fee_name'	=>	'required|string|max:255',
+			'additionalfee.*.amount'	=>	'required|integer',
+			'discount'			=>	'nullable|integer|min:0',
+			'late_fee'			=>	'nullable|integer|min:0',
 
 			'date_of_payment'	=>	'sometimes|required|date',
 			'paid_amount'	=>	'sometimes|required|integer',
@@ -231,7 +238,12 @@ class FeesController extends Controller
 
 		$InvoiceMaster = InvoiceMaster::findOrfail($request->input('invoice_id'));
 
-		//dd($request->all());
+		// The total is the sum of the lines and the net is the total less the discount, whatever totals the
+		// browser sends (B7). A line can be below 0: arrears are, after an overpayment.
+		$total = array_sum(array_map(fn ($fee) => (int) $fee['amount'], $request->input('additionalfee')));
+		$discount = (int) $request->input('discount');
+
+		DB::transaction(function () use ($request, $InvoiceMaster, $total, $discount) {
 
 		$InvoiceMaster->fill([
 
@@ -239,10 +251,10 @@ class FeesController extends Controller
 			'date'			=>	$request->input('issue_date'),
 			'due_date'	=>	$request->input('due_date'),
 
-			'total_amount'	=>	$request->input('total_amount'),
-			'discount' => $request->input('discount'),
-			'net_amount'	=>	$request->input('net_amount'),
-			'late_fee'	=>	$request->input('late_fee'),
+			'total_amount'	=>	$total,
+			'discount' => $discount,
+			'net_amount'	=>	$total - $discount,
+			'late_fee'	=>	(int) $request->input('late_fee'),
 
 			'date_of_payment'	=> $request->input('paid')? $request->input('date_of_payment') : '0000-00-00',
 			'paid_amount'	=> $request->input('paid')? $request->input('paid_amount') :	0,
@@ -276,7 +288,7 @@ class FeesController extends Controller
 			);
 		}
 
-		//dd($request->all());
+		});
 
 		return redirect('fee')->with([
 			'toastrmsg' => [
@@ -331,9 +343,13 @@ class FeesController extends Controller
 
 	public function CreateInvoice($id, Request $request){
 		$this->validate($request, [
-			'months'  			=>  'required',
+			'months'  			=>  'required|array',
+			'months.*'			=>	'required|date_format:Y-m-d|distinct',
 			'issue_date'		=>	'required|date',
-			'due_date'			=>	'required|date|after_or_equal:issue_date'
+			'due_date'			=>	'required|date|after_or_equal:issue_date',
+			'total_tuition_fee'	=>	'nullable|integer|min:0',
+			'discount'			=>	'nullable|integer|min:0',
+			'late_fee'			=>	'nullable|integer|min:0',
 		]);
 
 
@@ -353,11 +369,28 @@ class FeesController extends Controller
 			]);
 		}
 
-		$this->SaveInvoice($Student, $request);
-		$this->SaveDetails($request, $AdditionalFee, $Student);
-		$this->SaveMonths($request, $Student);
+		// Only the tuition, discount and late fee can be changed on the form. Arrears and totals are worked
+		// out here, never taken from the browser (B7). A field left empty counts as 0, as the form shows it.
+		$typed = fn ($field) => $request->has($field) ? (int) $request->input($field) : null;
+		$amounts = app(InvoiceCreator::class)->amounts($Student, count($request->input('months')), $typed('total_tuition_fee'), $typed('discount'));
+		$invoice = [
+			'months'			=>	$request->input('months'),
+			'issue_date'		=>	$request->input('issue_date'),
+			'due_date'			=>	$request->input('due_date'),
+			'late_fee'			=>	$typed('late_fee') ?? $amounts['late_fee'],
+			'total_tuition_fee'	=>	$amounts['tuition'],
+			'total_amount'		=>	$amounts['total'],
+			'discount'			=>	$amounts['discount'],
+			'arrears'			=>	$amounts['arrears'],
+			'net_amount'		=>	$amounts['net'],
+		];
 
-		//		dd($request->all());
+		DB::transaction(function () use ($Student, $invoice, $AdditionalFee) {
+			$this->SaveInvoice($Student, $invoice);
+			$this->SaveDetails($invoice, $AdditionalFee, $Student);
+			$this->SaveMonths($invoice, $Student);
+		});
+
 		return redirect('fee')->with([
 			'toastrmsg' => [
 				'type' => 'success',
