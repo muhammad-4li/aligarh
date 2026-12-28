@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import DateInput from '@/components/app/DateInput.vue'
 import FormField from '@/components/app/FormField.vue'
-import { Button, Dialog, Input, Select, Textarea } from '@/components/ui'
+import { Button, ChoiceGroup, Dialog, Input, Select, Textarea } from '@/components/ui'
 import { dayjs } from '@/lib/dates'
 import { useServerForm } from '@/lib/form'
 import { useClassOptions } from '@/lib/lookups/classes'
@@ -98,7 +98,7 @@ const [remarks, remarksAttrs] = form.defineField('remarks')
         <Input v-model="fatherName" v-bind="{ ...f, ...fatherNameAttrs }" autocomplete="off" />
       </FormField>
       <FormField v-slot="f" label="Boy or girl" required :error="errors.gender">
-        <Select v-model="gender" v-bind="f" :options="genderOptions" placeholder="Choose" :invalid="!!errors.gender" />
+        <ChoiceGroup v-model="gender" v-bind="f" :options="genderOptions" :invalid="!!errors.gender" />
       </FormField>
       <FormField v-slot="f" label="Class wanted" required :error="errors.class_id">
         <Select v-model="classId" v-bind="f" :options="classOptions" placeholder="Choose" :invalid="!!errors.class_id" />

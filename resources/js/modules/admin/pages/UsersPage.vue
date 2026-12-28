@@ -6,7 +6,7 @@ import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
-import { Badge, Button, Select } from '@/components/ui'
+import { Badge, Button, ChoiceGroup, Select } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { useTable } from '@/composables/useTable'
 import { toApiError } from '@/lib/errors'
@@ -107,7 +107,7 @@ const total = computed(() => table.meta.value?.total)
         <FilterBar v-model:search="state.search" placeholder="Sign-in name or email" :active="table.hasFilters.value" @clear="table.clearFilters">
           <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-48" aria-label="Teacher or employee" @update:model-value="(v) => setFilter('type', v)" />
           <Select v-if="options" :model-value="state.filters.role_id ?? ALL" :options="roleOptions" class="w-36" aria-label="Role" @update:model-value="(v) => setFilter('role_id', v)" />
-          <Select :model-value="state.filters.active ?? ALL" :options="activeOptions" class="w-36" aria-label="Status" @update:model-value="(v) => setFilter('active', v)" />
+          <ChoiceGroup :block="false" :model-value="state.filters.active ?? ALL" :options="activeOptions" aria-label="Status" @update:model-value="(v) => setFilter('active', v)" />
         </FilterBar>
       </template>
       <template #cell-name="{ row }">

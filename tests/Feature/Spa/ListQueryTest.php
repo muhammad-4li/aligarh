@@ -74,4 +74,17 @@ class ListQueryTest extends TenantTestCase
         $this->assertSame(2, $small->lastPage());
         $this->assertStringContainsString('search=a', $small->nextPageUrl());
     }
+
+    public function test_a_date_range_keeps_both_days_and_ignores_dates_that_are_not_real(): void
+    {
+        $dated = fn (array $filters) => ListQuery::for(Request::create('/', 'GET', ['filter' => $filters]))
+            ->datedBy('date_of_admission')->defaultSort('name')->apply(Student::query())->count();
+        $all = Student::query()->count();
+        $first = Student::query()->min('date_of_admission');
+        $last = Student::query()->max('date_of_admission');
+
+        $this->assertSame($all, $dated(['from' => substr($first, 0, 10), 'to' => substr($last, 0, 10)]));
+        $this->assertSame(0, $dated(['to' => '1990-01-01']));
+        $this->assertSame($all, $dated(['from' => '2025-02-30', 'to' => 'yesterday']));
+    }
 }

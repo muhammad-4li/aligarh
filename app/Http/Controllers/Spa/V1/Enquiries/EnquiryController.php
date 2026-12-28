@@ -24,6 +24,8 @@ class EnquiryController extends Controller
     #[OA\Parameter\Query(name: 'search', description: 'Child\'s or father\'s name, phone, email or previous school', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['name', '-name', 'date_of_visiting', '-date_of_visiting']))]
     #[OA\Parameter\Query(name: 'filter[class_id]', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[from]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[to]', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'filter[status]', schema: new OA\Schema(type: 'string', enum: ['waiting', 'admitted']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
@@ -44,6 +46,7 @@ class EnquiryController extends Controller
             ->searchable('visitor_students.name', 'visitor_students.father_name', 'visitor_students.phone', 'visitor_students.email', 'visitor_students.last_school')
             ->sortable(['name' => 'visitor_students.name', 'date_of_visiting' => 'visitor_students.date_of_visiting'])
             ->filterable(['class_id' => 'visitor_students.class_id'])
+            ->datedBy('visitor_students.date_of_visiting')
             ->defaultSort('-date_of_visiting')
             ->paginate($query);
 

@@ -6,7 +6,7 @@ import { z } from 'zod'
 import DateInput from '@/components/app/DateInput.vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
-import { Button, Dialog, Select, Textarea } from '@/components/ui'
+import { Button, ChoiceGroup, Dialog, Textarea } from '@/components/ui'
 import { dayjs } from '@/lib/dates'
 import { useServerForm } from '@/lib/form'
 import { formatMoney } from '@/lib/money'
@@ -50,8 +50,8 @@ const [date, dateAttrs] = form.defineField('date')
 <template>
   <Dialog v-model:open="open" description="Amounts are in whole rupees." :title="expense ? 'Edit the expense' : 'Record an expense'">
     <form id="expense-form" class="grid gap-4 sm:grid-cols-2" novalidate @submit="submit">
-      <FormField v-slot="f" label="Kind" required :error="errors.type">
-        <Select v-model="type" v-bind="f" :options="typeOptions" placeholder="Choose" :invalid="!!errors.type" />
+      <FormField v-slot="f" label="Kind" required :error="errors.type" class="sm:col-span-2">
+        <ChoiceGroup v-model="type" v-bind="f" :options="typeOptions" :invalid="!!errors.type" />
       </FormField>
       <FormField v-slot="f" label="Date" required :error="errors.date">
         <DateInput v-model="date" v-bind="{ ...f, ...dateAttrs }" />

@@ -12,7 +12,7 @@ import EmptyState from '@/components/app/EmptyState.vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
-import { Alert, Button, Card, CardContent, CardHeader, Combobox, Input, Select, Skeleton, Switch, Textarea } from '@/components/ui'
+import { Alert, Button, Card, CardContent, CardHeader, ChoiceGroup, Combobox, Input, Select, Skeleton, Switch, Textarea } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { dayjs, formatDate } from '@/lib/dates'
 import { toApiError, type ApiError } from '@/lib/errors'
@@ -420,7 +420,7 @@ const cancelTarget = computed(() => (props.id !== undefined ? { name: 'student',
                 <Input v-model="fatherName" v-bind="{ ...f, ...fatherNameAttrs }" autocomplete="off" />
               </FormField>
               <FormField v-slot="f" label="Gender" required :error="errors.gender">
-                <Select v-model="gender" v-bind="{ ...f, ...genderAttrs }" :options="[{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }]" placeholder="Choose" :invalid="!!errors.gender" />
+                <ChoiceGroup v-model="gender" v-bind="{ ...f, ...genderAttrs }" :options="[{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }]" :invalid="!!errors.gender" />
               </FormField>
               <FormField v-slot="f" label="Date of birth" required :error="errors.date_of_birth">
                 <DateInput v-model="dateOfBirth" v-bind="{ ...f, ...dateOfBirthAttrs }" :max="today" />

@@ -4,7 +4,7 @@ import { computed, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import FormField from '@/components/app/FormField.vue'
-import { Button, Dialog, Input, Select } from '@/components/ui'
+import { Button, ChoiceGroup, Dialog, Input, Select } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { toApiError } from '@/lib/errors'
 import { useServerForm } from '@/lib/form'
@@ -87,7 +87,7 @@ function chooseSubject(id: number | undefined): void {
   if (usual && !teacherId.value) teacherId.value = usual.id
 }
 
-const dayOptions = DAYS.map((value) => ({ value, label: value }))
+const dayOptions = DAYS.map((value) => ({ value, label: value.slice(0, 3) }))
 const subjectOptions = computed(() => props.subjects.map((item) => ({ value: item.id, label: item.name })))
 
 async function remove(): Promise<void> {
@@ -114,7 +114,7 @@ async function remove(): Promise<void> {
   <Dialog v-model:open="open" :title="period ? `Change ${period.subject.name}` : 'Add a period'" :description="`Section ${section.name}`">
     <form id="period-form" class="grid gap-4 sm:grid-cols-2" novalidate @submit="submit">
       <FormField v-slot="f" label="Day" required :error="errors.day" class="sm:col-span-2">
-        <Select v-model="day" v-bind="f" :options="dayOptions" />
+        <ChoiceGroup v-model="day" v-bind="f" :options="dayOptions" />
       </FormField>
       <FormField v-slot="f" label="Starts" required :error="errors.from_time">
         <Input v-model="from" v-bind="{ ...f, ...fromAttrs }" type="time" />

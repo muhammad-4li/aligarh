@@ -3,8 +3,9 @@ import { useHead } from '@unhead/vue'
 import { computed, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import DateInput from '@/components/app/DateInput.vue'
+import MonthInput from '@/components/app/MonthInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
-import { Input, Label, Select, Tabs } from '@/components/ui'
+import { Label, Select, Tabs } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { dayjs } from '@/lib/dates'
 import { useClassOptions } from '@/lib/lookups/classes'
@@ -91,7 +92,7 @@ const weekendNote = computed(() => config.value.byClass && view.value === 'day' 
             </div>
             <div v-else class="grid gap-1.5">
               <Label for="attendance-month">Month</Label>
-              <Input id="attendance-month" type="month" :model-value="month" :max="today.slice(0, 7)" class="w-44" @update:model-value="(value) => value && change({ month: String(value) })" />
+              <MonthInput id="attendance-month" :model-value="month" :max="today.slice(0, 7)" class="w-44" @update:model-value="(value) => value && change({ month: value })" />
             </div>
             <template v-if="config.byClass">
               <div class="grid gap-1.5">

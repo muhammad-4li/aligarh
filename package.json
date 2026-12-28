@@ -28,6 +28,7 @@
     "js-file-download": "^0.4.12",
     "jsbarcode": "^3.11.6",
     "lodash-es": "^4.17.21",
+    "maska": "^3.3.0",
     "pinia": "^4.0.2",
     "qrcode.vue": "^3.4.1",
     "reka-ui": "^2.10.1",

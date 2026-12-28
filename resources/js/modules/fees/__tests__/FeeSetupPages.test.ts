@@ -97,15 +97,27 @@ describe('Fee setup', () => {
     await flushPromises()
 
     expect(wrapper.text()).not.toContain('Yearly collection')
-    await wrapper.find('#receipts-start').setValue('2025-04')
-    await wrapper.find('#receipts-end').setValue('2025-06')
+    const pickMonth = async (id: string, name: string) => {
+      await wrapper.find(`#${id}`).trigger('click')
+      await flushPromises()
+      // The panel opens on the chosen month's year; go back to the year wanted.
+      for (let tries = 0; !document.querySelector(`[aria-label="${name}"]`) && tries < 5; tries++) {
+        document.querySelector<HTMLButtonElement>('[aria-label="Previous year"]')!.click()
+        await flushPromises()
+      }
+      document.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!.click()
+      await flushPromises()
+    }
+    await pickMonth('receipts-start', 'April 2025')
+    await pickMonth('receipts-end', 'June 2025')
     await wrapper.find('button[aria-label="Open Fee receipts"]').trigger('click')
     expect(open).toHaveBeenCalledWith('/print/fees/reports/receipts?start=2025-04&end=2025-06', '_blank', 'noopener')
     await wrapper.find('button[aria-label="Open Students with a discount"]').trigger('click')
     expect(open).toHaveBeenLastCalledWith('/print/fees/reports/freeship', '_blank', 'noopener')
 
-    await wrapper.find('#receipts-end').setValue('2025-03')
-    expect(wrapper.find('button[aria-label="Open Fee receipts"]').attributes('disabled')).toBeDefined()
+    await wrapper.find('#receipts-end').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[aria-label="March 2025"]')?.hasAttribute('disabled')).toBe(true)
     wrapper.unmount()
   })
 

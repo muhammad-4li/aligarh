@@ -11,7 +11,7 @@ import EmptyState from '@/components/app/EmptyState.vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
-import { Button, Card, CardContent, CardHeader, Input, Select, Skeleton, Textarea } from '@/components/ui'
+import { Button, Card, CardContent, CardHeader, ChoiceGroup, Input, Skeleton, Textarea } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { dayjs } from '@/lib/dates'
 import { toApiError, type ApiError } from '@/lib/errors'
@@ -149,7 +149,7 @@ const cancelTo = computed(() => (props.id !== undefined ? { name: props.kind, pa
             <CardContent class="grid gap-4 sm:grid-cols-2">
               <FormField v-slot="f" label="Name" required :error="errors.name"><Input v-model="name" v-bind="{ ...f, ...nameAttrs }" autocomplete="off" /></FormField>
               <FormField v-slot="f" label="Gender" required :error="errors.gender">
-                <Select v-model="gender" v-bind="f" :options="[{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }]" placeholder="Choose" :invalid="!!errors.gender" />
+                <ChoiceGroup v-model="gender" v-bind="f" :options="[{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }]" :invalid="!!errors.gender" />
               </FormField>
               <template v-if="isTeacher">
                 <FormField v-slot="f" label="Father's name" :error="errors.f_name"><Input v-model="fName" v-bind="{ ...f, ...fNameAttrs }" /></FormField>

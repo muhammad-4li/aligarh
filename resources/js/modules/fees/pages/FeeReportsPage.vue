@@ -4,8 +4,9 @@ import { ChartColumn, ExternalLink } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
 import DateRangeInput from '@/components/app/DateRangeInput.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
+import MonthInput from '@/components/app/MonthInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
-import { Button, Card, CardContent, Combobox, Input, Label, Select } from '@/components/ui'
+import { Button, Card, CardContent, Combobox, Label, Select } from '@/components/ui'
 import { dayjs } from '@/lib/dates'
 import { useClassOptions } from '@/lib/lookups/classes'
 import { listPeople } from '@/modules/attendance/api'
@@ -99,8 +100,8 @@ function open(report: Report): void {
           </div>
           <div class="flex flex-wrap items-end gap-3">
             <template v-if="report.key === 'receipts'">
-              <div class="grid gap-1.5"><Label for="receipts-start">From month</Label><Input id="receipts-start" v-model="choice.receiptsStart" type="month" class="w-40" /></div>
-              <div class="grid gap-1.5"><Label for="receipts-end">To month</Label><Input id="receipts-end" v-model="choice.receiptsEnd" type="month" :min="choice.receiptsStart" class="w-40" /></div>
+              <div class="grid gap-1.5"><Label for="receipts-start">From month</Label><MonthInput id="receipts-start" v-model="choice.receiptsStart" class="w-44" /></div>
+              <div class="grid gap-1.5"><Label for="receipts-end">To month</Label><MonthInput id="receipts-end" v-model="choice.receiptsEnd" :min="choice.receiptsStart || undefined" class="w-44" /></div>
               <div class="grid min-w-56 flex-1 gap-1.5"><Label for="receipts-student">Student (optional)</Label><Combobox id="receipts-student" v-model="choice.receiptsStudent" :options="studentOptions" placeholder="Everyone" /></div>
             </template>
             <template v-else-if="report.key === 'daily'">
@@ -114,7 +115,7 @@ function open(report: Report): void {
             </template>
             <template v-else-if="report.key === 'unpaid'">
               <div class="grid gap-1.5"><Label for="unpaid-class">Class</Label><Select id="unpaid-class" v-model="choice.unpaidClass" :options="classOptions" placeholder="Choose a class" class="w-44" /></div>
-              <div class="grid gap-1.5"><Label for="unpaid-month">Up to month</Label><Input id="unpaid-month" v-model="choice.unpaidMonth" type="month" :min="sessionStart" :max="sessionEnd" class="w-40" /></div>
+              <div class="grid gap-1.5"><Label for="unpaid-month">Up to month</Label><MonthInput id="unpaid-month" v-model="choice.unpaidMonth" :min="sessionStart" :max="sessionEnd" class="w-44" /></div>
             </template>
             <template v-else-if="report.key === 'yearly'">
               <div class="grid gap-1.5"><Label for="yearly-class">Class</Label><Select id="yearly-class" v-model="choice.yearlyClass" :options="classOptions" placeholder="Choose a class" class="w-44" /></div>

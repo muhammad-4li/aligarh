@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { afterEach } from 'vitest'
-import { formatDate, formatDateTime, formatTime, parseApiDate, setDisplayFormats, toApiDate } from '../dates'
+import { entryFormat, formatDate, formatDateTime, formatTime, parseApiDate, parseTypedDate, setDisplayFormats, toApiDate } from '../dates'
 
 describe('dates', () => {
   it('reads only real YYYY-MM-DD dates', () => {
@@ -48,5 +48,19 @@ describe('monthLabels', () => {
   it('shows the year only where a new year starts', async () => {
     const { monthLabels } = await import('../charts')
     expect(monthLabels(['2025-11', '2025-12', '2026-01', '2026-02'])).toEqual(['Nov', 'Dec', "Jan '26", 'Feb'])
+  })
+
+  it('reads a typed date in the school\'s order, with or without zeros', () => {
+    expect(entryFormat('D MMM YYYY')).toBe('DD/MM/YYYY')
+    expect(entryFormat('MMM D, YYYY')).toBe('MM/DD/YYYY')
+    expect(entryFormat('DD.MM.YYYY')).toBe('DD.MM.YYYY')
+    expect(parseTypedDate('09/03/2015', 'D MMM YYYY')).toBe('2015-03-09')
+    expect(parseTypedDate('9-3-2015', 'D MMM YYYY')).toBe('2015-03-09')
+    expect(parseTypedDate('3/9/2015', 'MMM D, YYYY')).toBe('2015-03-09')
+    expect(parseTypedDate('2015-03-09', 'DD/MM/YYYY')).toBe('2015-03-09')
+    expect(parseTypedDate('9 Mar 2015', 'D MMM YYYY')).toBe('2015-03-09')
+    expect(parseTypedDate('31/02/2015', 'DD/MM/YYYY')).toBeNull()
+    expect(parseTypedDate('09/03/15', 'DD/MM/YYYY')).toBeNull()
+    expect(parseTypedDate('soon', 'DD/MM/YYYY')).toBeNull()
   })
 })

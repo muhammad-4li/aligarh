@@ -6,7 +6,7 @@ import { z } from 'zod'
 import DateInput from '@/components/app/DateInput.vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
-import { Button, Dialog, Select } from '@/components/ui'
+import { Button, ChoiceGroup, Dialog } from '@/components/ui'
 import { dayjs } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
 import { useServerForm } from '@/lib/form'
@@ -57,7 +57,7 @@ const methodOptions = [{ value: 'Cash' as const, label: 'Cash' }, { value: 'Chal
         <DateInput v-model="paidOn" v-bind="{ ...f, ...paidOnAttrs }" :max="today" />
       </FormField>
       <FormField v-slot="f" label="Paid by" required :error="errors.method">
-        <Select v-model="method" v-bind="f" :options="methodOptions" />
+        <ChoiceGroup v-model="method" v-bind="f" :options="methodOptions" />
       </FormField>
       <FormField
         v-slot="f"

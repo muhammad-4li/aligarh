@@ -19,8 +19,10 @@ const props = defineProps<{
   emptyText?: string
   /** Most options drawn at once; long lists (hundreds of guardians) stay quick. Typing narrows the rest. */
   limit?: number
+  name?: string
   class?: HTMLAttributes['class']
 }>()
+defineOptions({ inheritAttrs: false })
 const model = defineModel<T | undefined>()
 const search = ref('')
 
@@ -40,14 +42,16 @@ const labelOf = (value: unknown) => props.options.find((option) => option.value 
 </script>
 
 <template>
-  <ComboboxRoot v-model="model" :disabled="disabled" ignore-filter @update:open="(open) => !open && (search = '')">
+  <ComboboxRoot v-model="model" :name="name" :disabled="disabled" ignore-filter open-on-click @update:open="(open) => !open && (search = '')">
     <ComboboxAnchor :class="cn(fieldClass, 'items-center gap-2 p-0 pr-2', props.class)" :aria-invalid="invalid || undefined">
       <ComboboxInput
         :id="id"
+        v-bind="$attrs"
         v-model="search"
         :display-value="labelOf"
         :placeholder="placeholder ?? 'Type to search…'"
         class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+        @focus="($event.target as HTMLInputElement).select()"
       />
       <ComboboxTrigger aria-label="Show options"><ChevronsUpDown class="size-4 opacity-60" aria-hidden="true" /></ComboboxTrigger>
     </ComboboxAnchor>

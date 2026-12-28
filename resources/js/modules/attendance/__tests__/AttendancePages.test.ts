@@ -123,7 +123,7 @@ describe('Attendance pages', () => {
     const save = vi.spyOn(api, 'saveLeave')
     const dialog = mount(LeaveFormDialog, { props: { open: true }, global: { plugins: [router] }, attachTo: document.body })
     await flushPromises()
-    const dates = document.querySelectorAll<HTMLInputElement>('#leave-form input[type="date"]')
+    const dates = document.querySelectorAll<HTMLInputElement>('#leave-form input[data-date-input]')
     dates[0]!.value = '2025-10-22'
     dates[0]!.dispatchEvent(new Event('input'))
     dates[1]!.value = '2025-10-21'

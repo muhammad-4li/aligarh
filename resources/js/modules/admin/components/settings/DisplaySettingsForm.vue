@@ -3,7 +3,7 @@ import { Save } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import FormField from '@/components/app/FormField.vue'
-import { Button, Card, CardContent, CardHeader, Select } from '@/components/ui'
+import { Button, Card, CardContent, CardHeader, ChoiceGroup, Select } from '@/components/ui'
 import { DATE_FORMATS, DISPLAY_DATE, DISPLAY_TIME, TIME_FORMATS, dayjs } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth'
@@ -57,7 +57,7 @@ async function save(): Promise<void> {
           <Select v-bind="field" v-model="form.date_format" :options="dateOptions" :disabled="!canSave" />
         </FormField>
         <FormField v-slot="field" label="Time format">
-          <Select v-bind="field" v-model="form.time_format" :options="timeOptions" :disabled="!canSave" />
+          <ChoiceGroup v-bind="field" v-model="form.time_format" :options="timeOptions" :disabled="!canSave" />
         </FormField>
       </div>
       <p class="rounded-md border bg-muted/40 px-3 py-2 text-sm" role="status">

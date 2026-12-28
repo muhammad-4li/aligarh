@@ -30,6 +30,8 @@ class VoucherController extends Controller
     #[OA\Parameter\Query(name: 'search', description: 'Voucher number or vendor name', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['date', '-date', 'amount', '-amount']))]
     #[OA\Parameter\Query(name: 'filter[vendor_id]', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[from]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[to]', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(VoucherListResponse::class))]
@@ -40,7 +42,7 @@ class VoucherController extends Controller
             ->select('vouchers.*', 'vendors.v_name as vendor_name')->withCount('Details');
         $page = ListQuery::for($request)->searchable('vouchers.voucher_no', 'vendors.v_name')
             ->sortable(['date' => 'vouchers.voucher_date', 'amount' => 'vouchers.net_amount'])
-            ->filterable(['vendor_id' => 'vouchers.vendor_id'])->defaultSort('-date')
+            ->filterable(['vendor_id' => 'vouchers.vendor_id'])->datedBy('vouchers.voucher_date')->defaultSort('-date')
             ->paginate($query);
 
         return $this->pageJson($page, fn (Voucher $voucher) => $this->summary($voucher));

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
+import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
@@ -32,6 +33,9 @@ const statusOptions = [
 const classOptions = computed(() => [{ value: ALL, label: 'All classes' }, ...classes.value.map((item) => ({ value: String(item.id), label: item.name }))])
 function setFilter(key: string, value: string | undefined): void {
   state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
+}
+function setDates(range: DateRangeValue): void {
+  state.filters = { ...state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
 }
 
 const columns: Column[] = [
@@ -85,6 +89,7 @@ function months(list: string[]): string {
         <FilterBar v-model:search="state.search" placeholder="Invoice number, student or GR number" :active="table.hasFilters.value" @clear="table.clearFilters">
           <Select :model-value="state.filters.status ?? ALL" :options="statusOptions" class="w-40" aria-label="Status" @update:model-value="(v) => setFilter('status', v)" />
           <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="(v) => setFilter('class_id', v)" />
+          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Issued" class="w-56" @update:model-value="setDates" />
         </FilterBar>
       </template>
       <template #cell-id="{ row }">

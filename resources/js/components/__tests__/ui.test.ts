@@ -4,7 +4,9 @@ import { defineComponent, h, ref } from 'vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import Button from '@/components/ui/Button.vue'
+import ChoiceGroup from '@/components/ui/ChoiceGroup.vue'
 import Input from '@/components/ui/Input.vue'
+import Select from '@/components/ui/Select.vue'
 
 describe('Button', () => {
   it('blocks clicks and shows a spinner while loading', async () => {
@@ -54,5 +56,25 @@ describe('MoneyInput', () => {
 
     await input.setValue('')
     expect(value.value).toBeNull()
+  })
+})
+
+describe('ChoiceGroup', () => {
+  it('shows every choice and picks one with a click', async () => {
+    const wrapper = mount(ChoiceGroup, { props: { modelValue: 'Cash', options: [{ value: 'Cash', label: 'Cash' }, { value: 'Chalan', label: 'Bank challan' }] } })
+    const items = wrapper.findAll('[role="radio"]')
+    expect(items.map((item) => item.text())).toEqual(['Cash', 'Bank challan'])
+    expect(items[0]!.attributes('aria-checked')).toBe('true')
+    await items[1]!.trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['Chalan']])
+  })
+})
+
+describe('Select', () => {
+  it('lets a long list be searched by typing, and keeps short lists as a plain select', () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({ value: String(index), label: `Class ${index}` }))
+    expect(mount(Select, { props: { options: many, modelValue: '3' } }).find('input[role="combobox"]').exists()).toBe(true)
+    expect(mount(Select, { props: { options: many.slice(0, 3), modelValue: '1' } }).find('input').exists()).toBe(false)
+    expect(mount(Select, { props: { options: many.slice(0, 3), searchable: true } }).find('input[role="combobox"]').exists()).toBe(true)
   })
 })

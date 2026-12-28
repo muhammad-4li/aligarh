@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import DateInput from '@/components/app/DateInput.vue'
 import FormField from '@/components/app/FormField.vue'
-import { Button, Combobox, Dialog, Input, Select, Textarea } from '@/components/ui'
+import { Button, ChoiceGroup, Combobox, Dialog, Input, Textarea } from '@/components/ui'
 import { dayjs } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
 import { useServerForm } from '@/lib/form'
@@ -104,8 +104,8 @@ const typeOptions = personTypes.map((item) => ({ value: item.value, label: item.
         </FormField>
       </template>
       <template v-else>
-        <FormField v-slot="f" label="Leave for a" required :error="errors.type">
-          <Select v-bind="f" :model-value="type" :options="typeOptions" @update:model-value="chooseType" />
+        <FormField v-slot="f" label="Leave for a" required :error="errors.type" class="sm:col-span-2">
+          <ChoiceGroup v-bind="f" :model-value="type" :options="typeOptions" @update:model-value="chooseType" />
         </FormField>
         <FormField v-slot="f" label="Name" required :error="errors.person_id">
           <Combobox

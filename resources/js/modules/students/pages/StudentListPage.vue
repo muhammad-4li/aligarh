@@ -8,7 +8,7 @@ import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import TablePagination from '@/components/app/TablePagination.vue'
 import type { Column } from '@/components/app/types'
-import { Badge, Button, Card, Select, Skeleton, Tooltip } from '@/components/ui'
+import { Badge, Button, Card, ChoiceGroup, Select, Skeleton, Tooltip } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
 import { formatDate } from '@/lib/dates'
 import { useClassOptions } from '@/lib/lookups/classes'
@@ -112,8 +112,8 @@ const total = computed(() => table.meta.value?.total)
           <FilterBar v-model:search="state.search" placeholder="Name, father, GR no. or phone" :active="table.hasFilters.value" @clear="table.clearFilters">
             <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="setClass" />
             <Select v-if="state.filters.class_id" :model-value="state.filters.section_id ?? ALL" :options="sectionOptions" class="w-36" aria-label="Section" @update:model-value="(v) => setFilter('section_id', v)" />
-            <Select :model-value="state.filters.gender ?? ALL" :options="genderOptions" class="w-36" aria-label="Gender" @update:model-value="(v) => setFilter('gender', v)" />
-            <Select v-model="state.filters.active" :options="statusOptions" class="w-40" aria-label="Status" />
+            <ChoiceGroup :block="false" :model-value="state.filters.gender ?? ALL" :options="genderOptions" aria-label="Gender" @update:model-value="(v) => setFilter('gender', v)" />
+            <ChoiceGroup :block="false" v-model="state.filters.active" :options="statusOptions" aria-label="Status" />
           </FilterBar>
         </template>
 
@@ -153,7 +153,7 @@ const total = computed(() => table.meta.value?.total)
         <FilterBar v-model:search="state.search" placeholder="Name, father, GR no. or phone" :active="table.hasFilters.value" @clear="table.clearFilters">
           <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="setClass" />
           <Select v-if="state.filters.class_id" :model-value="state.filters.section_id ?? ALL" :options="sectionOptions" class="w-36" aria-label="Section" @update:model-value="(v) => setFilter('section_id', v)" />
-          <Select v-model="state.filters.active" :options="statusOptions" class="w-40" aria-label="Status" />
+          <ChoiceGroup :block="false" v-model="state.filters.active" :options="statusOptions" aria-label="Status" />
         </FilterBar>
       </Card>
       <div v-if="table.loading.value && rows.length === 0" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

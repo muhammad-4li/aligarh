@@ -2,7 +2,7 @@
 import { Save } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
-import { Button, Checkbox, Combobox, Dialog, Input, Label, Select, Switch } from '@/components/ui'
+import { Button, Checkbox, ChoiceGroup, Combobox, Dialog, Input, Label, Select, Switch } from '@/components/ui'
 import { toApiError, type FieldErrors } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth'
 import { addUser, updateUser } from '../api'
@@ -88,7 +88,7 @@ async function save(): Promise<void> {
   <Dialog v-model:open="open" size="lg" :title="user ? `Sign-in of ${user.person?.name ?? user.name}` : 'Give someone a sign-in'" :description="user ? `Signs in as ${user.name} (${user.email}).` : 'For a teacher or employee who does not have one yet.'">
     <form id="user-form" class="grid gap-4 sm:grid-cols-2" novalidate @submit.prevent="save">
       <template v-if="!user">
-        <div class="grid gap-1.5"><Label for="user-type">Teacher or employee</Label><Select id="user-type" v-model="form.type" :options="typeOptions" /></div>
+        <div class="grid gap-1.5"><Label for="user-type">Teacher or employee</Label><ChoiceGroup id="user-type" v-model="form.type" :options="typeOptions" /></div>
         <div class="grid gap-1.5">
           <Label for="user-person">Who</Label>
           <Combobox id="user-person" v-model="form.person_id" :options="personOptions" placeholder="Type a name" :invalid="!!errors.person_id" :empty-text="`Every ${form.type} has a sign-in already.`" />

@@ -30,6 +30,7 @@ final class ListQuery
         private array $sortable = [],
         private array $filterable = [],
         private string $defaultSort = '-id',
+        private ?string $dateColumn = null,
     ) {}
 
     public static function for(Request $request): self
@@ -63,6 +64,32 @@ final class ListQuery
         return $this;
     }
 
+    /** filter[from] and filter[to] (YYYY-MM-DD, both days included) limit the list by this date column. */
+    public function datedBy(string $column): self
+    {
+        $this->dateColumn = $column;
+
+        return $this;
+    }
+
+    /**
+     * Keeps rows whose date column is from filter[from] to filter[to], both days included. Anything
+     * that is not a real YYYY-MM-DD date is ignored, so a bad link shows the whole list, not an error.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public static function applyDates(EloquentBuilder $query, array $filters, string $column): EloquentBuilder
+    {
+        foreach (['from' => '>=', 'to' => '<='] as $key => $operator) {
+            $value = $filters[$key] ?? null;
+            if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4))) {
+                $query->whereDate($column, $operator, $value);
+            }
+        }
+
+        return $query;
+    }
+
     public function defaultSort(string $sort): self
     {
         $this->defaultSort = $sort;
@@ -94,6 +121,10 @@ final class ListQuery
                 continue;
             }
             count($values) > 1 ? $query->whereIn($column, $values) : $query->where($column, $values[0]);
+        }
+
+        if ($this->dateColumn !== null) {
+            self::applyDates($query, (array) $this->request->query('filter', []), $this->dateColumn);
         }
 
         [$column, $direction] = $this->sort();

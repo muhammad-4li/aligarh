@@ -6,7 +6,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import PageHeader from '@/components/app/PageHeader.vue'
-import { Alert, Button, Card, CardContent, CardHeader, Combobox, Label, Select, Textarea } from '@/components/ui'
+import { Alert, Button, Card, CardContent, CardHeader, ChoiceGroup, Combobox, Label, Select, Textarea } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { toApiError } from '@/lib/errors'
 import { useClassOptions } from '@/lib/lookups/classes'
@@ -143,7 +143,7 @@ async function send(): Promise<void> {
         <CardContent class="grid gap-5 pt-5">
           <div class="grid gap-4 sm:grid-cols-3">
             <div class="grid gap-1.5"><Label for="message-audience">Send to</Label><Select id="message-audience" v-model="form.audience" :options="audiences" /></div>
-            <div class="grid gap-1.5"><Label for="message-scope">Who</Label><Select id="message-scope" v-model="form.scope" :options="scopeOptions" /></div>
+            <div class="grid gap-1.5"><Label for="message-scope">Who</Label><ChoiceGroup id="message-scope" v-model="form.scope" :options="scopeOptions" /></div>
             <div v-if="form.audience === 'students' && form.scope === 'all'" class="grid gap-1.5">
               <Label for="message-class">Class</Label><Select id="message-class" v-model="form.class_id" :options="classOptions" placeholder="Choose a class" />
             </div>

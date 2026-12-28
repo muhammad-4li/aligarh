@@ -3,6 +3,7 @@ import { Plus } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
+import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
@@ -27,6 +28,9 @@ const ALL = 'all'
 const vendorOptions = computed(() => [{ value: ALL, label: 'All vendors' }, ...vendors.value.map((vendor) => ({ value: String(vendor.id), label: vendor.name }))])
 function setFilter(key: string, value: string | undefined): void {
   state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
+}
+function setDates(range: DateRangeValue): void {
+  state.filters = { ...state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
 }
 
 const canOpen = computed(() => auth.can(['vouchers.detail', 'vouchers.edit']))
@@ -70,6 +74,7 @@ const total = computed(() => table.meta.value?.total)
       <template #toolbar>
         <FilterBar v-model:search="state.search" placeholder="Voucher number or vendor" :active="table.hasFilters.value" @clear="table.clearFilters">
           <Select :model-value="state.filters.vendor_id ?? ALL" :options="vendorOptions" class="w-44" aria-label="Vendor" @update:model-value="(v) => setFilter('vendor_id', v)" />
+          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Voucher dates" class="w-56" @update:model-value="setDates" />
         </FilterBar>
       </template>
       <template #cell-voucher_no="{ row }">

@@ -9,7 +9,7 @@ import EmptyState from '@/components/app/EmptyState.vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
-import { Badge, Button, Card, CardContent, CardHeader, Input, Select, Skeleton, Textarea } from '@/components/ui'
+import { Badge, Button, Card, CardContent, CardHeader, ChoiceGroup, Input, Select, Skeleton, Textarea } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { toApiError, type ApiError } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth'
@@ -198,7 +198,7 @@ onBeforeRouteLeave(async () => {
           <CardContent class="grid gap-4">
             <template v-for="(row, index) in form.questions_montessori" :key="`m${index}`">
               <FormField v-if="index === 0" v-slot="f" :label="row.q">
-                <Select v-bind="f" :model-value="row.a || NONE" :options="yesNo" class="sm:w-48" :disabled="!canEdit" @update:model-value="(value) => (row.a = value === NONE ? '' : (value ?? ''))" />
+                <ChoiceGroup :block="false" v-bind="f" :model-value="row.a || NONE" :options="yesNo" :disabled="!canEdit" @update:model-value="(value) => (row.a = value === NONE ? '' : (value ?? ''))" />
               </FormField>
               <FormField v-else v-slot="f" :label="row.q" :error="errors[`questions_montessori.${index}.a`]">
                 <Input v-model="row.a" v-bind="f" />

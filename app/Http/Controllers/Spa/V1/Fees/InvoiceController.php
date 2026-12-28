@@ -30,6 +30,8 @@ class InvoiceController extends Controller
     #[OA\Parameter\Query(name: 'filter[guardian_id]', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'filter[student_id]', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'filter[status]', schema: new OA\Schema(type: 'string', enum: ['unpaid', 'paid', 'overdue']))]
+    #[OA\Parameter\Query(name: 'filter[from]', description: 'Issued on or after this day', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[to]', description: 'Issued on or before this day', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['id', '-id', 'due_date', '-due_date']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
@@ -63,6 +65,7 @@ class InvoiceController extends Controller
             'overdue' => $query->where('paid_amount', '<=', 0)->where('due_date', '<', now()->toDateString()),
             default => null,
         };
+        ListQuery::applyDates($query, $filters, 'invoice_master.date');
 
         $request->query->set('filter', []);
         $request->query->set('search', null);

@@ -72,3 +72,38 @@ export function toApiDate(value: Date | Dayjs | string | null | undefined): stri
   const date = dayjs(value)
   return date.isValid() ? date.format(API_DATE) : null
 }
+
+/**
+ * How people type a date into a date field: the school's format in figures, so "D MMM YYYY" is typed
+ * as DD/MM/YYYY and "MMM D, YYYY" (American) as MM/DD/YYYY.
+ */
+export function entryFormat(display: string = displayFormats.date): string {
+  if (/^(DD[/.-]MM[/.-]YYYY|MM\/DD\/YYYY|YYYY-MM-DD)$/.test(display)) return display
+  return display.startsWith('MMM') ? 'MM/DD/YYYY' : 'DD/MM/YYYY'
+}
+
+/**
+ * A typed date to YYYY-MM-DD, or null when it is not a whole, real date. Takes the entry format with
+ * or without leading zeros and with any of / - . or space between the parts, the school's display
+ * format ("9 Mar 2015"), and YYYY-MM-DD.
+ */
+export function parseTypedDate(text: string, display: string = displayFormats.date): string | null {
+  const value = text.trim().replace(/\s+/g, ' ')
+  if (!value) return null
+  const entry = entryFormat(display)
+  const order = entry.startsWith('YYYY') ? 'ymd' : entry.startsWith('MM') ? 'mdy' : 'dmy'
+  const parts = value.split(/[/.\- ]/)
+  if (parts.length === 3 && parts.every((part) => /^\d+$/.test(part))) {
+    const [a, b, c] = parts as [string, string, string]
+    const ymd = /^\d{4}$/.test(a) ? [a, b, c] : order === 'mdy' ? [c, a, b] : [c, b, a]
+    const [year, month, day] = ymd as [string, string, string]
+    if (!/^\d{4}$/.test(year)) return null
+    const iso = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+    return parseApiDate(iso) ? iso : null
+  }
+  for (const format of [display, 'D MMM YYYY', 'D MMMM YYYY', 'MMM D, YYYY', 'MMMM D, YYYY']) {
+    const date = dayjs(value, format, true)
+    if (date.isValid()) return date.format(API_DATE)
+  }
+  return null
+}
