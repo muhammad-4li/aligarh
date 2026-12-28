@@ -38,6 +38,9 @@ export interface Subject {
   teacher: IdName | null
   examinable: boolean
   mark_parts: MarkPart[]
+  /** Lists only, from the timetable. */
+  periods_per_week?: number
+  sections?: Array<{ section: IdName; teacher: IdName | null; periods: number }>
 }
 
 export interface AcademicSessionRow {

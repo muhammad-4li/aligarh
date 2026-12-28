@@ -28,4 +28,14 @@ class Subject
 
     #[OA\Schema\Items(ref: MarkPart::class)]
     public array $mark_parts;
+
+    #[OA\Schema(description: 'Lists only: periods a week on the timetable, all sections together')]
+    public int $periods_per_week;
+
+    #[OA\Schema(type: 'array', description: 'Lists only: who teaches it in each section, from the timetable', items: new OA\Schema(type: 'object', properties: [
+        new OA\Property(property: 'section', schema: new OA\Schema(ref: IdName::class)),
+        new OA\Property(property: 'teacher', schema: new OA\Schema(ref: IdName::class, nullable: true)),
+        new OA\Property(property: 'periods', schema: new OA\Schema(type: 'integer')),
+    ]))]
+    public array $sections;
 }

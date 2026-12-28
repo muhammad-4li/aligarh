@@ -9,6 +9,8 @@ import { useAuthStore } from '@/stores/auth'
 import * as api from '../api'
 import ClassesPage from '../pages/ClassesPage.vue'
 import GradesPage from '../pages/GradesPage.vue'
+import SubjectsPage from '../pages/SubjectsPage.vue'
+import { refreshClassOptions } from '@/lib/lookups/classes'
 
 async function setup(permissions: string[], isDeveloper = false) {
   setActivePinia(createPinia())
@@ -70,5 +72,36 @@ describe('Academic setup pages', () => {
     expect(useAuthStore().can(DEVELOPER)).toBe(false)
     await setup(['dashboard'], true)
     expect(useAuthStore().can(DEVELOPER)).toBe(true)
+  })
+
+  it('shows each subject with its marks, sections, teachers and periods, ready to print', async () => {
+    setActivePinia(createPinia())
+    useAuthStore().me = {
+      user: { id: 1, name: 'admin', email: 'a@b.c', type: 'employee', is_developer: false },
+      school: { id: 'demo', name: 'Demo School', title: null, logo_url: null },
+      academic_session: { id: 1, title: '2025-2026', start: '2025-04-01', end: '2026-03-31' }, academic_sessions: [], permissions: ['manage-subjects.index', 'routines.index'],
+    } as never
+    vi.spyOn(http, 'get').mockResolvedValue({ data: { data: [{ id: 2, name: 'Class 2', gr_prefix: 'C2', sections: [] }] } } as never)
+    await refreshClassOptions()
+    vi.spyOn(api, 'listSubjects').mockResolvedValue([
+      { id: 5, class_id: 2, name: 'Science', book: 'Science 2', teacher: { id: 1, name: 'Ms Ayesha' }, examinable: true,
+        mark_parts: [{ name: 'Theory', marks: 75 }, { name: 'Practical', marks: 25 }], periods_per_week: 6,
+        sections: [{ section: { id: 3, name: 'A' }, teacher: { id: 1, name: 'Ms Ayesha' }, periods: 6 }] },
+      { id: 6, class_id: 2, name: 'Art', book: 'None', teacher: null, examinable: false, mark_parts: [], periods_per_week: 0, sections: [] },
+    ])
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<p />' } }, { path: '/timetable', name: 'timetable', component: { template: '<p />' } }] })
+    await router.push('/?class=2')
+    const wrapper = mount(SubjectsPage, { global: { plugins: [router, createHead()] } })
+    await flushPromises()
+
+    const text = wrapper.text()
+    expect(text).toContain('Theory 75 + Practical 25')
+    expect(text).toContain('A · Ms Ayesha')
+    expect(text).toContain('Not on the timetable')
+    expect(text).toContain('1 subject has no subject teacher yet.')
+    expect(wrapper.find('header').text()).toContain('SubjectsClass 2Session 2025-2026')
+    expect(wrapper.find('a[href="/timetable?class=2"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Print')
+    wrapper.unmount()
   })
 })

@@ -9,6 +9,7 @@ use App\OpenApi\Spa\SubjectResponse;
 use App\OpenApi\Spa\SubjectsResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use OpenApi\Spec as OA;
 
@@ -26,8 +27,12 @@ class SubjectController extends Controller
             ->when($request->integer('filter.class_id'), fn ($query, $classId) => $query->where('class_id', $classId))
             ->orderBy('class_id')->orderBy('name')
             ->get();
+        $teaching = $this->teaching($subjects->pluck('id')->all());
 
-        return response()->json(['data' => $subjects->map(fn ($subject) => $this->toApi($subject))]);
+        return response()->json(['data' => $subjects->map(fn ($subject) => $this->toApi($subject) + [
+            'periods_per_week' => (int) collect($teaching[$subject->id] ?? [])->sum('periods'),
+            'sections' => array_values($teaching[$subject->id] ?? []),
+        ])]);
     }
 
     #[OA\Operation\Post(path: '/subjects', operationId: 'addSubject', summary: 'Add a subject to a class', tags: ['Academics'])]
@@ -85,6 +90,34 @@ class SubjectController extends Controller
             'examinable' => $data['examinable'] ? 1 : 0,
             'default_attributes' => $parts ? array_map(fn ($part) => ['name' => $part['name'], 'marks' => (int) $part['marks']], $parts) : null,
         ];
+    }
+
+    /**
+     * Who teaches each subject in each section, and how many periods a week, from the timetable.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, list<array{section: array{id: int, name: string}, teacher: ?array{id: int, name: string}, periods: int}>>
+     */
+    private function teaching(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return DB::table('routines')
+            ->join('sections', 'sections.id', '=', 'routines.section_id')
+            ->leftJoin('teachers', 'teachers.id', '=', 'routines.teacher_id')
+            ->whereIn('routines.subject_id', $ids)
+            ->groupBy('routines.subject_id', 'routines.section_id', 'sections.name', 'routines.teacher_id', 'teachers.name')
+            ->orderBy('sections.name')
+            ->get(['routines.subject_id', 'routines.section_id', 'sections.name as section', 'routines.teacher_id', 'teachers.name as teacher', DB::raw('COUNT(*) as periods')])
+            ->groupBy('subject_id')
+            ->map(fn ($rows) => $rows->map(fn ($row) => [
+                'section' => ['id' => (int) $row->section_id, 'name' => (string) $row->section],
+                'teacher' => $row->teacher !== null ? ['id' => (int) $row->teacher_id, 'name' => (string) $row->teacher] : null,
+                'periods' => (int) $row->periods,
+            ])->values()->all())
+            ->all();
     }
 
     private function toApi(Subject $subject): array

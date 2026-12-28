@@ -50,6 +50,10 @@ class MeResource extends JsonResource
                 'name' => $general['name'] ?? null,
                 'title' => $general['title'] ?? null,
                 'logo_url' => ! empty($general['logo']) ? url('system-setting/logo') : null,
+                // For the letterhead on printed pages.
+                'address' => ($general['address'] ?? null) ?: null,
+                'phone' => ($general['contact_no'] ?? null) ?: null,
+                'email' => ($general['contact_email'] ?? null) ?: null,
                 ...DateFormats::current(),
             ],
             'academic_session' => $this->sessionPayload($sessions->firstWhere('id', (int) $this->academic_session)),

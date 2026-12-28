@@ -81,6 +81,17 @@ class AcademicsApiTest extends TenantTestCase
 
         $this->actingAs($user)->postJson($this->tenantUrl('spa-api/v1/subjects'), ['class_id' => $class1, 'name' => 'Science', 'book' => 'x', 'examinable' => true])
             ->assertStatus(422)->assertJsonValidationErrors('name');
+
+        // From the timetable: the demo has one Monday period of the class's first subject.
+        $period = DB::table('routines')->first();
+        $subjects = collect($this->actingAs($user)->getJson($this->tenantUrl("spa-api/v1/subjects?filter[class_id]={$period->class_id}"))->json('data'))->keyBy('id');
+        $this->assertSame(1, $subjects[$period->subject_id]['periods_per_week']);
+        $this->assertSame([[
+            'section' => ['id' => (int) $period->section_id, 'name' => DB::table('sections')->where('id', $period->section_id)->value('name')],
+            'teacher' => ['id' => (int) $period->teacher_id, 'name' => DB::table('teachers')->where('id', $period->teacher_id)->value('name')],
+            'periods' => 1,
+        ]], $subjects[$period->subject_id]['sections']);
+        $this->assertSame(0, $subjects[$id]['periods_per_week']);
     }
 
     public function test_academic_sessions_are_for_developers_only(): void
