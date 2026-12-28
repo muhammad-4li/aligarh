@@ -80,7 +80,7 @@ Font: Inter (400/500/600/700). Radius 10 px on cards, 8 px on inputs and buttons
 - **Finance:** Fees, Expenses, Vouchers, Vendors, Items
 - **Communication:** Notice board, SMS / messages, Notifications
 - **Library:** Books
-- **Reports:** Fee collection, Exam reports, Seats
+- **Reports:** Fee collection, Exam reports, Performance, Seats
 - **Administration:** Users, Roles, Academic sessions, Fee scenario, Exam grades, System settings
 
 Items the user has no permission for, or modules switched off for the school, are hidden.

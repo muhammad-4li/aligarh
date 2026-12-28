@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Each key mirrors a config file (e.g. "feeses" ↔ config/feeses.php): the file holds the
  * defaults, the table holds the school's own values, and apply() puts them into config()
- * when the school is loaded, so existing code that reads config('feeses...') keeps working.
+ * when the school is loaded, so existing code that reads config('feeses...') keeps working. Other
+ * settings (e.g. "performance") are read by their own class and leave config() alone.
  */
 class TenantSettings
 {
@@ -31,7 +32,9 @@ class TenantSettings
             ['value' => json_encode($value), 'updated_at' => now(), 'created_at' => now()]
         );
 
-        config([$key => $value]);
+        if (in_array($key, self::KEYS, true)) {
+            config([$key => $value]);
+        }
     }
 
     /** Load the school's values over the config defaults (called when a school is loaded). */

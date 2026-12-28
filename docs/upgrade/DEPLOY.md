@@ -269,7 +269,7 @@ php artisan optimize:clear
 
 ```bash
 php artisan tenants:migrate --force              # quizzes get a subject; new table student_reviews
-php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # adds student-reviews.make
+php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # adds student-reviews.make, student-performance.index
 php artisan tenants:run permission:cache-reset
 npm ci && npm run build
 ```
@@ -277,3 +277,6 @@ npm ci && npm run build
 - Migrate before people use the new build: adding a quiz writes the new `subject_id` column.
 - **Rate Students Monthly** (`student-reviews.make`) goes to the Developer role only. Give it to teachers under
   Roles. If a school limits its modules, tick it first under System settings, Modules.
+- **View Student Performance Reports** (`student-performance.index`) opens Reports, Performance and the button on a
+  student's profile. It shows every class, so give it to heads and coordinators first. Same steps as above.
+- Weights and limits: System settings, Performance. The defaults are in `config/performance.php`; nothing has to be set.

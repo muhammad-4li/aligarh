@@ -13,7 +13,14 @@
 
 @source '../**/*.{vue,ts}';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* On screen only: paper is always light, whatever theme the person uses. */
+@custom-variant dark {
+  @media screen {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -89,37 +96,39 @@
   --sidebar-border: rgb(255 255 255 / 0.08);
 }
 
-.dark {
-  --background: #071b31;
-  --foreground: #e2e8f0;
-  --card: #0a223b;
-  --card-foreground: #e2e8f0;
-  --popover: #0a223b;
-  --popover-foreground: #e2e8f0;
-  --brand: #031120;
-  --primary: #4c8bd0;
-  --primary-hover: #6aa0dc;
-  --primary-foreground: #041628;
-  --secondary: #11304f;
-  --secondary-foreground: #e2e8f0;
-  --muted: #0e2a47;
-  --muted-foreground: #94a3b8;
-  --border: #173a5e;
-  --input: #1f4770;
-  --ring: #38bdf8;
-  --success: #34d399;
-  --success-foreground: #041628;
-  --success-soft: rgb(5 150 105 / 0.15);
-  --warning: #fbbf24;
-  --warning-foreground: #041628;
-  --info: #38bdf8;
-  --info-foreground: #041628;
-  --warning-soft: rgb(217 119 6 / 0.15);
-  --danger: #fb7185;
-  --danger-foreground: #041628;
-  --danger-soft: rgb(225 29 72 / 0.15);
-  --info-soft: rgb(2 132 199 / 0.15);
-  --sidebar: #031120;
+@media screen {
+  .dark {
+    --background: #071b31;
+    --foreground: #e2e8f0;
+    --card: #0a223b;
+    --card-foreground: #e2e8f0;
+    --popover: #0a223b;
+    --popover-foreground: #e2e8f0;
+    --brand: #031120;
+    --primary: #4c8bd0;
+    --primary-hover: #6aa0dc;
+    --primary-foreground: #041628;
+    --secondary: #11304f;
+    --secondary-foreground: #e2e8f0;
+    --muted: #0e2a47;
+    --muted-foreground: #94a3b8;
+    --border: #173a5e;
+    --input: #1f4770;
+    --ring: #38bdf8;
+    --success: #34d399;
+    --success-foreground: #041628;
+    --success-soft: rgb(5 150 105 / 0.15);
+    --warning: #fbbf24;
+    --warning-foreground: #041628;
+    --info: #38bdf8;
+    --info-foreground: #041628;
+    --warning-soft: rgb(217 119 6 / 0.15);
+    --danger: #fb7185;
+    --danger-foreground: #041628;
+    --danger-soft: rgb(225 29 72 / 0.15);
+    --info-soft: rgb(2 132 199 / 0.15);
+    --sidebar: #031120;
+  }
 }
 
 @theme inline {
@@ -219,7 +228,8 @@
     size: A4 landscape;
     margin: 10mm;
   }
-  .print-landscape {
+  /* On the body, not the block itself: what follows a block with its own page would start a blank page. */
+  body:has(.print-landscape) {
     page: landscape;
   }
 
@@ -289,6 +299,10 @@
   background: color-mix(in oklab, var(--muted) 45%, transparent);
 }
 @media print {
+  /* A scrolling frame would cut off the table's right border. */
+  :has(> .print-table) {
+    overflow: visible !important;
+  }
   .print-table {
     font-size: 9.5pt;
   }

@@ -4,7 +4,7 @@ import {
   CalendarOff, CalendarRange, ChartColumn, ClipboardList, HandCoins, LayoutDashboard, LayoutGrid,
   LibraryBig, ListChecks, Megaphone, MessageSquare, Package, Presentation, ReceiptText, School,
   Settings, ShieldCheck, SlidersHorizontal, Star, Store, UserCheck, UserCog, UserPlus, Users, Wallet,
-  GraduationCap, Armchair, History,
+  GraduationCap, Armchair, History, TrendingUp,
 } from '@lucide/vue'
 import type { Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
@@ -96,6 +96,7 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Fee reports', icon: ChartColumn, permission: 'fee-collection-reports.index', to: { name: 'fee-reports' } },
       { label: 'Exam reports', icon: ChartColumn, permission: 'exam-reports.index', to: { name: 'exam-reports' } },
+      { label: 'Performance', icon: TrendingUp, permission: 'student-performance.index', to: { name: 'performance' } },
       { label: 'Seats', icon: Armchair, permission: 'seatsreport', to: { name: 'seats' } },
     ],
   },

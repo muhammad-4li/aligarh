@@ -17,6 +17,7 @@ import DisplaySettingsForm from '../components/settings/DisplaySettingsForm.vue'
 import GeneralSettingsForm from '../components/settings/GeneralSettingsForm.vue'
 import IntegrationsForm from '../components/settings/IntegrationsForm.vue'
 import ModulesForm from '../components/settings/ModulesForm.vue'
+import PerformanceForm from '../components/settings/PerformanceForm.vue'
 import type { SchoolSettings } from '../types'
 
 /** The school's own settings, one tab each: details, connections, alerts, modules and the app's bills. */
@@ -33,6 +34,7 @@ const tabs = computed(() => [
   { value: 'connections', label: 'Connections' },
   ...(auth.can('system-setting.notification.settings') ? [{ value: 'alerts', label: 'Alerts' }] : []),
   ...(auth.can('system-setting.module.permissions') ? [{ value: 'modules', label: 'Modules' }] : []),
+  { value: 'performance', label: 'Performance' },
   { value: 'plan', label: 'Plan and bills' },
 ])
 const tab = computed({
@@ -99,6 +101,9 @@ const month = (value: string) => formatDate(`${value}-01`, 'MMMM YYYY')
       </template>
       <template #modules>
         <ModulesForm @dirty="dirty.modules = $event" />
+      </template>
+      <template #performance>
+        <PerformanceForm :can-save="canSave" @dirty="dirty.performance = $event" />
       </template>
       <template #plan>
         <div class="grid gap-4 lg:grid-cols-[20rem_1fr]">

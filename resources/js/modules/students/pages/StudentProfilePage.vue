@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Award, IdCard, LogOut, MessagesSquare, Pencil, Phone, Plus, Printer, RefreshCw, TriangleAlert, UserRound,
+  Award, IdCard, LogOut, MessagesSquare, Pencil, Phone, Plus, Printer, RefreshCw, TrendingUp, TriangleAlert, UserRound,
 } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
@@ -123,6 +123,7 @@ function onLeft(updated: StudentProfile): void {
             </div>
             <div class="flex flex-wrap gap-2">
               <Button v-if="auth.can('students.edit')" as-child variant="outline" size="sm"><RouterLink :to="{ name: 'student-edit', params: { id: student.id } }"><Pencil aria-hidden="true" />Edit</RouterLink></Button>
+              <Button v-if="auth.can('student-performance.index')" as-child variant="outline" size="sm"><RouterLink :to="{ name: 'performance-student', params: { id: student.id } }"><TrendingUp aria-hidden="true" />Performance</RouterLink></Button>
               <Button v-if="auth.can('students.card')" as-child variant="outline" size="sm"><RouterLink :to="{ name: 'student-id-card', params: { id: student.id } }"><IdCard aria-hidden="true" />ID card</RouterLink></Button>
               <Button variant="outline" size="sm" @click="printForm"><Printer aria-hidden="true" />Admission form</Button>
               <Button v-if="student.active && auth.can('students.leave')" variant="outline" size="sm" class="text-danger" @click="leaveOpen = true"><LogOut aria-hidden="true" />Left school</Button>

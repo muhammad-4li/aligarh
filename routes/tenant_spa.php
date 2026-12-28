@@ -18,6 +18,8 @@ use App\Http\Controllers\Spa\V1\Finance\ItemController;
 use App\Http\Controllers\Spa\V1\Finance\VendorController;
 use App\Http\Controllers\Spa\V1\Finance\VoucherController;
 use App\Http\Controllers\Spa\V1\Library\BookController;
+use App\Http\Controllers\Spa\V1\Performance\PerformanceSettingsController;
+use App\Http\Controllers\Spa\V1\Performance\StudentReportController;
 use App\Http\Controllers\Spa\V1\Performance\StudentReviewController;
 use App\Http\Controllers\Spa\V1\Reports\SeatsController;
 use App\Http\Controllers\Spa\V1\Students\PromotionController;
@@ -322,6 +324,16 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::put('student-reviews', [StudentReviewController::class, 'update'])
             ->middleware('permission.route:student-reviews.make')->name('student-reviews.update');
 
+        // Performance reports (D38)
+        Route::middleware('permission.route:student-performance.index')->group(function () {
+            Route::get('performance/students/{id}', [StudentReportController::class, 'student'])->whereNumber('id')->name('performance.student');
+            Route::get('performance/classes/{id}', [StudentReportController::class, 'classOverview'])->whereNumber('id')->name('performance.class');
+            Route::get('performance/classes/{id}/students', [StudentReportController::class, 'classStudents'])->whereNumber('id')->name('performance.class.students');
+            Route::get('performance/classes/{id}/subjects/{subject}', [StudentReportController::class, 'subject'])->whereNumber(['id', 'subject'])->name('performance.subject');
+            Route::get('performance/attention', [StudentReportController::class, 'attention'])->name('performance.attention');
+            Route::get('performance/attendance', [StudentReportController::class, 'attendance'])->name('performance.attendance');
+        });
+
         // Fees (6.9). Same permissions as the classic screens.
         Route::get('invoices', [InvoiceController::class, 'index'])
             ->middleware('permission.route:fee.index')->name('invoices.index');
@@ -407,6 +419,8 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         Route::delete('settings/logo', [SettingsController::class, 'removeLogo'])->middleware('permission.route:system-setting.update')->name('settings.logo.remove');
         Route::put('settings/integrations', [SettingsController::class, 'integrations'])->middleware('permission.route:system-setting.update')->name('settings.integrations');
         Route::put('settings/notifications', [SettingsController::class, 'notifications'])->middleware('permission.route:system-setting.notification.settings')->name('settings.notifications');
+        Route::get('settings/performance', [PerformanceSettingsController::class, 'show'])->middleware('permission.route:system-setting.index')->name('settings.performance');
+        Route::put('settings/performance', [PerformanceSettingsController::class, 'update'])->middleware('permission.route:system-setting.update')->name('settings.performance.update');
         Route::get('settings/modules', [SettingsController::class, 'moduleSettings'])->middleware('permission.route:system-setting.module.permissions')->name('settings.modules');
         Route::put('settings/modules', [SettingsController::class, 'updateModules'])->middleware('permission.route:system-setting.module.permissions')->name('settings.modules.update');
     });

@@ -90,7 +90,7 @@ describe('System settings', () => {
     const name = wrapper.findAll('input').find((input) => (input.element as HTMLInputElement).value === 'Demo School')!
     await name.setValue('Aligarh Grammar School')
     const tabs = wrapper.findAll('[role="tab"]')
-    expect(tabs.map((tab) => tab.text())).toEqual(['School', 'Dates and times', 'Connections', 'Plan and bills'])
+    expect(tabs.map((tab) => tab.text())).toEqual(['School', 'Dates and times', 'Connections', 'Performance', 'Plan and bills'])
     await tabs[1]!.trigger('mousedown', { button: 0 })
     await flushPromises()
     expect(confirmState.open).toBe(true)
@@ -101,7 +101,7 @@ describe('System settings', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Aligarh Grammar School', bank_account_no: '0101', show_bank_copy: true }))
-    await wrapper.findAll('[role="tab"]')[3]!.trigger('mousedown', { button: 0 })
+    await wrapper.findAll('[role="tab"]')[4]!.trigger('mousedown', { button: 0 })
     await flushPromises()
     expect(confirmState.open).toBe(false)
     expect(router.currentRoute.value.query.tab).toBe('plan')
