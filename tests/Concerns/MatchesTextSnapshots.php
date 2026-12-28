@@ -5,7 +5,7 @@ namespace Tests\Concerns;
 /**
  * Compare the visible text of a rendered page with a stored snapshot.
  *
- * Used for characterization tests of printables (invoices, challans, result sheets):
+ * Used for characterization tests of printables (invoices, fee vouchers, result sheets):
  * the framework upgrade must not change the numbers or words a school prints.
  * Markup is ignored on purpose, because the HTML around the text will change.
  *

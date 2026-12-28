@@ -59,7 +59,7 @@ const reports: Report[] = [
     url: () => printLinks.report('receipts', { start: choice.receiptsStart, end: choice.receiptsEnd, student_id: choice.receiptsStudent }),
   },
   {
-    key: 'daily', title: 'Daily collection', description: 'Money received each day between two dates, by fee and by cash or bank challan.',
+    key: 'daily', title: 'Daily collection', description: 'Money received each day between two dates, by fee and by cash or bank.',
     permission: 'fee-collection-reports.daily.fee.collection',
     missing: () => (!choice.dailyStart || !choice.dailyEnd ? 'Choose both days.' : choice.dailyEnd < choice.dailyStart ? 'The last day is before the first.' : null),
     url: () => printLinks.report('daily', { start: choice.dailyStart ?? undefined, end: choice.dailyEnd ?? undefined }),

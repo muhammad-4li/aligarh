@@ -70,9 +70,9 @@ describe('MoneyInput', () => {
 
 describe('ChoiceGroup', () => {
   it('shows every choice and picks one with a click', async () => {
-    const wrapper = mount(ChoiceGroup, { props: { modelValue: 'Cash', options: [{ value: 'Cash', label: 'Cash' }, { value: 'Chalan', label: 'Bank challan' }] } })
+    const wrapper = mount(ChoiceGroup, { props: { modelValue: 'Cash', options: [{ value: 'Cash', label: 'Cash' }, { value: 'Chalan', label: 'Bank' }] } })
     const items = wrapper.findAll('[role="radio"]')
-    expect(items.map((item) => item.text())).toEqual(['Cash', 'Bank challan'])
+    expect(items.map((item) => item.text())).toEqual(['Cash', 'Bank'])
     expect(items[0]!.attributes('aria-checked')).toBe('true')
     await items[1]!.trigger('click')
     expect(wrapper.emitted('update:modelValue')).toEqual([['Chalan']])

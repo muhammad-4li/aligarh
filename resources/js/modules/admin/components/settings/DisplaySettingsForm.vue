@@ -64,7 +64,7 @@ async function save(): Promise<void> {
         Today reads as <span class="font-semibold tabular-nums">{{ preview }}</span>
       </p>
       <p class="text-xs text-muted-foreground">
-        Date boxes you type into follow the browser's own settings. Printed challans and reports keep their usual layout.
+        Date boxes you type into follow the browser's own settings. Printed fee vouchers and reports keep their usual layout.
       </p>
       <div v-if="canSave" class="flex justify-end">
         <Button :loading="saving" :disabled="!dirty" @click="save"><Save aria-hidden="true" />Save formats</Button>

@@ -289,7 +289,7 @@ return [
     'system_title' => 'System Title',
     'student_capacity' => 'Student Capacity',
     'available_sms' => 'Available SMS',
-    'next_chalan_no' => 'Next Chalan No',
+    'next_chalan_no' => 'Next Fee Voucher No',
     
     // SMTP Settings
     'smtp_host' => 'SMTP Host',

@@ -66,7 +66,7 @@ async function undo(): Promise<void> {
     <PageHeader :title="`Invoice #${id}`" :description="invoice?.student ? `${invoice.student.name}${invoice.student.class ? ` · ${invoice.student.class.name}` : ''}` : undefined">
       <template #breadcrumbs><Breadcrumbs :items="[{ label: 'Fees', to: { name: 'fees' } }, { label: `#${id}` }]" /></template>
       <template v-if="invoice" #actions>
-        <Button v-if="auth.can('fee.chalan.print')" as-child variant="outline"><a :href="printLinks.challan(invoice.id)" target="_blank" rel="noopener"><Printer aria-hidden="true" />Challan</a></Button>
+        <Button v-if="auth.can('fee.chalan.print')" as-child variant="outline"><a :href="printLinks.challan(invoice.id)" target="_blank" rel="noopener"><Printer aria-hidden="true" />Fee Voucher</a></Button>
         <Button v-if="paid && auth.can('fee.invoice.print')" as-child variant="outline"><a :href="printLinks.receipt(invoice.id)" target="_blank" rel="noopener"><ReceiptText aria-hidden="true" />Receipt</a></Button>
         <Button v-if="auth.can('fee.edit.invoice.post')" as-child variant="outline"><RouterLink :to="{ name: 'invoice-edit', params: { id: invoice.id } }"><Pencil aria-hidden="true" />Edit</RouterLink></Button>
         <Button v-if="!paid && auth.can('fee.collect.store')" @click="payOpen = true"><Banknote aria-hidden="true" />Record payment</Button>
@@ -119,7 +119,7 @@ async function undo(): Promise<void> {
           <div class="flex items-center justify-between"><span class="text-muted-foreground">Issued</span><span>{{ formatDate(invoice.issued_on) }}</span></div>
           <template v-if="paid">
             <div class="flex items-center justify-between"><span class="text-muted-foreground">Paid</span><span class="font-medium tabular-nums">{{ formatMoney(invoice.paid) }}</span></div>
-            <div class="flex items-center justify-between"><span class="text-muted-foreground">On</span><span>{{ formatDate(invoice.paid_on) }}{{ invoice.method ? ` · ${invoice.method === 'Chalan' ? 'Bank challan' : 'Cash'}` : '' }}</span></div>
+            <div class="flex items-center justify-between"><span class="text-muted-foreground">On</span><span>{{ formatDate(invoice.paid_on) }}{{ invoice.method ? ` · ${invoice.method === 'Chalan' ? 'Bank' : 'Cash'}` : '' }}</span></div>
             <Button v-if="invoice.can_remove_payment && auth.can('fee.edit.invoice.post')" variant="ghost" size="sm" class="justify-self-start text-danger" @click="undo"><RotateCcw aria-hidden="true" />Remove payment</Button>
           </template>
           <p v-else class="text-muted-foreground">Not paid yet.</p>

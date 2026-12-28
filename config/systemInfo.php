@@ -15,7 +15,7 @@ return [
 		'chalan_term_and_Condition' 	=> '1. All Types of Fees are non refundable.
 											2. Late fee of 150 will be charged after 15th of every month irrespective of holidays.
 											3. Receipt will only be valid when it bears the bank stamp and signature of the designated bank officer.
-											4. Fee Challan will not be valid for payment after 25th of each month.
+											4. Fee Voucher will not be valid for payment after 25th of each month.
 											5. If the voucher is lost by the parent or student, Rs 70/- will be charged for duplicate receipt.
 											Only cash will be acceptable',
 		'show_chalan_terms' => true,

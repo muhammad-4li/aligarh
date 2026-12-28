@@ -164,7 +164,7 @@ What each one is for:
 | chart.js + vue-chartjs | Dashboard and report charts. |
 | dayjs | Dates (with `customParseFormat` for `d/m/Y`). |
 | big.js | Fee and money maths without float errors. |
-| jsbarcode, qrcode.vue, html-to-image | ID cards, fee challans, export of a card or chart as an image. |
+| jsbarcode, qrcode.vue, html-to-image | ID cards, fee vouchers, export of a card or chart as an image. |
 | js-file-download | Saving PDF/Excel blobs. |
 | lodash-es | Small utilities, tree-shaken. |
 | vitest + @vue/test-utils + jsdom | Unit and component tests. |

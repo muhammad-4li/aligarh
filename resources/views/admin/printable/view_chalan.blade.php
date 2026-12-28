@@ -1,5 +1,5 @@
 @extends('admin.layouts.printable')
-@section('title', 'Student Challan | ')
+@section('title', 'Student Fee Voucher | ')
 
 @section('head')
 

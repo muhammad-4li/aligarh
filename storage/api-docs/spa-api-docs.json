@@ -8789,7 +8789,7 @@
             },
             "GeneralSettings": {
                 "type": "object",
-                "description": "The school's details as printed on challans, reports and the sign-in page.",
+                "description": "The school's details as printed on fee vouchers, reports and the sign-in page.",
                 "properties": {
                     "name": {
                         "type": "string"

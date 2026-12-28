@@ -127,7 +127,7 @@ function placement(child: Guardian['children'][number]): string {
 
           <InvoicesCard v-if="auth.can('fee.index')" :load="() => listGuardianInvoices(guardian!.id)" show-student>
             <template v-if="auth.can('fee.group.chalan.print') && studying.length > 1" #actions>
-              <Button as="a" :href="printLinks.familyChallan(guardian.id)" target="_blank" rel="noopener" variant="outline" size="sm"><Printer aria-hidden="true" />Family challan</Button>
+              <Button as="a" :href="printLinks.familyChallan(guardian.id)" target="_blank" rel="noopener" variant="outline" size="sm"><Printer aria-hidden="true" />Family Fee Voucher</Button>
             </template>
           </InvoicesCard>
         </div>

@@ -110,7 +110,7 @@
                                         <th colspan="3">Payment Type: {{ $invoice->payment_type }}</th>
                                     </tr>
                                     <tr>
-                                        <th colspan="3">Chalan No: {{ $invoice->chalan_no }}</th>
+                                        <th colspan="3">Fee Voucher No: {{ $invoice->chalan_no }}</th>
                                     </tr>
     						</tbody>
     					</table>

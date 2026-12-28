@@ -47,7 +47,7 @@ class FeePrintController extends Controller
         return $this->wrap(fn () => app(FeesController::class)->BulkPrintInvoice($legacy), 'No invoices match.');
     }
 
-    /** One challan for all the children of a family who have an invoice to pay. */
+    /** One fee voucher for all the children of a family who have an invoice to pay. */
     public function familyChalan(Request $request, int $guardian): Response
     {
         return $this->wrap(fn () => app(FeesController::class)->GetGroupInvoice($request, $guardian), 'None of this family\'s children has an invoice to pay.');

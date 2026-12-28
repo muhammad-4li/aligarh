@@ -234,9 +234,9 @@ return [
         'employee.image',           // Return employee image
 
         // Report/Print Endpoints (PDF)
-        // 'fee.chalan.print',         // Print chalan PDF
+        // 'fee.chalan.print',         // Print fee voucher PDF
         // 'fee.invoice.print',        // Print invoice PDF
-        // 'fee.group.chalan.print',   // Print group chalan PDF
+        // 'fee.group.chalan.print',   // Print group fee voucher PDF
         // 'fee.bulk.print.invoice',   // Print bulk invoices PDF
         // 'students.card',            // Print student ID card
         
@@ -772,8 +772,8 @@ return [
             ],
             'fee.get.student.fee' => 'Get Student Fee',
             'fee.update' => 'Student Fee Update',
-            'fee.chalan.print' => 'Chalan Print',
-            'fee.group.chalan.print' => 'Group Chalan Print',
+            'fee.chalan.print' => 'Fee Voucher Print',
+            'fee.group.chalan.print' => 'Group Fee Voucher Print',
             'fee.invoice.print' => 'Invoice Print',
             'fee.bulk.print.invoice' => 'Bulk Print Invoice',
             'fee.bulk.create.invoice' => 'Bulk Create Invoice',

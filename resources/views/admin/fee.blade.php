@@ -487,7 +487,7 @@
 												<label class="col-md-2 control-label"> Payment Mode </label>
 												<div class="col-md-6">
 													<div class="i-checks"><label> <input type="radio" checked value="Cash" name="payment_type" required> <i></i>Cash</label></div>
-													<div class="i-checks"><label> <input type="radio" value="Chalan" name="payment_type"  required> <i></i>Chalan</label></div>
+													<div class="i-checks"><label> <input type="radio" value="Chalan" name="payment_type"  required> <i></i>Bank</label></div>
 												</div>
 											</div>
 

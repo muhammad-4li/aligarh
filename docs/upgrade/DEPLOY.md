@@ -96,7 +96,7 @@ docker compose exec web php artisan up
 - Open `https://<school domain>/`: it now opens the new interface (`/app`) and its sign-in page.
   Go through the new screens; the menu has the same items. The classic screens still open by their own
   addresses, for example `/dashboard` or `/students`, if you want to compare.
-- Print one fee challan and one result card.
+- Print one fee voucher and one result card.
 - Under Roles, give **Log in as another user** to the roles that should have it (only Developer has it at
   first). If the school limits its modules, tick it first under System settings, Modules.
 - `docker compose exec web php artisan about` shows Laravel 13.x and PHP 8.4.x.

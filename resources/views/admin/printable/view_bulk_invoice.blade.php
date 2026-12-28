@@ -1,5 +1,5 @@
 @extends('admin.layouts.printable')
-@section('title', 'Bulk Challan | ')
+@section('title', 'Bulk Fee Voucher | ')
 
 @section('head')
     <style>

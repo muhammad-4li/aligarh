@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * One fee invoice of a student. `total` is after discount and without arrears;
- * `net` includes arrears carried from earlier invoices (what the challan asks for).
+ * `net` includes arrears carried from earlier invoices (what the fee voucher asks for).
  *
  * @mixin \App\Model\InvoiceMaster
  */

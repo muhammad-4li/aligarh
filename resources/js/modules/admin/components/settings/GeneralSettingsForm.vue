@@ -115,7 +115,7 @@ async function dropLogo(): Promise<void> {
       </Card>
 
       <Card>
-        <CardHeader title="Bank" description="Printed on fee challans so parents know where to pay." />
+        <CardHeader title="Bank" description="Printed on fee vouchers so parents know where to pay." />
         <CardContent>
           <fieldset class="grid gap-4 sm:grid-cols-2" :disabled="!canSave">
             <FormField v-slot="f" label="Bank name" required :error="errors.bank_name"><Input v-bind="f" v-model="form.bank_name" maxlength="255" placeholder="e.g. Meezan Bank" /></FormField>
@@ -129,10 +129,10 @@ async function dropLogo(): Promise<void> {
         <CardHeader title="Print-outs" />
         <CardContent>
           <fieldset class="grid gap-4" :disabled="!canSave">
-            <label class="flex items-center gap-3 text-sm"><Switch v-model="form.show_bank_copy" aria-label="Print a bank copy on challans" />Print a bank copy on each challan</label>
-            <label class="flex items-center gap-3 text-sm"><Switch v-model="form.show_chalan_barcode" aria-label="Print a barcode on challans" />Print a barcode on each challan</label>
-            <label class="flex items-center gap-3 text-sm"><Switch v-model="form.show_chalan_terms" aria-label="Print terms on challans" />Print the terms below on each challan</label>
-            <FormField v-if="form.show_chalan_terms" v-slot="f" label="Challan terms" :error="errors.chalan_term_and_Condition">
+            <label class="flex items-center gap-3 text-sm"><Switch v-model="form.show_bank_copy" aria-label="Print a bank copy on fee vouchers" />Print a bank copy on each fee voucher</label>
+            <label class="flex items-center gap-3 text-sm"><Switch v-model="form.show_chalan_barcode" aria-label="Print a barcode on fee vouchers" />Print a barcode on each fee voucher</label>
+            <label class="flex items-center gap-3 text-sm"><Switch v-model="form.show_chalan_terms" aria-label="Print terms on fee vouchers" />Print the terms below on each fee voucher</label>
+            <FormField v-if="form.show_chalan_terms" v-slot="f" label="Fee Voucher terms" :error="errors.chalan_term_and_Condition">
               <Textarea v-bind="f" v-model="form.chalan_term_and_Condition" rows="3" maxlength="1000" placeholder="e.g. A late fee applies after the 10th of the month." />
             </FormField>
             <div class="max-w-xs">

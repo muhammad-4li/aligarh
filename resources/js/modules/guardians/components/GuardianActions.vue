@@ -26,7 +26,7 @@ const g = props.guardian
       <RouterLink :to="{ name: 'fees', query: { 'filter.guardian_id': String(g.id) } }"><ReceiptText aria-hidden="true" />Fee invoices</RouterLink>
     </DropdownMenuItem>
     <DropdownMenuItem v-if="auth.can('fee.group.chalan.print') && g.children_studying > 0" as-child>
-      <a :href="printLinks.familyChallan(g.id)" target="_blank" rel="noopener"><Printer aria-hidden="true" />Family challan</a>
+      <a :href="printLinks.familyChallan(g.id)" target="_blank" rel="noopener"><Printer aria-hidden="true" />Family Fee Voucher</a>
     </DropdownMenuItem>
   </DropdownMenu>
 </template>

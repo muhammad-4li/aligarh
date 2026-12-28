@@ -322,7 +322,7 @@
                                                             </li>
                                                             <li>
                                                                 <a href="#fee-challan" data-toggle="tab">
-                                                                    <i class="fa fa-money"></i> Fee Challan
+                                                                    <i class="fa fa-money"></i> Fee Voucher
                                                                 </a>
                                                             </li>
                                                         </ul>
@@ -453,7 +453,7 @@
 
                                                                     {{-- <div class="form-group">
                                                                         <label class="col-md-2 control-label">Next
-                                                                            Chalan No</label>
+                                                                            Fee Voucher No</label>
                                                                         <div class="col-md-6">
                                                                             <input type="text"
                                                                                 value="{{ $system_info['general']['next_chalan_no']}}"
@@ -630,15 +630,15 @@
                                                                 </div>
 
 
-                                                                <!-- Fee Challan Tab -->
+                                                                <!-- Fee Voucher Tab -->
                                                                 <div id="fee-challan" class="tab-pane fade">
 
                                                                     <!-- Show Terms Toggle -->
                                                                     <div class="form-group">
                                                                         <label class="col-md-2 control-label">
-                                                                            Show Terms on Challan
+                                                                            Show Terms on Fee Voucher
                                                                             <span class="text-info" data-toggle="tooltip"
-                                                                                title="Show or hide terms &amp; conditions on the printed challan">
+                                                                                title="Show or hide terms &amp; conditions on the printed fee voucher">
                                                                                 <i class="fa fa-info-circle"></i>
                                                                             </span>
                                                                         </label>
@@ -657,7 +657,7 @@
                                                                         <label class="col-md-2 control-label">
                                                                             Show Bank Copy
                                                                             <span class="text-info" data-toggle="tooltip"
-                                                                                title="Show or hide the bank copy when printing fee challan">
+                                                                                title="Show or hide the bank copy when printing fee voucher">
                                                                                 <i class="fa fa-info-circle"></i>
                                                                             </span>
                                                                         </label>
@@ -676,7 +676,7 @@
                                                                         <label class="col-md-2 control-label">
                                                                             Show Barcode
                                                                             <span class="text-info" data-toggle="tooltip"
-                                                                                title="Show or hide the barcode on the printed challan">
+                                                                                title="Show or hide the barcode on the printed fee voucher">
                                                                                 <i class="fa fa-info-circle"></i>
                                                                             </span>
                                                                         </label>
@@ -692,11 +692,11 @@
 
                                                                     <!-- Terms & Conditions Text -->
                                                                     <div class="form-group{{ $errors->has('chalan_term_and_Condition') ? ' has-error' : '' }}">
-                                                                        <label title="Term and Condition of Fee Chalan"
+                                                                        <label title="Term and Condition of Fee Voucher"
                                                                             class="col-md-2 control-label">
                                                                             Term and Condition
                                                                             <span class="text-info" data-toggle="tooltip"
-                                                                                title="Term and Condition of Fee Chalan">
+                                                                                title="Term and Condition of Fee Voucher">
                                                                                 <i class="fa fa-info-circle"></i>
                                                                             </span>
                                                                         </label>

@@ -47,7 +47,7 @@ watch(paidOn, (date) => {
   if (date) amount.value = String(payable(date)) as never
 })
 const late = computed(() => !!paidOn.value && !!props.invoice.due_date && paidOn.value > props.invoice.due_date)
-const methodOptions = [{ value: 'Cash' as const, label: 'Cash' }, { value: 'Chalan' as const, label: 'Bank challan' }]
+const methodOptions = [{ value: 'Cash' as const, label: 'Cash' }, { value: 'Chalan' as const, label: 'Bank' }]
 </script>
 
 <template>

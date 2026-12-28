@@ -4,7 +4,7 @@
   also set the "pk" body class, which restyles their headings and tables for easy reading.
 --}}
 <style>
-    /* Paper size only for reports in the new style, so challans and ID cards keep their own layout. */
+    /* Paper size only for reports in the new style, so fee vouchers and ID cards keep their own layout. */
     @page pk { size: A4; margin: 10mm 10mm 14mm; }
     @page pk-wide { size: A4 landscape; margin: 8mm 8mm 12mm; }
     body.pk { page: pk; }

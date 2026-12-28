@@ -1,6 +1,6 @@
 @extends('admin.layouts.printable')
 
-@section('title', 'Student Group Challan | ')
+@section('title', 'Student Group Fee Voucher | ')
 
 @section('head')
 <style type="text/css">

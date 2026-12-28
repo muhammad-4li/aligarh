@@ -17,4 +17,4 @@ Total :
 9000
 In Words : nine thousand
 Payment Type:
-Chalan No:
+Fee Voucher No:

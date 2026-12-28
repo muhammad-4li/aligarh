@@ -31,7 +31,7 @@ lookup, which is on the central (landlord) address. "Today" says what exists on 
 | `GET /{app}/school` | None | New | Name, crest, phone, office hours, current academic session, time zone, late time |
 
 Push alerts are a new channel beside SMS and WhatsApp in `NotificationsSetting`, so each school switches
-each alert on or off: absent today, challan issued, fee overdue, result published, notice posted, leave answered.
+each alert on or off: absent today, fee voucher issued, fee overdue, result published, notice posted, leave answered.
 
 ## 3. Endpoints by app
 

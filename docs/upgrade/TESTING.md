@@ -29,7 +29,7 @@ starts MySQL on port 3306 (root / `password`).
 | Folder | What it protects |
 |---|---|
 | `tests/Feature/Smoke` | Login, school active/inactive, every legacy page opens for Developer and is refused without permission, profile/edit/print pages with data. |
-| `tests/Feature/Characterization` | Today's fee and exam-result behaviour, including the text of printed invoices, challans and result sheets, and the per-school fee scenario. |
+| `tests/Feature/Characterization` | Today's fee and exam-result behaviour, including the text of printed invoices, fee vouchers and result sheets, and the per-school fee scenario. |
 | `tests/Feature/Api` | Guardian app login and token use; the landlord webhook (secret, settings). |
 | `tests/Feature/Commands` | `fees:check-invoice-totals`. |
 

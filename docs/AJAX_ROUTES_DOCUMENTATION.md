@@ -57,9 +57,9 @@ These routes generate and return PDF documents.
 
 | Route Name | Purpose | HTTP Method | Related Permission |
 |-----------|---------|------------|-------------------|
-| `fee.chalan.print` | Generate chalan PDF | GET | fee.create |
+| `fee.chalan.print` | Generate fee voucher PDF | GET | fee.create |
 | `fee.invoice.print` | Generate invoice PDF | GET | fee.index |
-| `fee.group.chalan.print` | Generate group chalan | GET | fee.create |
+| `fee.group.chalan.print` | Generate group fee voucher | GET | fee.create |
 | `fee.bulk.print.invoice` | Bulk invoice generation | GET | fee.create |
 | `students.card` | Generate student ID card | GET | students.index |
 

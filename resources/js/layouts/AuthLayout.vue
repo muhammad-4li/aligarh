@@ -21,7 +21,7 @@ import PoweredBy from '@/components/app/PoweredBy.vue'
         <p class="mt-3 text-navy-200">Admissions, attendance, fees and results, with each school's data kept separate and safe.</p>
         <ul class="mt-8 grid gap-4 text-sm text-navy-100">
           <li class="flex items-center gap-3"><CalendarCheck class="size-5 text-gold-400" aria-hidden="true" />Mark attendance in a minute</li>
-          <li class="flex items-center gap-3"><Wallet class="size-5 text-gold-400" aria-hidden="true" />Collect fees and print challans</li>
+          <li class="flex items-center gap-3"><Wallet class="size-5 text-gold-400" aria-hidden="true" />Collect fees and print fee vouchers</li>
           <li class="flex items-center gap-3"><GraduationCap class="size-5 text-gold-400" aria-hidden="true" />Exams, results and report cards</li>
         </ul>
       </div>

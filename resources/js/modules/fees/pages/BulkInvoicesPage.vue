@@ -130,7 +130,7 @@ const guardianOptions = computed(() => guardians.value.map((item) => ({ value: i
               <RouterLink :to="{ name: 'invoice', params: { id: item.id } }" class="truncate font-medium hover:underline">#{{ item.id }} {{ item.student.name }}</RouterLink>
               <span class="flex items-center gap-2 tabular-nums">
                 {{ formatMoney(item.net) }}
-                <a v-if="auth.can('fee.chalan.print')" :href="printLinks.challan(item.id)" target="_blank" rel="noopener" :aria-label="`Print the challan of ${item.student.name}`" class="text-primary"><Printer class="size-4" aria-hidden="true" /></a>
+                <a v-if="auth.can('fee.chalan.print')" :href="printLinks.challan(item.id)" target="_blank" rel="noopener" :aria-label="`Print the fee voucher of ${item.student.name}`" class="text-primary"><Printer class="size-4" aria-hidden="true" /></a>
               </span>
             </li>
           </ul>
