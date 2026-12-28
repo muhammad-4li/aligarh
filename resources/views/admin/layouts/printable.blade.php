@@ -46,13 +46,19 @@
     <link href="{{ asset('css/tailwind.css') }}" rel="stylesheet">
     
 
+    @include('admin.printable.partials.kit')
+
     @yield('head')
 
 
 
   </head>
 
-<body>
+<body class="@yield('body_class')">
+  <nav class="pk-toolbar" data-print-toolbar aria-label="Print">
+    <button type="button" class="pk-primary" onclick="window.print()">Print</button>
+    <button type="button" onclick="window.close()">Close</button>
+  </nav>
   <div id="app">
     @if(!isset($watermark) || $watermark !== false)
   	@if( tenancy()->tenant->system_info['general']['validity'] < now()->toDateString())
@@ -80,6 +86,9 @@
     @endif
   
     @yield('content')
+    @hasSection('body_class')
+    <footer class="pk-footer"><span>Printed {{ now()->format('d M Y, h:i A') }}@auth by {{ auth()->user()->name }}@endauth</span><span>Powered by <strong>HashManagement</strong></span></footer>
+    @endif
   </div>
 
     <script src="{{ asset('src/js/jquery-2.1.1.js') }}"></script>

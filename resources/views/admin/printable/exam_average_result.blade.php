@@ -1,4 +1,5 @@
 @extends('admin.layouts.printable')
+@section('body_class', 'pk')
 @section('title', 'Average Result | ')
 
 @section('head')
@@ -36,7 +37,7 @@
 @section('content')
 <div class="container-fluid">
 	<div class="row">
-		<h3 class="text-center">{{ tenancy()->tenant->system_info['general']['title'] }}</h3>
+		@include('admin.printable.partials.letterhead')
 		<h4 class="text-center">AVERAGE RESULT</h4>
 		<h4 class="text-center"><u>@{{ exam_title }}</u></h4>
 		<h4 class="text-center"><u>Session: @{{ selected_exams[0].academic_session.title }}</u></h4>

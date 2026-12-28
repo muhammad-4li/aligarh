@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { CalendarClock, Printer, RefreshCw, TriangleAlert } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
+import { CalendarClock, ChevronDown, Grid3x3, Printer, RefreshCw, TriangleAlert } from '@lucide/vue'
+import { useEventListener, useLocalStorage } from '@vueuse/core'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EmptyState from '@/components/app/EmptyState.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
-import { Button, Card, CardContent, CardHeader, Combobox, Label, Select, Skeleton, Tabs } from '@/components/ui'
+import { Badge, Button, Card, CardContent, CardHeader, ChoiceGroup, Combobox, DropdownMenu, DropdownMenuItem, Label, Select, Skeleton, Tabs } from '@/components/ui'
 import { toApiError, type ApiError } from '@/lib/errors'
 import { useClassOptions } from '@/lib/lookups/classes'
 import { useTeacherOptions } from '@/lib/lookups/teachers'
 import { useAuthStore } from '@/stores/auth'
 import { getTeacherTimetable, getTimetable } from '../api'
 import PeriodFormDialog from '../components/PeriodFormDialog.vue'
+import TimetableMatrix from '../components/TimetableMatrix.vue'
+import TimetablePrint from '../components/TimetablePrint.vue'
 import WeekGrid from '../components/WeekGrid.vue'
+import { subjectLoads } from '../lib'
 import type { Day, IdName, Period, TeacherTimetable, Timetable } from '../types'
 
 /** The weekly timetable by class (each section its own week) or by teacher. Choices live in the address. */
@@ -84,7 +88,54 @@ const dialogOpen = computed({
   set: (value: boolean) => dialog.value && (dialog.value.open = value),
 })
 
-function print(): void {
+/** Grid (days down, periods across, like the printed timetable) or one column per day (easier on a phone). */
+const layout = useLocalStorage<'grid' | 'columns'>('aligarh-timetable-layout', 'grid')
+const layoutOptions = [{ value: 'grid' as const, label: 'Grid' }, { value: 'columns' as const, label: 'By day' }]
+
+/** Subjects of the class with no period yet in a section, to fill in. */
+function missing(section: IdName & { periods: Period[] }): string[] {
+  const used = new Set(section.periods.map((period) => period.subject.id))
+  return (timetable.value?.subjects ?? []).filter((subject) => !used.has(subject.id)).map((subject) => subject.name)
+}
+
+interface Sheet { key: string; title: string; subtitle: string; periods: Period[]; showClass?: boolean }
+const sheets = ref<Sheet[]>([])
+const preparing = ref(false)
+const session = computed(() => (auth.academicSession ? `Session ${auth.academicSession.title}` : ''))
+const classSheets = (week: Timetable): Sheet[] =>
+  week.sections.filter((section) => section.periods.length).map((section) => ({ key: `s${section.id}`, title: 'Class timetable', subtitle: `${week.class.name} · Section ${section.name}`, periods: section.periods }))
+const teacherSheet = (week: TeacherTimetable): Sheet => ({ key: `t${week.teacher.id}`, title: 'Teacher timetable', subtitle: week.teacher.name, periods: week.periods, showClass: true })
+
+const shownSheets = () => (view.value === 'class' ? (timetable.value ? classSheets(timetable.value) : []) : teacherWeek.value ? [teacherSheet(teacherWeek.value)] : [])
+let chosen = false
+// Ctrl+P (or the browser's own Print) prints what is on screen.
+useEventListener(window, 'beforeprint', () => {
+  if (!chosen) sheets.value = shownSheets()
+})
+useEventListener(window, 'afterprint', () => (chosen = false))
+
+async function print(which: 'this' | 'all'): Promise<void> {
+  chosen = true
+  if (which === 'this') {
+    sheets.value = shownSheets()
+  } else {
+    preparing.value = true
+    try {
+      if (view.value === 'class') {
+        const weeks = await Promise.all(classes.value.map((item) => getTimetable(item.id)))
+        sheets.value = weeks.flatMap(classSheets)
+      } else {
+        const weeks = await Promise.all(teachers.value.map((item) => getTeacherTimetable(item.id)))
+        sheets.value = weeks.filter((week) => week.periods.length).map(teacherSheet)
+      }
+    } catch (failure) {
+      error.value = toApiError(failure)
+      return
+    } finally {
+      preparing.value = false
+    }
+  }
+  await nextTick()
   window.print()
 }
 const tabs = [{ value: 'class', label: 'By class' }, { value: 'teacher', label: "By teacher" }]
@@ -93,16 +144,21 @@ const hasPeriods = computed(() => (view.value === 'class' ? timetable.value?.sec
 
 <template>
   <div>
-    <PageHeader title="Timetable" description="The periods of each week, by section or by teacher.">
+    <PageHeader title="Timetable" description="The periods of each week, by section or by teacher." class="print:hidden">
       <template #actions>
-        <Button v-if="auth.can('routines.print') && hasPeriods" variant="outline" @click="print"><Printer aria-hidden="true" />Print</Button>
+        <ChoiceGroup v-model="layout" :options="layoutOptions" :block="false" aria-label="Layout" class="hidden sm:inline-flex" />
+        <DropdownMenu v-if="auth.can('routines.print') && hasPeriods" class="w-60">
+          <template #trigger><Button variant="outline" :loading="preparing"><Printer aria-hidden="true" />Print<ChevronDown aria-hidden="true" /></Button></template>
+          <DropdownMenuItem @select="print('this')"><Printer aria-hidden="true" />{{ view === 'class' ? 'This class, a page per section' : 'This teacher' }}</DropdownMenuItem>
+          <DropdownMenuItem @select="print('all')"><Grid3x3 aria-hidden="true" />{{ view === 'class' ? 'Every class' : 'Every teacher' }}</DropdownMenuItem>
+        </DropdownMenu>
       </template>
     </PageHeader>
 
-    <Tabs :model-value="view" :tabs="tabs" @update:model-value="(value) => change({ view: value === 'teacher' ? 'teacher' : undefined })">
+    <Tabs class="print:hidden" :model-value="view" :tabs="tabs" @update:model-value="(value) => change({ view: value === 'teacher' ? 'teacher' : undefined })">
       <template v-for="tab in ['class', 'teacher']" :key="tab" #[tab]>
         <div class="grid gap-4">
-          <div class="flex flex-wrap items-end gap-3 print:hidden">
+          <div class="flex flex-wrap items-end gap-3">
             <template v-if="tab === 'class'">
               <div class="grid gap-1.5">
                 <Label for="timetable-class">Class</Label>
@@ -133,23 +189,35 @@ const hasPeriods = computed(() => (view.value === 'class' ? timetable.value?.sec
             <Card v-if="!timetable.sections.length">
               <EmptyState :icon="CalendarClock" title="This class has no sections" description="Add a section on the Classes and sections page first." />
             </Card>
-            <Card v-for="section in timetable.sections" :key="section.id" class="print:break-after-page print:border-0 print:shadow-none">
+            <Card v-for="section in timetable.sections" :key="section.id">
               <CardHeader :title="`${timetable.class.name}, Section ${section.name}`" :description="`${section.periods.length} ${section.periods.length === 1 ? 'period' : 'periods'} a week`" />
-              <CardContent>
-                <WeekGrid :periods="section.periods" :can-add="canAdd" :can-edit="canEdit" @add="(day) => openAdd(section, day)" @edit="(period) => openEdit(section, period)" />
+              <CardContent class="grid gap-4">
+                <TimetableMatrix v-if="layout === 'grid'" :periods="section.periods" :can-add="canAdd" :can-edit="canEdit" @add="(day) => openAdd(section, day)" @edit="(period) => openEdit(section, period)" />
+                <WeekGrid v-else :periods="section.periods" :can-add="canAdd" :can-edit="canEdit" @add="(day) => openAdd(section, day)" @edit="(period) => openEdit(section, period)" />
+                <div v-if="section.periods.length" class="flex flex-wrap items-center gap-1.5 border-t pt-3 text-xs">
+                  <span class="mr-1 font-medium text-muted-foreground">Periods a week:</span>
+                  <Badge v-for="load in subjectLoads(section.periods)" :key="load.subject" tone="neutral">{{ load.subject }} {{ load.periods }}</Badge>
+                </div>
+                <p v-if="missing(section).length" class="text-xs text-warning">Not on this timetable yet: {{ missing(section).join(', ') }}.</p>
               </CardContent>
             </Card>
           </template>
 
-          <Card v-else-if="tab === 'teacher' && teacherWeek" class="print:border-0 print:shadow-none">
+          <Card v-else-if="tab === 'teacher' && teacherWeek">
             <CardHeader :title="teacherWeek.teacher.name" :description="`${teacherWeek.periods.length} ${teacherWeek.periods.length === 1 ? 'period' : 'periods'} a week`" />
             <CardContent>
-              <WeekGrid :periods="teacherWeek.periods" show-class />
+              <TimetableMatrix v-if="layout === 'grid'" :periods="teacherWeek.periods" show-class />
+              <WeekGrid v-else :periods="teacherWeek.periods" show-class />
             </CardContent>
           </Card>
         </div>
       </template>
     </Tabs>
+
+    <!-- Only on paper: a page per section (or teacher), A4 landscape. -->
+    <div class="hidden print:block">
+      <TimetablePrint v-for="(sheet, index) in sheets" :key="sheet.key" :title="sheet.title" :subtitle="sheet.subtitle" :meta="[session]" :periods="sheet.periods" :show-class="sheet.showClass" :break-before="index > 0" />
+    </div>
 
     <PeriodFormDialog
       v-if="dialog && timetable"

@@ -56,7 +56,7 @@ class EmployeeController extends StaffController
 
     protected function extra(Model $person): array
     {
-        return ['role' => $person->role ?: null];
+        return ['role' => $person->role ?: null, 'qualification' => $person->qualification ?: null];
     }
 
     /** Records made by the system (created_by 0) may only be changed by the first user, as before. */

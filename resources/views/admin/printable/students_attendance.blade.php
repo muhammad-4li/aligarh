@@ -1,4 +1,5 @@
 @extends('admin.layouts.printable')
+@section('body_class', 'pk pk-wide')
 @section('title', 'Student Attendance | ')
 
 @section('head')
@@ -56,7 +57,7 @@
     <div class="container-fluid">
 
         <div class="row">
-            <h3 class="text-center">{{ tenancy()->tenant->system_info['general']['title'] }}</h3>
+            @include('admin.printable.partials.letterhead')
             <div class="col-md-4">
                 <h4>Attendance Of Class: {{ $selected_class->name . ' ' . $section_nick }} ({{ $input['date'] }})</h4>
                 <h4>No Of Students: {{ count($students) }}</h4>

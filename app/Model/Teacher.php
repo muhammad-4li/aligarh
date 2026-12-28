@@ -24,4 +24,22 @@ class Teacher extends Model
 	{
 		return $this->hasMany(TeacherAttendance::class);
 	}
+
+	/** Subjects they are the subject teacher of. */
+	public function subjects()
+	{
+		return $this->hasMany(Subject::class, 'teacher_id');
+	}
+
+	/** Sections they are the class teacher of. */
+	public function sections()
+	{
+		return $this->hasMany(Section::class, 'teacher_id');
+	}
+
+	/** Their periods on the timetable. */
+	public function routines()
+	{
+		return $this->hasMany(Routine::class, 'teacher_id');
+	}
 }

@@ -1,21 +1,17 @@
 <script setup lang="ts">
+import PrintFooter from '@/components/app/PrintFooter.vue'
+import PrintLetterhead from '@/components/app/PrintLetterhead.vue'
 import { formatDate } from '@/lib/dates'
-import { useAuthStore } from '@/stores/auth'
 import type { StudentProfile } from '../types'
 import { formatPhone } from '@/lib/contact'
 
 /** The admission form as printed from the classic profile. Only visible when printing. */
 defineProps<{ student: StudentProfile }>()
-const auth = useAuthStore()
 </script>
 
 <template>
   <section class="hidden text-[12pt] text-black print:block" aria-hidden="true">
-    <header class="mb-4 text-center">
-      <p class="text-xl font-bold">{{ auth.school?.name }}</p>
-      <p v-if="auth.school?.title">{{ auth.school.title }}</p>
-      <p class="mt-2 text-lg font-semibold underline">ADMISSION FORM</p>
-    </header>
+    <PrintLetterhead title="Admission form" :subtitle="student.gr_no ? `GR no. ${student.gr_no}` : undefined" :meta="[student.date_of_admission ? `Admitted ${formatDate(student.date_of_admission)}` : '']" />
     <div class="flex gap-6">
       <table class="w-full border-collapse">
         <tbody class="[&_td]:border-b [&_td]:border-black [&_td]:py-1.5 [&_th]:w-56 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-semibold">
@@ -56,5 +52,6 @@ const auth = useAuthStore()
       <p class="border-t border-black pt-1">Signature of accountant</p>
       <p class="border-t border-black pt-1">Signature of principal</p>
     </div>
+    <PrintFooter class="mt-8" />
   </section>
 </template>

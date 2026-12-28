@@ -48,8 +48,9 @@ describe('TimetablePage', () => {
 
     expect(api.getTimetable).toHaveBeenCalledWith(1, undefined)
     expect(wrapper.text()).toContain('Class 1, Section A')
-    expect(wrapper.text()).toContain('8:00 to 8:40 AM')
-    expect(wrapper.text()).toContain('11:40 AM to 12:20 PM')
+    expect(wrapper.text()).toContain('1st8:00–8:40 AM')
+    expect(wrapper.text()).toContain('Break2nd11:40 AM–12:20 PM')
+    expect(wrapper.text()).toContain('Periods a week:English 1Mathematics 1')
     expect(wrapper.text()).not.toContain('Sunday')
 
     await wrapper.find('[aria-label="Add a period on Monday"]').trigger('click')
@@ -75,5 +76,30 @@ describe('TimetablePage', () => {
     expect(wrapper.text()).toContain('Sunday')
     expect(wrapper.find('[aria-label^="Add a period"]').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it('shows the week by day too, and prints a sheet per section with the key of subjects', async () => {
+    localStorage.setItem('aligarh-timetable-layout', 'columns')
+    vi.spyOn(api, 'getTimetable').mockResolvedValue(week)
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined)
+    const { wrapper } = await mountPage(['routines.index', 'routines.print'], '/timetable?class=1')
+
+    expect(wrapper.text()).toContain('8:00 to 8:40 AM')
+    expect(wrapper.text()).toContain('11:40 AM to 12:20 PM')
+    const trigger = wrapper.findAll('button').find((button) => button.text().includes('Print'))!
+    await trigger.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((element) => element.textContent?.includes('This class'))!
+    item.click()
+    await flushPromises()
+    expect(print).toHaveBeenCalled()
+    const sheet = wrapper.find('.print-landscape')
+    expect(sheet.text()).toContain('Class timetable')
+    expect(sheet.text()).toContain('Class 1 · Section A')
+    expect(sheet.text()).toContain('2 periods a week')
+    expect(sheet.text()).toContain('MathematicsAyesha Siddiqui1')
+    expect(sheet.text()).toContain('Powered by HashManagement')
+    wrapper.unmount()
+    localStorage.removeItem('aligarh-timetable-layout')
   })
 })

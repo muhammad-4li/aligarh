@@ -1,4 +1,5 @@
 @extends('admin.layouts.printable')
+@section('body_class', 'pk pk-wide')
 @section('title', 'Tabulation Sheet | ')
 
 @section('head')
@@ -51,7 +52,7 @@
 <div class="container-fluid">
 
 	<div class="row">
-	<h3 class="text-center">{{ tenancy()->tenant->system_info['general']['title'] }}</h3>
+	@include('admin.printable.partials.letterhead')
 	<h4 class="text-center"><u>@{{ selected_exam.name }}</u></h4>
 	<h4 class="text-center"><u>Session: @{{ selected_exam.academic_session.title }}, Class @{{ selected_class.name }}</u></h4>
 	<h4 class="text-right"><u>Date: {{ Carbon\Carbon::now()->format('d-M-Y') }}</u></h4>

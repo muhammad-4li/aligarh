@@ -2,6 +2,8 @@
 import { CalendarRange, Printer, RefreshCw, TriangleAlert, Users } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import EmptyState from '@/components/app/EmptyState.vue'
+import PrintFooter from '@/components/app/PrintFooter.vue'
+import PrintLetterhead from '@/components/app/PrintLetterhead.vue'
 import { Button, Card, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { dayjs, formatDate } from '@/lib/dates'
@@ -89,10 +91,11 @@ const title = computed(() => (report.value ? `${props.heading}, ${dayjs(`${repor
         <Button variant="outline" @click="print"><Printer aria-hidden="true" />Print</Button>
       </div>
 
-      <h2 class="hidden text-lg font-semibold print:block">{{ title }}</h2>
+      <div class="print-landscape">
+      <PrintLetterhead title="Attendance register" :subtitle="title" :meta="[`${report.people.length} on the list`, 'P present · A absent · L on leave · shaded: weekend']" />
 
-      <Card class="overflow-x-auto print:overflow-visible print:border-0 print:shadow-none">
-        <table class="w-full border-collapse text-xs tabular-nums print:text-[9px]" :aria-label="title">
+      <Card class="overflow-x-auto print:overflow-visible print:rounded-none print:border-0">
+        <table class="w-full border-collapse text-xs tabular-nums print:text-[8pt] print:[&_td]:border print:[&_td]:border-neutral-400 print:[&_th]:border print:[&_th]:border-neutral-400" :aria-label="title">
           <thead>
             <tr class="border-b bg-muted/50">
               <th scope="col" class="sticky left-0 z-10 min-w-44 bg-card px-3 py-2 text-left text-sm font-medium">Name</th>
@@ -139,6 +142,12 @@ const title = computed(() => (report.value ? `${props.heading}, ${dayjs(`${repor
           </tfoot>
         </table>
       </Card>
+      <div class="mt-10 hidden grid-cols-2 gap-16 text-center text-[9pt] print:grid">
+        <p class="border-t border-black pt-1">Class teacher</p>
+        <p class="border-t border-black pt-1">Principal</p>
+      </div>
+      <PrintFooter />
+      </div>
     </template>
   </div>
 </template>

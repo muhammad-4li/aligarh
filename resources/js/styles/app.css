@@ -203,3 +203,105 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Printing (A4, black on white). Pages print what they show, without the sidebar and top bar; a
+ * print view adds PrintLetterhead (school name, logo, address) and PrintFooter. Utilities:
+ * print:hidden to leave a control out, .print-only for what only paper shows, .print-table for a
+ * ruled table that repeats its header on every page and never splits a row.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 12mm 14mm;
+  }
+  @page landscape {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  .print-landscape {
+    page: landscape;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 10.5pt;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none !important;
+  }
+  /* Dark mode never reaches paper. */
+  .dark {
+    color-scheme: light;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr,
+  img,
+  figure,
+  .print-keep {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  .print-break {
+    break-before: page;
+  }
+}
+.print-only {
+  display: none;
+}
+@media print {
+  .print-only {
+    display: block;
+  }
+}
+
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.print-table th,
+.print-table td {
+  border: 1px solid var(--border);
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+.print-table thead th {
+  background: var(--muted);
+  font-weight: 600;
+}
+.print-table tbody tr:nth-child(even) td {
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
+}
+@media print {
+  .print-table {
+    font-size: 9.5pt;
+  }
+  .print-table th,
+  .print-table td {
+    border-color: #6b7280;
+    padding: 4px 6px;
+  }
+  .print-table thead th {
+    background: #e8edf3 !important;
+    color: #0b2a4a;
+  }
+  .print-table tbody tr:nth-child(even) td {
+    background: #f6f8fa !important;
+  }
+}

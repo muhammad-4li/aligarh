@@ -19,6 +19,15 @@ class MeSchool
     #[OA\Schema(format: 'uri')]
     public ?string $logo_url;
 
+    #[OA\Schema(description: 'For the letterhead on printed pages')]
+    public ?string $address;
+
+    #[OA\Property]
+    public ?string $phone;
+
+    #[OA\Property]
+    public ?string $email;
+
     #[OA\Schema(description: 'How the school shows dates (dayjs pattern).', example: 'D MMM YYYY')]
     public string $date_format;
 

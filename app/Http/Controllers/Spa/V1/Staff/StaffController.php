@@ -189,17 +189,16 @@ abstract class StaffController extends Controller
             'date_of_joining' => Dates::iso($person->getRawOriginal('date_of_joining')),
             'photo_url' => $person->{$this->photoColumn()} ? url("spa-api/v1/{$this->path()}/{$person->getKey()}/photo") : null,
             'has_login' => (bool) $person->user,
+            'login_active' => $person->user ? (bool) $person->user->active : null,
+            'address' => $person->address ?: null,
+            'id_card' => $person->id_card ?: null,
         ] + $this->extra($person);
 
         if ($full) {
             $data += [
                 'religion' => $person->religion ?: null,
-                'qualification' => $person->qualification ?: null,
-                'address' => $person->address ?: null,
                 'salary' => Money::toApi((int) $person->salary),
                 'date_of_birth' => Dates::iso($person->getRawOriginal('date_of_birth')),
-                'id_card' => $person->id_card ?: null,
-                'login_active' => $person->user ? (bool) $person->user->active : null,
             ];
         }
 
