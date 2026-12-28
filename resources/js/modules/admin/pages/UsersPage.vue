@@ -4,12 +4,14 @@ import { computed, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { Badge, Button, ChoiceGroup, Select } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { useTable } from '@/composables/useTable'
 import { toApiError } from '@/lib/errors'
+import { ALL, anyOption, choiceTag, filterSetter, idOptions, tagList } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
 import { getUserOptions, listUsers, loginAs } from '../api'
 import UserFormDialog from '../components/UserFormDialog.vue'
@@ -25,13 +27,17 @@ async function loadOptions(): Promise<void> {
 }
 onMounted(loadOptions)
 
-const ALL = 'all'
-const typeOptions = [{ value: ALL, label: 'Teachers and employees' }, { value: 'teacher', label: 'Teachers' }, { value: 'employee', label: 'Employees' }]
-const activeOptions = [{ value: ALL, label: 'On or off' }, { value: '1', label: 'Can sign in' }, { value: '0', label: 'Switched off' }]
-const roleOptions = computed(() => [{ value: ALL, label: 'All roles' }, ...(options.value?.roles ?? []).map((role) => ({ value: String(role.id), label: role.name }))])
-function setFilter(key: string, value: string | undefined): void {
-  state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
-}
+const typeOptions = [anyOption('Teachers and employees'), { value: 'teacher', label: 'Teachers' }, { value: 'employee', label: 'Employees' }]
+const activeOptions = [anyOption('On or off'), { value: '1', label: 'Can sign in' }, { value: '0', label: 'Switched off' }]
+const roleOptions = computed(() => idOptions('All roles', options.value?.roles ?? []))
+const sessionOptions = computed(() => idOptions('Any session', (options.value?.sessions ?? []).map((session) => ({ id: session.id, name: session.title }))))
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    choiceTag('session_id', on.session_id, sessionOptions.value, 'May open'),
+  )
+})
+const set = filterSetter(state)
 const sessionTitle = (id: number) => options.value?.sessions.find((session) => session.id === id)?.title ?? `#${id}`
 
 const formOpen = ref(false)
@@ -104,10 +110,23 @@ const total = computed(() => table.meta.value?.total)
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Sign-in name or email" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-48" aria-label="Teacher or employee" @update:model-value="(v) => setFilter('type', v)" />
-          <Select v-if="options" :model-value="state.filters.role_id ?? ALL" :options="roleOptions" class="w-36" aria-label="Role" @update:model-value="(v) => setFilter('role_id', v)" />
-          <ChoiceGroup :block="false" :model-value="state.filters.active ?? ALL" :options="activeOptions" aria-label="Status" @update:model-value="(v) => setFilter('active', v)" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Sign-in name or email"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-48" aria-label="Teacher or employee" @update:model-value="(value) => set({ type: value })" />
+          <Select v-if="options" :model-value="state.filters.role_id ?? ALL" :options="roleOptions" class="w-36" aria-label="Role" @update:model-value="(value) => set({ role_id: value })" />
+          <ChoiceGroup :block="false" :model-value="state.filters.active ?? ALL" :options="activeOptions" aria-label="Status" @update:model-value="(value) => set({ active: value })" />
+
+          <template v-if="options" #more>
+            <FormField v-slot="f" label="May open session">
+              <Select v-bind="f" :model-value="state.filters.session_id ?? ALL" :options="sessionOptions" @update:model-value="(value) => set({ session_id: value })" />
+            </FormField>
+          </template>
         </FilterBar>
       </template>
       <template #cell-name="{ row }">

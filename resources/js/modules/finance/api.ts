@@ -8,6 +8,9 @@ export const expenseTotal = ref<string | null>(null)
 /** Item categories in use, from the last item list request. */
 export const itemCategories = ref<string[]>([])
 
+/** Places items are kept in, from the last item list request. */
+export const itemLocations = ref<string[]>([])
+
 export async function listExpenses(params: ListParams): Promise<Paginated<Expense>> {
   const { data } = await http.get<Paginated<Expense> & { total_amount: string }>('/expenses', { params: listQuery({ ...params }) })
   expenseTotal.value = data.total_amount
@@ -35,8 +38,9 @@ export async function saveVendor(id: number | null, payload: VendorInput): Promi
 }
 
 export async function listItems(params: ListParams): Promise<Paginated<StockItem>> {
-  const { data } = await http.get<Paginated<StockItem> & { categories: string[] }>('/items', { params: listQuery({ ...params }) })
+  const { data } = await http.get<Paginated<StockItem> & { categories: string[]; locations: string[] }>('/items', { params: listQuery({ ...params }) })
   itemCategories.value = data.categories
+  itemLocations.value = data.locations
   return data
 }
 
@@ -61,9 +65,12 @@ export async function saveVoucher(id: number | null, payload: VoucherInput): Pro
 }
 
 /** Every vendor or item for a picker (the lists are short; 100 at most). */
-export async function allVendors(): Promise<Vendor[]> {
-  return (await listVendors({ per_page: 100, sort: 'name' })).data
+/** Every row by name, for a choice list. The server gives at most 100 at a time. */
+async function everyRow<T>(list: (params: ListParams) => Promise<Paginated<T>>): Promise<T[]> {
+  const page = (number: number) => list({ per_page: 100, sort: 'name', page: number })
+  const first = await page(1)
+  const rest = await Promise.all(Array.from({ length: first.meta.last_page - 1 }, (_, index) => page(index + 2)))
+  return [first, ...rest].flatMap((result) => result.data)
 }
-export async function allItems(): Promise<StockItem[]> {
-  return (await listItems({ per_page: 100, sort: 'name' })).data
-}
+export const allVendors = (): Promise<Vendor[]> => everyRow(listVendors)
+export const allItems = (): Promise<StockItem[]> => everyRow(listItems)

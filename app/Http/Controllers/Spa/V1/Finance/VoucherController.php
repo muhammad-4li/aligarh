@@ -32,6 +32,9 @@ class VoucherController extends Controller
     #[OA\Parameter\Query(name: 'filter[vendor_id]', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'filter[from]', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'filter[to]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[item_id]', description: 'Vouchers with this item on a line', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[amount_from]', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[amount_to]', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(VoucherListResponse::class))]
@@ -40,6 +43,11 @@ class VoucherController extends Controller
     {
         $query = Voucher::query()->leftJoin('vendors', 'vendors.id', '=', 'vouchers.vendor_id')
             ->select('vouchers.*', 'vendors.v_name as vendor_name')->withCount('Details');
+        $filters = ListQuery::filters($request);
+        if (ctype_digit($filters['item_id'] ?? '')) {
+            $query->whereHas('Details', fn ($line) => $line->where('item_id', (int) $filters['item_id']));
+        }
+        ListQuery::applyNumbers($query, $filters, 'amount', 'vouchers.net_amount');
         $page = ListQuery::for($request)->searchable('vouchers.voucher_no', 'vendors.v_name')
             ->sortable(['date' => 'vouchers.voucher_date', 'amount' => 'vouchers.net_amount'])
             ->filterable(['vendor_id' => 'vouchers.vendor_id'])->datedBy('vouchers.voucher_date')->defaultSort('-date')

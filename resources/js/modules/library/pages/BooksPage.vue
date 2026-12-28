@@ -3,13 +3,16 @@ import { Pencil, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
+import NumberRangeInput, { type NumberRangeValue } from '@/components/app/NumberRangeInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
-import { Button } from '@/components/ui'
+import { Button, Select } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
 import { formatMoney } from '@/lib/money'
+import { ALL, anyOption, filterSetter, numberTag, tagList, textOptions, textTag } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
-import { listBooks, totalCopies } from '../api'
+import { bookAuthors, bookPublishers, listBooks, totalCopies } from '../api'
 import BookFormDialog from '../components/BookFormDialog.vue'
 import type { Book } from '../types'
 
@@ -17,6 +20,19 @@ import type { Book } from '../types'
 const auth = useAuthStore()
 const table = useTable(listBooks, { defaultSort: 'title' })
 const { state } = table
+const set = filterSetter(state)
+
+const copyOptions = [anyOption('Any number of copies'), { value: '1', label: 'Copies in the library' }, { value: '0', label: 'No copies left' }]
+const authorOptions = computed(() => textOptions('Any author', bookAuthors.value))
+const publisherOptions = computed(() => textOptions('Any publisher', bookPublishers.value))
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    textTag('author', on.author, 'Author'),
+    textTag('publisher', on.publisher, 'Publisher'),
+    numberTag('Price', ['price_from', 'price_to'], on.price_from, on.price_to, formatMoney),
+  )
+})
 
 const formOpen = ref(false)
 const editing = ref<Book | null>(null)
@@ -67,7 +83,28 @@ const description = computed(() => {
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Title, author or publisher" :active="table.hasFilters.value" @clear="table.clearFilters" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Title, author or publisher"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.copies ?? ALL" :options="copyOptions" class="w-52" aria-label="Copies" @update:model-value="(value) => set({ copies: value })" />
+
+          <template #more>
+            <FormField v-slot="f" label="Author">
+              <Select v-bind="f" :model-value="state.filters.author ?? ALL" :options="authorOptions" @update:model-value="(value) => set({ author: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Publisher">
+              <Select v-bind="f" :model-value="state.filters.publisher ?? ALL" :options="publisherOptions" @update:model-value="(value) => set({ publisher: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Price">
+              <NumberRangeInput :id="f.id" :model-value="{ from: state.filters.price_from, to: state.filters.price_to }" label="Price" prefix="Rs" @update:model-value="(range: NumberRangeValue) => set({ price_from: range.from, price_to: range.to })" />
+            </FormField>
+          </template>
+        </FilterBar>
       </template>
       <template #cell-title="{ row }">
         <span class="block truncate font-medium">{{ row.title }}</span>

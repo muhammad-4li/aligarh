@@ -36,6 +36,9 @@ abstract class StaffController extends Controller
     /** Extra or changed rules for this kind of staff. */
     abstract protected function rules(?Model $person): array;
 
+    /** The column with their job: a teacher's subject, an employee's role. */
+    abstract protected function jobColumn(): string;
+
     /** Fields only this kind of staff has, for the API. */
     abstract protected function extra(Model $person): array;
 
@@ -51,7 +54,7 @@ abstract class StaffController extends Controller
             ->searchable(...array_map(fn ($c) => "{$table}.{$c}", $this->searchColumns()))
             ->sortable(['name' => "{$table}.name", 'date_of_joining' => "{$table}.date_of_joining"])
             ->defaultSort('name')
-            ->paginate($this->baseQuery()->with('user:id,foreign_id,user_type,active'));
+            ->paginate($this->narrow($this->baseQuery()->with('user:id,foreign_id,user_type,active'), ListQuery::filters($request)));
 
         $page->getCollection()->transform(fn ($person) => $this->toApi($person, false));
 
@@ -61,7 +64,29 @@ abstract class StaffController extends Controller
                 'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(),
                 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(),
             ],
+            'jobs' => ListQuery::choices($this->baseQuery(), "{$table}.{$this->jobColumn()}"),
         ]);
+    }
+
+    /** @param array<string, string> $filters */
+    protected function narrow(Builder $query, array $filters): Builder
+    {
+        $table = $query->getModel()->getTable();
+        if (in_array($filters['gender'] ?? '', ['Male', 'Female'], true)) {
+            $query->where("{$table}.gender", $filters['gender']);
+        }
+        match ($filters['login'] ?? '') {
+            '1' => $query->whereHas('user'),
+            '0' => $query->whereDoesntHave('user'),
+            default => null,
+        };
+        if (($filters['missing'] ?? '') === 'phone') {
+            ListQuery::applyMissing($query, "{$table}.phone");
+        }
+        ListQuery::applyChoice($query, "{$table}.{$this->jobColumn()}", $filters['job'] ?? null);
+        ListQuery::applyDates($query, ['from' => $filters['joined_from'] ?? null, 'to' => $filters['joined_to'] ?? null], "{$table}.date_of_joining");
+
+        return $query;
     }
 
     /** @return list<string> */

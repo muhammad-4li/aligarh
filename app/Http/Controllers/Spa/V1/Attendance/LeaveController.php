@@ -35,6 +35,9 @@ class LeaveController extends Controller
     #[OA\Parameter\Query(name: 'filter[type]', schema: new OA\Schema(type: 'string', enum: ['student', 'teacher', 'employee']))]
     #[OA\Parameter\Query(name: 'filter[when]', description: 'current: covers today; upcoming: starts after today; past: ended before today', schema: new OA\Schema(type: 'string', enum: ['current', 'upcoming', 'past']))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['from_date', '-from_date']))]
+    #[OA\Parameter\Query(name: 'filter[class_id]', description: 'Students of this class', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[from]', description: 'Leave with a day on or after this date', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[to]', description: 'Leave with a day on or before this date', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(LeaveListResponse::class))]
@@ -62,6 +65,15 @@ class LeaveController extends Controller
         if (isset(self::PEOPLE[$type])) {
             $query->whereIn('person_type', [$type, self::PEOPLE[$type]]);
         }
+
+        $filters = ListQuery::filters($request);
+        if (ctype_digit($filters['class_id'] ?? '')) {
+            $query->whereIn('person_type', ['student', Student::class])
+                ->whereIn('person_id', Student::query()->where('class_id', (int) $filters['class_id'])->select('id'));
+        }
+        // Any leave with a day in the period, not only those that start in it.
+        ListQuery::applyDates($query, ['from' => $filters['from'] ?? null], 'to_date');
+        ListQuery::applyDates($query, ['to' => $filters['to'] ?? null], 'from_date');
 
         $page = ListQuery::for($request)
             ->sortable(['from_date' => 'from_date'])

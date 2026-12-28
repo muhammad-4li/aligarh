@@ -10,6 +10,7 @@ import type { Column } from '@/components/app/types'
 import { Badge, Select, Tabs } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
 import { formatDateTime } from '@/lib/dates'
+import { ALL, anyOption, filterSetter } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
 import type { Paginated } from '@/types/api'
 import { listMessageLogs, listSmsHistory } from '../api'
@@ -27,15 +28,10 @@ const none = <T,>(): Paginated<T> => ({ data: [], links: { first: null, last: nu
 const logs = useTable((params) => (canLog ? listMessageLogs(params) : Promise.resolve(none<MessageLogEntry>())), { defaultSort: '-sent_at', syncWithUrl: canLog })
 const history = useTable((params) => (canHistory ? listSmsHistory(params) : Promise.resolve(none<SmsHistoryEntry>())), { defaultSort: '-sent_at', syncWithUrl: false })
 
-const ALL = 'all'
-const typeOptions = [{ value: ALL, label: 'SMS and email' }, { value: 'sms', label: 'SMS' }, { value: 'mail', label: 'Email' }]
-const statusOptions = [{ value: ALL, label: 'Sent or not' }, { value: 'sent', label: 'Sent' }, { value: 'failed', label: 'Not sent' }]
-function setFilter(table: { state: { filters: Record<string, string | undefined> } }, key: string, value: string | null | undefined): void {
-  table.state.filters = { ...table.state.filters, [key]: !value || value === ALL ? undefined : value }
-}
-function setHistoryDates(range: DateRangeValue): void {
-  history.state.filters = { ...history.state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
-}
+const typeOptions = [anyOption('SMS and email'), { value: 'sms', label: 'SMS' }, { value: 'mail', label: 'Email' }]
+const statusOptions = [anyOption('Sent or not'), { value: 'sent', label: 'Sent' }, { value: 'failed', label: 'Not sent' }]
+const setLogs = filterSetter(logs.state)
+const setHistory = filterSetter(history.state)
 const when = (value: string | null) => formatDateTime(value) || '–'
 
 const logColumns: Column[] = [
@@ -83,8 +79,9 @@ const historyRows = computed(() => history.rows.value as unknown as Array<SmsHis
     >
       <template #toolbar>
         <FilterBar v-model:search="logs.state.search" placeholder="Phone, email or words in the message" :active="logs.hasFilters.value" @clear="logs.clearFilters">
-          <Select :model-value="logs.state.filters.type ?? ALL" :options="typeOptions" class="w-36" aria-label="Kind" @update:model-value="(v) => setFilter(logs, 'type', v)" />
-          <Select :model-value="logs.state.filters.status ?? ALL" :options="statusOptions" class="w-36" aria-label="Result" @update:model-value="(v) => setFilter(logs, 'status', v)" />
+          <Select :model-value="logs.state.filters.type ?? ALL" :options="typeOptions" class="w-36" aria-label="Kind" @update:model-value="(value) => setLogs({ type: value })" />
+          <Select :model-value="logs.state.filters.status ?? ALL" :options="statusOptions" class="w-36" aria-label="Result" @update:model-value="(value) => setLogs({ status: value })" />
+          <DateRangeInput :model-value="{ from: logs.state.filters.from, to: logs.state.filters.to }" label="Sent" class="w-56" @update:model-value="(range: DateRangeValue) => setLogs({ from: range.from, to: range.to })" />
         </FilterBar>
       </template>
       <template #cell-to="{ row }">
@@ -119,7 +116,7 @@ const historyRows = computed(() => history.rows.value as unknown as Array<SmsHis
       @clear-filters="history.clearFilters"
     >
       <template #toolbar>
-        <DateRangeInput :model-value="{ from: history.state.filters.from, to: history.state.filters.to }" label="Dates" class="w-60" @update:model-value="setHistoryDates" />
+        <DateRangeInput :model-value="{ from: history.state.filters.from, to: history.state.filters.to }" label="Dates" class="w-60" @update:model-value="(range: DateRangeValue) => setHistory({ from: range.from, to: range.to })" />
       </template>
       <template #cell-message="{ row }"><span class="line-clamp-2 max-w-md">{{ row.message }}</span></template>
       <template #cell-recipients="{ row }">

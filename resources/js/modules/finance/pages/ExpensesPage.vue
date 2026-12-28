@@ -4,6 +4,8 @@ import { computed, reactive, ref, watch } from 'vue'
 import DataTable from '@/components/app/DataTable.vue'
 import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
+import NumberRangeInput, { type NumberRangeValue } from '@/components/app/NumberRangeInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { Button, Card, CardContent, CardHeader, Label, Select } from '@/components/ui'
@@ -11,6 +13,7 @@ import { useTable } from '@/composables/useTable'
 import { dayjs, formatDate } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
+import { ALL, anyOption, filterSetter, numberTag, tagList } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
 import { expenseTotal, getExpenseSummary, listExpenses } from '../api'
 import ExpenseFormDialog from '../components/ExpenseFormDialog.vue'
@@ -21,14 +24,15 @@ const auth = useAuthStore()
 const table = useTable(listExpenses, { defaultSort: '-date' })
 const { state } = table
 
-const ALL = 'all'
-const typeOptions = [{ value: ALL, label: 'All kinds' }, ...EXPENSE_TYPES.map((value) => ({ value, label: value }))]
-function setFilter(key: string, value: string | null | undefined): void {
-  state.filters = { ...state.filters, [key]: !value || value === ALL ? undefined : value }
-}
-function setDates(range: DateRangeValue): void {
-  state.filters = { ...state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
-}
+const typeOptions = [anyOption('All kinds'), ...EXPENSE_TYPES.map((value) => ({ value, label: value }))]
+const set = filterSetter(state)
+
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    numberTag('Amount', ['amount_from', 'amount_to'], on.amount_from, on.amount_to, formatMoney),
+  )
+})
 
 const formOpen = ref(false)
 const editing = ref<Expense | null>(null)
@@ -124,9 +128,22 @@ const largest = computed(() => Math.max(1, ...(summary.value?.by_type.map((row) 
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Words in the description" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-36" aria-label="Kind" @update:model-value="(v) => setFilter('type', v)" />
-          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Dates" class="w-60" @update:model-value="setDates" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Words in the description"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-36" aria-label="Kind" @update:model-value="(value) => set({ type: value })" />
+          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Dates" class="w-60" @update:model-value="(range: DateRangeValue) => set({ from: range.from, to: range.to })" />
+
+          <template #more>
+            <FormField v-slot="f" label="Amount">
+              <NumberRangeInput :id="f.id" :model-value="{ from: state.filters.amount_from, to: state.filters.amount_to }" label="Amount" prefix="Rs" @update:model-value="(range: NumberRangeValue) => set({ amount_from: range.from, amount_to: range.to })" />
+            </FormField>
+          </template>
         </FilterBar>
       </template>
       <template #cell-date="{ row }"><span class="whitespace-nowrap">{{ formatDate(row.date) }}</span></template>

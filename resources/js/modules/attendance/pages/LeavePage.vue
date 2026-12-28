@@ -3,7 +3,9 @@ import { EllipsisVertical, Pencil, Plus, Trash2 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import DataTable from '@/components/app/DataTable.vue'
+import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { Badge, Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, Select } from '@/components/ui'
@@ -11,6 +13,8 @@ import { useConfirm } from '@/composables/useConfirm'
 import { useTable } from '@/composables/useTable'
 import { dayjs, formatDate } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
+import { useClassOptions } from '@/lib/lookups/classes'
+import { ALL, anyOption, choiceTag, dateTag, filterSetter, idOptions, tagList } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
 import { deleteLeave, listLeaves } from '../api'
 import LeaveFormDialog from '../components/LeaveFormDialog.vue'
@@ -46,17 +50,24 @@ async function remove(leave: Leave): Promise<void> {
   }
 }
 
-const ALL = 'all'
-const typeOptions = [{ value: ALL, label: 'Everyone' }, ...personTypes.map((item) => ({ value: item.value, label: item.plural }))]
+const typeOptions = [anyOption('Everyone'), ...personTypes.map((item) => ({ value: item.value, label: item.plural }))]
 const whenOptions = [
-  { value: ALL, label: 'Any time' },
+  anyOption('Any time'),
   { value: 'current', label: 'On leave today' },
   { value: 'upcoming', label: 'Coming up' },
   { value: 'past', label: 'Over' },
 ]
-function setFilter(key: string, value: string | undefined): void {
-  state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
-}
+const set = filterSetter(state)
+
+const { classes } = useClassOptions()
+const classOptions = computed(() => idOptions('All classes', classes.value))
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    dateTag('Between', ['from', 'to'], on.from, on.to),
+    choiceTag('class_id', on.class_id, classOptions.value),
+  )
+})
 
 const columns: Column[] = [
   { key: 'person', label: 'Who', primary: true },
@@ -101,9 +112,25 @@ const canDelete = computed(() => auth.can('attendance-leave.delete'))
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Name or reason" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-40" aria-label="Who" @update:model-value="(v) => setFilter('type', v)" />
-          <Select :model-value="state.filters.when ?? ALL" :options="whenOptions" class="w-44" aria-label="When" @update:model-value="(v) => setFilter('when', v)" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Name or reason"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.type ?? ALL" :options="typeOptions" class="w-40" aria-label="Who" @update:model-value="(value) => set({ type: value, ...(value === 'teacher' || value === 'employee' ? { class_id: undefined } : {}) })" />
+          <Select :model-value="state.filters.when ?? ALL" :options="whenOptions" class="w-44" aria-label="When" @update:model-value="(value) => set({ when: value })" />
+
+          <template #more>
+            <FormField v-slot="f" label="Leave between">
+              <DateRangeInput :id="f.id" :model-value="{ from: state.filters.from, to: state.filters.to }" label="Leave between" @update:model-value="(range: DateRangeValue) => set({ from: range.from, to: range.to })" />
+            </FormField>
+            <FormField v-slot="f" label="Student's class">
+              <Select v-bind="f" :model-value="state.filters.class_id ?? ALL" :options="classOptions" @update:model-value="(value) => set({ class_id: value, ...(value !== ALL && state.filters.type !== 'student' ? { type: undefined } : {}) })" />
+            </FormField>
+          </template>
         </FilterBar>
       </template>
 

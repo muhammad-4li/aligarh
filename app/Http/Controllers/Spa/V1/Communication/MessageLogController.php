@@ -22,6 +22,8 @@ class MessageLogController extends Controller
     #[OA\Parameter\Query(name: 'search', description: 'Phone, email or words in the message', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'filter[type]', schema: new OA\Schema(type: 'string', enum: ['sms', 'mail', 'whatsapp']))]
     #[OA\Parameter\Query(name: 'filter[status]', schema: new OA\Schema(type: 'string', enum: ['sent', 'failed']))]
+    #[OA\Parameter\Query(name: 'filter[from]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[to]', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(MessageLogListResponse::class))]
@@ -34,7 +36,7 @@ class MessageLogController extends Controller
             ->when($status === 'failed', fn ($q) => $q->where(fn ($inner) => $inner->whereNull('status_code')->orWhereNotBetween('status_code', [200, 299])));
         $request->query->set('filter', array_diff_key((array) $request->query('filter', []), ['status' => true]));
         $page = ListQuery::for($request)->searchable('phone', 'email', 'message')
-            ->sortable(['sent_at' => 'created_at'])->filterable(['type' => 'type'])->defaultSort('-sent_at')->paginate($query);
+            ->sortable(['sent_at' => 'created_at'])->filterable(['type' => 'type'])->datedBy('created_at')->defaultSort('-sent_at')->paginate($query);
 
         return $this->pageJson($page, fn (NotificationLog $log) => [
             'id' => $log->id,
@@ -58,12 +60,8 @@ class MessageLogController extends Controller
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function smsHistory(Request $request): JsonResponse
     {
-        $filters = (array) $request->query('filter', []);
-        $query = SmsLog::query()->with('User:id,name')
-            ->when(! empty($filters['from']), fn ($q) => $q->where('created_at', '>=', $filters['from'] . ' 00:00:00'))
-            ->when(! empty($filters['to']), fn ($q) => $q->where('created_at', '<=', $filters['to'] . ' 23:59:59'));
-        $request->query->set('filter', []);
-        $page = ListQuery::for($request)->sortable(['sent_at' => 'created_at'])->defaultSort('-sent_at')->paginate($query);
+        $query = SmsLog::query()->with('User:id,name');
+        $page = ListQuery::for($request)->sortable(['sent_at' => 'created_at'])->datedBy('created_at')->defaultSort('-sent_at')->paginate($query);
 
         return $this->pageJson($page, fn (SmsLog $log) => [
             'id' => $log->id,

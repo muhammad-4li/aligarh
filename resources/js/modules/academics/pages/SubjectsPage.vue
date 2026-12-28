@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, CalendarClock, ChevronDown, ClipboardList, Pencil, Plus, Printer, RefreshCw, TriangleAlert, UserRound } from '@lucide/vue'
+import { BookOpen, CalendarClock, ChevronDown, ClipboardList, Pencil, Plus, Printer, RefreshCw, TriangleAlert, UserRound, X } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -7,9 +7,11 @@ import EmptyState from '@/components/app/EmptyState.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import PrintFooter from '@/components/app/PrintFooter.vue'
 import PrintLetterhead from '@/components/app/PrintLetterhead.vue'
-import { Badge, Button, Card, DropdownMenu, DropdownMenuItem, Select, Skeleton } from '@/components/ui'
+import { Badge, Button, Card, ChoiceGroup, DropdownMenu, DropdownMenuItem, Select, Skeleton } from '@/components/ui'
 import { toApiError, type ApiError } from '@/lib/errors'
+import { ALL, anyOption } from '@/lib/filters'
 import { useClassOptions } from '@/lib/lookups/classes'
+import { useTeacherOptions } from '@/lib/lookups/teachers'
 import { useAuthStore } from '@/stores/auth'
 import { listSubjects } from '../api'
 import SubjectFormDialog from '../components/SubjectFormDialog.vue'
@@ -20,12 +22,18 @@ const auth = useAuthStore()
 const { classes, ready } = useClassOptions()
 const route = useRoute()
 const router = useRouter()
-/** The chosen class is kept in the address (?class=2), so a refresh or a shared link shows the same class. */
-const classParam = computed<string | undefined>({
-  get: () => (typeof route.query.class === 'string' ? route.query.class : undefined),
-  set: (value) => void router.replace({ query: { ...route.query, class: value } }),
+/** The class and filters are kept in the address (?class=2&teacher=missing), so a refresh or a shared link shows the same list. */
+const param = (key: string) => computed<string | undefined>({
+  get: () => (typeof route.query[key] === 'string' ? route.query[key] : undefined),
+  set: (value) => void router.replace({ query: { ...route.query, [key]: value === ALL && key !== 'class' ? undefined : value } }),
 })
-const classId = computed(() => (classParam.value ? Number(classParam.value) : undefined))
+/** A class, or "all" for every class. */
+const classParam = param('class')
+const everyClass = computed(() => classParam.value === ALL)
+const classId = computed(() => (classParam.value && !everyClass.value ? Number(classParam.value) : undefined))
+/** A teacher, or "missing" for subjects without one. */
+const teacherParam = param('teacher')
+const examsParam = param('exams')
 
 const subjects = ref<Subject[]>([])
 const loading = ref(true)
@@ -34,33 +42,59 @@ const dialogOpen = ref(false)
 const editing = ref<Subject | null>(null)
 
 async function load(): Promise<void> {
-  if (!classId.value) return
+  const wanted = classParam.value
+  if (!wanted) return
   loading.value = true
   error.value = null
   try {
-    subjects.value = await listSubjects(classId.value)
+    const list = await listSubjects(classId.value)
+    // Another class may have been chosen while this one loaded.
+    if (wanted === classParam.value) subjects.value = list
   } catch (failure) {
-    error.value = toApiError(failure)
+    if (wanted === classParam.value) error.value = toApiError(failure)
   } finally {
-    loading.value = false
+    if (wanted === classParam.value) loading.value = false
   }
 }
 
 onMounted(async () => {
   await ready.catch(() => undefined)
   // Start on the first class, so the page is never empty.
-  if (!classId.value && classes.value.length) classParam.value = String(classes.value[0]!.id)
+  if (!classParam.value && classes.value.length) classParam.value = String(classes.value[0]!.id)
   else await load()
   if (!classes.value.length) loading.value = false
 })
-watch(classId, load)
+watch(classParam, load)
 
-const classOptions = computed(() => classes.value.map((item) => ({ value: String(item.id), label: item.name })))
-const className = computed(() => classes.value.find((item) => item.id === classId.value)?.name ?? '')
+const classOptions = computed(() => [...classes.value.map((item) => ({ value: String(item.id), label: item.name })), anyOption('Every class')])
+const nameOfClass = (id: number | undefined) => classes.value.find((item) => item.id === id)?.name ?? ''
+const className = computed(() => (everyClass.value ? 'Every class' : nameOfClass(classId.value)))
+
+const { teachers } = useTeacherOptions()
+const NONE = 'missing'
+const teacherOptions = computed(() => [anyOption('Any teacher'), { value: NONE, label: 'No teacher yet' }, ...teachers.value.map((item) => ({ value: String(item.id), label: item.name }))])
+const examOptions = [anyOption('All'), { value: '1', label: 'With exams' }, { value: '0', label: 'No exams' }]
+/** A teacher's subjects are those they are the subject teacher of or have on the timetable. */
+function taughtBy(subject: Subject, id: number): boolean {
+  return subject.teacher?.id === id || !!subject.sections?.some((row) => row.teacher?.id === id)
+}
+const shown = computed(() => subjects.value.filter((subject) =>
+  (!teacherParam.value || (teacherParam.value === NONE ? !subject.teacher : taughtBy(subject, Number(teacherParam.value))))
+  && (!examsParam.value || subject.examinable === (examsParam.value === '1')),
+))
+const filtered = computed(() => !!teacherParam.value || !!examsParam.value)
+function clearFilters(): void {
+  void router.replace({ query: { ...route.query, teacher: undefined, exams: undefined } })
+}
+/** Said on the printed page, so a part of the list is not taken for all of it. */
+const filterText = computed(() => [
+  teacherParam.value && teacherOptions.value.find((item) => item.value === teacherParam.value)?.label,
+  examsParam.value && examOptions.find((item) => item.value === examsParam.value)?.label,
+].filter((text): text is string => !!text))
 
 const totalOf = (subject: Subject) => subject.mark_parts.reduce((sum, part) => sum + part.marks, 0)
 const summary = computed(() => {
-  const list = subjects.value
+  const list = shown.value
   return {
     count: list.length,
     examinable: list.filter((item) => item.examinable).length,
@@ -75,7 +109,7 @@ function open(subject: Subject | null): void {
   dialogOpen.value = true
 }
 function onSaved(saved: Subject): void {
-  if (saved.class_id !== classId.value) classParam.value = String(saved.class_id)
+  if (!everyClass.value && saved.class_id !== classId.value) classParam.value = String(saved.class_id)
   else load()
 }
 
@@ -109,16 +143,22 @@ const sessionTitle = computed(() => (auth.academicSession ? `Session ${auth.acad
     <PageHeader title="Subjects" description="What each class studies: the book, the subject teacher, marks and periods a week." class="print:hidden">
       <template #actions>
         <Select :model-value="classParam" :options="classOptions" class="w-44" aria-label="Class" @update:model-value="(value) => (classParam = value)" />
-        <DropdownMenu v-if="subjects.length" class="w-56">
+        <DropdownMenu v-if="shown.length" class="w-56">
           <template #trigger>
             <Button variant="outline" :loading="preparing"><Printer aria-hidden="true" />Print<ChevronDown aria-hidden="true" /></Button>
           </template>
-          <DropdownMenuItem @select="print('class')"><Printer aria-hidden="true" />{{ className }} only</DropdownMenuItem>
+          <DropdownMenuItem @select="print('class')"><Printer aria-hidden="true" />{{ everyClass || filtered ? 'The list shown' : `${className} only` }}</DropdownMenuItem>
           <DropdownMenuItem @select="print('all')"><ClipboardList aria-hidden="true" />Every class, a page each</DropdownMenuItem>
         </DropdownMenu>
         <Button v-if="auth.can('manage-subjects.add')" @click="open(null)"><Plus aria-hidden="true" />Add a subject</Button>
       </template>
     </PageHeader>
+
+    <div v-if="classes.length" class="mb-4 flex flex-wrap items-center gap-2 print:hidden">
+      <Select v-model="teacherParam" :options="teacherOptions" placeholder="Any teacher" class="w-52" aria-label="Teacher" />
+      <ChoiceGroup :block="false" :model-value="examsParam ?? ALL" :options="examOptions" aria-label="Exams" @update:model-value="(value) => (examsParam = value)" />
+      <Button v-if="filtered" variant="ghost" size="sm" @click="clearFilters"><X aria-hidden="true" />Clear</Button>
+    </div>
 
     <div v-if="loading" class="grid gap-3" aria-busy="true" aria-label="Loading subjects"><Skeleton v-for="n in 4" :key="n" class="h-16 rounded-lg" /></div>
 
@@ -129,15 +169,19 @@ const sessionTitle = computed(() => (auth.academicSession ? `Session ${auth.acad
     </Card>
 
     <Card v-else-if="subjects.length === 0">
-      <EmptyState :icon="BookOpen" :title="classes.length ? `No subjects for ${className} yet` : 'Add a class first'" :description="classes.length ? 'Add the subjects this class studies.' : 'Subjects belong to a class.'">
+      <EmptyState :icon="BookOpen" :title="classes.length ? everyClass ? 'No subjects yet' : `No subjects for ${className} yet` : 'Add a class first'" :description="classes.length ? (everyClass ? 'Add the subjects each class studies.' : 'Add the subjects this class studies.') : 'Subjects belong to a class.'">
         <Button v-if="classes.length && auth.can('manage-subjects.add')" @click="open(null)"><Plus aria-hidden="true" />Add a subject</Button>
       </EmptyState>
+    </Card>
+
+    <Card v-else-if="shown.length === 0">
+      <EmptyState :icon="BookOpen" title="Nothing matches these filters"><Button variant="outline" @click="clearFilters">Clear filters</Button></EmptyState>
     </Card>
 
     <template v-else>
       <!-- On screen (and when printing one class) -->
       <div :class="printing === 'all' && 'print:hidden'">
-        <PrintLetterhead title="Subjects" :subtitle="className" :meta="[sessionTitle]" />
+        <PrintLetterhead title="Subjects" :subtitle="className" :meta="[sessionTitle, ...filterText]" />
 
         <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 print:grid-cols-4 print:gap-2">
           <Card class="p-3 print:border print:border-neutral-400 print:p-2">
@@ -163,10 +207,11 @@ const sessionTitle = computed(() => (auth.academicSession ? `Session ${auth.acad
 
         <Card class="overflow-x-auto print:overflow-visible print:border-0">
           <table class="print-table min-w-[48rem] print:min-w-0 [&_td]:border-x-0 [&_th]:border-x-0 print:[&_td]:border-x print:[&_th]:border-x">
-            <caption class="sr-only">Subjects of {{ className }}</caption>
+            <caption class="sr-only">Subjects of {{ everyClass ? 'every class' : className }}</caption>
             <thead>
               <tr>
                 <th scope="col" class="w-8 text-center">#</th>
+                <th v-if="everyClass" scope="col">Class</th>
                 <th scope="col">Subject and book</th>
                 <th scope="col">Subject teacher</th>
                 <th scope="col">Marks</th>
@@ -176,8 +221,9 @@ const sessionTitle = computed(() => (auth.academicSession ? `Session ${auth.acad
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(subject, index) in subjects" :key="subject.id">
+              <tr v-for="(subject, index) in shown" :key="subject.id">
                 <td class="text-center text-muted-foreground tabular-nums print:text-black">{{ index + 1 }}</td>
+                <td v-if="everyClass" class="whitespace-nowrap">{{ nameOfClass(subject.class_id) }}</td>
                 <td>
                   <p class="font-medium">{{ subject.name }}</p>
                   <p class="text-xs text-muted-foreground print:text-neutral-700">{{ subject.book || '–' }}</p>

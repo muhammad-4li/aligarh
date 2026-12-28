@@ -5,15 +5,18 @@ import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
 import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
+import NumberRangeInput, { type NumberRangeValue } from '@/components/app/NumberRangeInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { Button, Select } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
 import { formatDate } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
+import { ALL, choiceTag, filterSetter, idOptions, numberTag, tagList } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
-import { allVendors, listVouchers } from '../api'
-import type { Vendor, VoucherSummary } from '../types'
+import { allItems, allVendors, listVouchers } from '../api'
+import type { StockItem, Vendor, VoucherSummary } from '../types'
 
 /** Purchase vouchers: what was bought from whom. Saving one adds to the items' stock. */
 const auth = useAuthStore()
@@ -21,17 +24,21 @@ const table = useTable(listVouchers, { defaultSort: '-date' })
 const { state } = table
 
 const vendors = ref<Vendor[]>([])
-onMounted(async () => {
-  vendors.value = await allVendors().catch(() => [])
+const items = ref<StockItem[]>([])
+onMounted(() => {
+  void allVendors().catch(() => []).then((list) => (vendors.value = list))
+  if (auth.can('items.index')) void allItems().catch(() => []).then((list) => (items.value = list))
 })
-const ALL = 'all'
-const vendorOptions = computed(() => [{ value: ALL, label: 'All vendors' }, ...vendors.value.map((vendor) => ({ value: String(vendor.id), label: vendor.name }))])
-function setFilter(key: string, value: string | undefined): void {
-  state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
-}
-function setDates(range: DateRangeValue): void {
-  state.filters = { ...state.filters, from: range.from ?? undefined, to: range.to ?? undefined }
-}
+const vendorOptions = computed(() => idOptions('All vendors', vendors.value))
+const itemOptions = computed(() => idOptions('Any item', items.value))
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    choiceTag('item_id', on.item_id, itemOptions.value, 'Item'),
+    numberTag('Amount', ['amount_from', 'amount_to'], on.amount_from, on.amount_to, formatMoney),
+  )
+})
+const set = filterSetter(state)
 
 const canOpen = computed(() => auth.can(['vouchers.detail', 'vouchers.edit']))
 const columns: Column[] = [
@@ -72,9 +79,25 @@ const total = computed(() => table.meta.value?.total)
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Voucher number or vendor" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.vendor_id ?? ALL" :options="vendorOptions" class="w-44" aria-label="Vendor" @update:model-value="(v) => setFilter('vendor_id', v)" />
-          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Voucher dates" class="w-56" @update:model-value="setDates" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Voucher number or vendor"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.vendor_id ?? ALL" :options="vendorOptions" class="w-44" aria-label="Vendor" @update:model-value="(value) => set({ vendor_id: value })" />
+          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Voucher dates" class="w-56" @update:model-value="(range: DateRangeValue) => set({ from: range.from, to: range.to })" />
+
+          <template #more>
+            <FormField v-if="items.length" v-slot="f" label="Item bought">
+              <Select v-bind="f" :model-value="state.filters.item_id ?? ALL" :options="itemOptions" @update:model-value="(value) => set({ item_id: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Amount">
+              <NumberRangeInput :id="f.id" :model-value="{ from: state.filters.amount_from, to: state.filters.amount_to }" label="Amount" prefix="Rs" @update:model-value="(range: NumberRangeValue) => set({ amount_from: range.from, amount_to: range.to })" />
+            </FormField>
+          </template>
         </FilterBar>
       </template>
       <template #cell-voucher_no="{ row }">

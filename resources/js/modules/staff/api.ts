@@ -1,10 +1,15 @@
+import { ref } from 'vue'
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
 import type { StaffKindConfig } from './kinds'
 import type { StaffInput, StaffMember } from './types'
 
+/** Every subject (teachers) or role (employees) in use, from the last list request. */
+export const staffJobs = ref<string[]>([])
+
 export async function listStaff(kind: StaffKindConfig, params: ListParams): Promise<Paginated<StaffMember>> {
-  const { data } = await http.get<Paginated<StaffMember>>(`/${kind.path}`, { params: listQuery({ ...params }) })
+  const { data } = await http.get<Paginated<StaffMember> & { jobs: string[] }>(`/${kind.path}`, { params: listQuery({ ...params }) })
+  staffJobs.value = data.jobs
   return data
 }
 

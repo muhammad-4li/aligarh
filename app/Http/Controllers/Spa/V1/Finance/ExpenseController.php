@@ -31,13 +31,15 @@ class ExpenseController extends Controller
     #[OA\Parameter\Query(name: 'filter[type]', schema: new OA\Schema(type: 'string', enum: self::TYPES))]
     #[OA\Parameter\Query(name: 'filter[from]', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'filter[to]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[amount_from]', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[amount_to]', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(ExpenseListResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function index(Request $request): JsonResponse
     {
-        $filters = (array) $request->query('filter', []) + ['search' => $request->query('search')];
+        $filters = ['search' => is_string($search = $request->query('search')) ? $search : ''] + ListQuery::filters($request);
         $query = $this->filtered(Expense::query(), $filters);
         $request->query->set('filter', []);
         $request->query->set('search', null);
@@ -119,10 +121,11 @@ class ExpenseController extends Controller
 
     private function filtered(Builder $query, array $filters): Builder
     {
+        ListQuery::applyDates($query, $filters, 'date');
+        ListQuery::applyNumbers($query, $filters, 'amount', 'amount');
+
         return $query
             ->when(! empty($filters['type']), fn ($q) => $q->whereRaw('LOWER(type) = ?', [strtolower((string) $filters['type'])]))
-            ->when(! empty($filters['from']), fn ($q) => $q->where('date', '>=', $filters['from']))
-            ->when(! empty($filters['to']), fn ($q) => $q->where('date', '<=', $filters['to']))
             ->when(trim((string) ($filters['search'] ?? '')) !== '', fn ($q) => $q->where('description', 'like', '%' . addcslashes(trim((string) $filters['search']), '%_\\') . '%'));
     }
 

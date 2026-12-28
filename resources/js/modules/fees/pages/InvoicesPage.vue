@@ -14,7 +14,7 @@ import { Button, ChoiceGroup, Select } from '@/components/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useTable } from '@/composables/useTable'
 import { dayjs, formatDate } from '@/lib/dates'
-import { choiceTag, dateTag, numberTag, tagList } from '@/lib/filters'
+import { ALL, anyOption, choiceTag, dateTag, filterSetter, idOptions, numberTag, tagList } from '@/lib/filters'
 import { useClassOptions } from '@/lib/lookups/classes'
 import { formatMoney } from '@/lib/money'
 import { listInvoices, printLinks } from '../api'
@@ -27,26 +27,22 @@ const { classes } = useClassOptions()
 const table = useTable(listInvoices, { defaultSort: '-id' })
 const { state } = table
 
-const ALL = 'all'
 const statusOptions = [
-  { value: ALL, label: 'All invoices' },
+  anyOption('All invoices'),
   { value: 'unpaid', label: 'Not paid' },
   { value: 'overdue', label: 'Overdue' },
   { value: 'partly_paid', label: 'Part paid' },
   { value: 'paid', label: 'Paid in full' },
 ]
-const classOptions = computed(() => [{ value: ALL, label: 'All classes' }, ...classes.value.map((item) => ({ value: String(item.id), label: item.name }))])
+const classOptions = computed(() => idOptions('All classes', classes.value))
 const sectionOptions = computed(() => {
   const selected = classes.value.find((item) => String(item.id) === state.filters.class_id)
-  return [{ value: ALL, label: 'All sections' }, ...(selected?.sections ?? []).map((item) => ({ value: String(item.id), label: item.name }))]
+  return idOptions('All sections', selected?.sections ?? [])
 })
-const methodOptions = [{ value: ALL, label: 'Any' }, { value: 'Cash', label: 'Cash' }, { value: 'Chalan', label: 'Bank' }]
-const arrearsOptions = [{ value: ALL, label: 'Any' }, { value: '1', label: 'With arrears' }, { value: '0', label: 'Without' }]
+const methodOptions = [anyOption(), { value: 'Cash', label: 'Cash' }, { value: 'Chalan', label: 'Bank' }]
+const arrearsOptions = [anyOption(), { value: '1', label: 'With arrears' }, { value: '0', label: 'Without' }]
 
-function set(patch: Record<string, string | null | undefined>): void {
-  const clean = Object.entries(patch).map(([key, value]) => [key, value === ALL || !value ? undefined : value])
-  state.filters = { ...state.filters, ...Object.fromEntries(clean) }
-}
+const set = filterSetter(state)
 const tags = computed(() => {
   const on = state.filters
   return tagList(
@@ -113,7 +109,6 @@ function months(list: string[]): string {
           placeholder="Invoice number, student or GR number"
           :active="table.hasFilters.value"
           :tags="tags"
-          :total="total"
           @clear="table.clearFilters"
           @remove="table.removeFilters"
         >

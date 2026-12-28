@@ -4,7 +4,8 @@ namespace App\OpenApi\Spa;
 
 use OpenApi\Spec as OA;
 
-#[OA\Schema(component: 'StaffListResponse', required: ['data', 'meta'])]
+/** `jobs` lists every subject (teachers) or role (employees) in use, for the filter. */
+#[OA\Schema(component: 'StaffListResponse', required: ['data', 'meta', 'jobs'])]
 class StaffListResponse
 {
     #[OA\Schema\Items(ref: StaffMember::class)]
@@ -12,4 +13,7 @@ class StaffListResponse
 
     #[OA\Property]
     public PaginationMeta $meta;
+
+    #[OA\Schema(type: 'array', items: new OA\Schema(type: 'string'))]
+    public array $jobs;
 }

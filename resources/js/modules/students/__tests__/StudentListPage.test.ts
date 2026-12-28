@@ -78,7 +78,7 @@ describe('StudentListPage', () => {
 
     await wrapper.findAll('button').find((item) => item.text().includes('More filters'))!.trigger('click')
     await flushPromises()
-    const panel = document.querySelector('[role="dialog"]')!
+    const panel = document.querySelector('[role="group"][aria-label="More filters"]')!
     ;[...panel.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((item) => item.textContent?.trim() === 'No phone')!.click()
     await flushPromises()
     expect(list.mock.lastCall![0].filter).toMatchObject({ missing: 'phone', gender: 'Female' })
@@ -91,7 +91,7 @@ describe('StudentListPage', () => {
     expect(wrapper.text()).not.toContain('With discount')
     await wrapper.findAll('button').find((item) => item.text().includes('More filters'))!.trigger('click')
     await flushPromises()
-    const panel = document.querySelector('[role="dialog"]')!.textContent
+    const panel = document.querySelector('[role="group"][aria-label="More filters"]')!.textContent
     expect(panel).toContain('Missing details')
     expect(panel).not.toContain('Monthly discount')
     wrapper.unmount()

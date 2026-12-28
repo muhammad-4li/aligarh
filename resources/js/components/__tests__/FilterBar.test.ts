@@ -9,26 +9,25 @@ describe('FilterBar', () => {
     expect(mount(FilterBar).text()).not.toContain('More filters')
   })
 
-  it('opens the panel, counts the filters that are on and removes one by its tag', async () => {
+  it('shows the other filters in the same form, and their tags only while they are hidden', async () => {
     const tags = [{ keys: ['gender'], label: 'Girls' }, { keys: ['age_from', 'age_to'], label: 'Age: 5 to 8' }]
-    const wrapper = mount(FilterBar, { props: { tags, total: 12 }, slots: { more: '<p>Extra field</p>' }, attachTo: document.body })
+    const wrapper = mount(FilterBar, { props: { tags }, slots: { more: '<p>Extra field</p>' }, attachTo: document.body })
     const button = wrapper.findAll('button').find((item) => item.text().includes('More filters'))!
     expect(button.text()).toContain('2')
-    expect(document.body.textContent).not.toContain('Extra field')
+    expect(wrapper.text()).not.toContain('Extra field')
 
     await wrapper.get('button[aria-label="Remove filter Age: 5 to 8"]').trigger('click')
     expect(wrapper.emitted('remove')).toEqual([[['age_from', 'age_to']]])
 
     await button.trigger('click')
-    await flushPromises()
-    const panel = document.querySelector('[role="dialog"]')!
-    expect(panel.textContent).toContain('Extra field')
-    const inPanel = (text: string) => [...panel.querySelectorAll('button')].find((item) => item.textContent?.trim() === text)!
-    inPanel('Clear these').click()
-    expect(wrapper.emitted('remove')![1]).toEqual([['gender', 'age_from', 'age_to']])
-    inPanel('Show 12').click()
-    await flushPromises()
-    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(wrapper.get('[role="group"][aria-label="More filters"]').text()).toBe('Extra field')
+    expect(button.text()).toContain('Fewer filters')
+    expect(wrapper.text()).not.toContain('Girls')
+
+    await button.trigger('click')
+    expect(wrapper.text()).not.toContain('Extra field')
+    expect(wrapper.text()).toContain('Girls')
     wrapper.unmount()
   })
 })

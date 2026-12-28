@@ -25,6 +25,8 @@ class ItemController extends Controller
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['name', '-name', 'qty', '-qty']))]
     #[OA\Parameter\Query(name: 'filter[category]', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'filter[low]', description: '1 for items at or below their reorder level', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[stock]', description: 'low: at or below the reorder level; out: none left', schema: new OA\Schema(type: 'string', enum: ['low', 'out']))]
+    #[OA\Parameter\Query(name: 'filter[location]', description: 'One of `locations` in the answer', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(ItemListResponse::class))]
@@ -32,16 +34,21 @@ class ItemController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Item::query();
-        if ($request->input('filter.low')) {
-            $query->whereNotNull('qty_level')->whereRaw('COALESCE(qty, 0) <= qty_level');
-        }
-        $request->query->set('filter', array_diff_key((array) $request->query('filter', []), ['low' => true]));
+        $filters = ListQuery::filters($request);
+        // filter[low]=1 is the older name of filter[stock]=low.
+        match (($filters['low'] ?? '') !== '' ? 'low' : ($filters['stock'] ?? '')) {
+            'low' => $query->whereNotNull('qty_level')->whereRaw('COALESCE(qty, 0) <= qty_level'),
+            'out' => $query->whereRaw('COALESCE(qty, 0) <= 0'),
+            default => null,
+        };
+        ListQuery::applyChoice($query, 'location', $filters['location'] ?? null);
         $page = ListQuery::for($request)->searchable('name', 'category', 'location')
             ->sortable(['name' => 'name', 'qty' => 'qty'])->filterable(['category' => 'category'])->defaultSort('name')
             ->paginate($query);
 
         return $this->pageJson($page, fn (Item $item) => $this->toApi($item), [
             'categories' => Item::query()->distinct()->orderBy('category')->pluck('category')->filter()->values(),
+            'locations' => ListQuery::choices(Item::query(), 'location'),
         ]);
     }
 

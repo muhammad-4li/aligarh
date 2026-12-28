@@ -27,6 +27,8 @@ class EnquiryController extends Controller
     #[OA\Parameter\Query(name: 'filter[from]', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'filter[to]', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter\Query(name: 'filter[status]', schema: new OA\Schema(type: 'string', enum: ['waiting', 'admitted']))]
+    #[OA\Parameter\Query(name: 'filter[gender]', schema: new OA\Schema(type: 'string', enum: ['Male', 'Female']))]
+    #[OA\Parameter\Query(name: 'filter[last_school]', description: 'One of `schools` in the answer', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(EnquiryListResponse::class))]
@@ -42,15 +44,17 @@ class EnquiryController extends Controller
             $query->whereNotNull('visitor_students.student_id');
         }
 
+        ListQuery::applyChoice($query, 'visitor_students.last_school', ListQuery::filters($request)['last_school'] ?? null);
+
         $page = ListQuery::for($request)
             ->searchable('visitor_students.name', 'visitor_students.father_name', 'visitor_students.phone', 'visitor_students.email', 'visitor_students.last_school')
             ->sortable(['name' => 'visitor_students.name', 'date_of_visiting' => 'visitor_students.date_of_visiting'])
-            ->filterable(['class_id' => 'visitor_students.class_id'])
+            ->filterable(['class_id' => 'visitor_students.class_id', 'gender' => 'visitor_students.gender'])
             ->datedBy('visitor_students.date_of_visiting')
             ->defaultSort('-date_of_visiting')
             ->paginate($query);
 
-        return EnquiryResource::collection($page);
+        return EnquiryResource::collection($page)->additional(['schools' => ListQuery::choices(VisitorStudent::query(), 'last_school')]);
     }
 
     #[OA\Operation\Get(path: '/enquiries/{enquiry}', operationId: 'showEnquiry', summary: 'One admission enquiry', tags: ['Enquiries'])]

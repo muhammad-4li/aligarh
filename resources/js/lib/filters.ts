@@ -8,10 +8,31 @@ export interface FilterTag {
 
 type Value = string | undefined
 
+/** Select items cannot use an empty value, so this stands for "no filter". */
+export const ALL = 'all'
+export const anyOption = (label = 'Any') => ({ value: ALL, label })
+/** Choices from names alone, e.g. every job in use. */
+export const textOptions = (all: string, names: string[]) => [anyOption(all), ...names.map((name) => ({ value: name, label: name }))]
+/** Choices from rows with an id and a name, e.g. classes. */
+export const idOptions = (all: string, rows: Array<{ id: number; name: string }>) => [anyOption(all), ...rows.map((row) => ({ value: String(row.id), label: row.name }))]
+
+/** Changes some of a table's filters and keeps the rest; ALL or nothing switches one off. */
+export function filterSetter(state: { filters: Record<string, Value> }) {
+  return (patch: Record<string, string | null | undefined>): void => {
+    const clean = Object.entries(patch).map(([key, value]) => [key, value === ALL || !value ? undefined : value])
+    state.filters = { ...state.filters, ...Object.fromEntries(clean) }
+  }
+}
+
 /** A tag for a filter with fixed choices, or null when it is off (or a link holds a value we don't know). */
 export function choiceTag(key: string, value: Value, options: Array<{ value: string; label: string }>, name?: string): FilterTag | null {
   const label = value ? options.find((option) => option.value === value)?.label : undefined
   return label ? { keys: [key], label: name ? `${name}: ${label}` : label } : null
+}
+
+/** A tag for a filter whose value is its own name (a job, an author), so it shows even when no row has it any more. */
+export function textTag(key: string, value: Value, name: string): FilterTag | null {
+  return value ? { keys: [key], label: `${name}: ${value}` } : null
 }
 
 function range(name: string, from: string, to: string): string {

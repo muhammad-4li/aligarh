@@ -22,16 +22,35 @@ class BookController extends Controller
     #[OA\Operation\Get(path: '/books', operationId: 'listBooks', summary: 'Library books by title', tags: ['Library'])]
     #[OA\Parameter\Query(name: 'search', description: 'Title, author or publisher', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['title', '-title', 'qty', '-qty']))]
+    #[OA\Parameter\Query(name: 'filter[copies]', description: '1 with copies, 0 with none left', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
+    #[OA\Parameter\Query(name: 'filter[author]', description: 'One of `authors` in the answer', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[publisher]', description: 'One of `publishers` in the answer', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[price_from]', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[price_to]', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(BookListResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function index(Request $request): JsonResponse
     {
+        $query = Book::query();
+        $filters = ListQuery::filters($request);
+        match ($filters['copies'] ?? '') {
+            '1' => $query->where('qty', '>', 0),
+            '0' => $query->whereRaw('COALESCE(qty, 0) <= 0'),
+            default => null,
+        };
+        ListQuery::applyChoice($query, 'author', $filters['author'] ?? null);
+        ListQuery::applyChoice($query, 'publisher', $filters['publisher'] ?? null);
+        ListQuery::applyNumbers($query, $filters, 'price', 'rate');
         $page = ListQuery::for($request)->searchable('title', 'author', 'publisher')
-            ->sortable(['title' => 'title', 'qty' => 'qty'])->defaultSort('title')->paginate(Book::query());
+            ->sortable(['title' => 'title', 'qty' => 'qty'])->defaultSort('title')->paginate($query);
 
-        return $this->pageJson($page, fn (Book $book) => $this->toApi($book), ['copies' => (int) Book::query()->sum('qty')]);
+        return $this->pageJson($page, fn (Book $book) => $this->toApi($book), [
+            'copies' => (int) Book::query()->sum('qty'),
+            'authors' => ListQuery::choices(Book::query(), 'author'),
+            'publishers' => ListQuery::choices(Book::query(), 'publisher'),
+        ]);
     }
 
     #[OA\Operation\Post(path: '/books', operationId: 'addBook', summary: 'Add a book', tags: ['Library'])]

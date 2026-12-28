@@ -35,6 +35,12 @@ class QuizController extends Controller
     #[OA\Parameter\Query(name: 'search', description: 'Title', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'filter[class_id]', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['date', '-date', 'title', '-title']))]
+    #[OA\Parameter\Query(name: 'filter[section_id]', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[subject_id]', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[teacher_id]', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[from]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[to]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[marked]', description: '1 with marks entered, 0 with none', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(QuizListResponse::class))]
@@ -44,10 +50,16 @@ class QuizController extends Controller
         $query = Quiz::query()->where('academic_session_id', $request->user()->academic_session)
             ->with(['class:id,name', 'section:id,name', 'subject:id,name', 'teacher:id,name'])
             ->withCount('quizResults as marked');
+        match (ListQuery::filters($request)['marked'] ?? '') {
+            '1' => $query->has('quizResults'),
+            '0' => $query->doesntHave('quizResults'),
+            default => null,
+        };
         $page = ListQuery::for($request)
             ->searchable('title')
             ->sortable(['date' => 'date', 'title' => 'title'])
-            ->filterable(['class_id' => 'class_id'])
+            ->filterable(['class_id', 'section_id', 'subject_id', 'teacher_id'])
+            ->datedBy('date')
             ->defaultSort('-date')
             ->paginate($query);
 

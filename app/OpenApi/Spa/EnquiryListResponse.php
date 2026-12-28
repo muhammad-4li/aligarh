@@ -4,7 +4,8 @@ namespace App\OpenApi\Spa;
 
 use OpenApi\Spec as OA;
 
-#[OA\Schema(component: 'EnquiryListResponse', required: ['data', 'meta'])]
+/** `schools` lists every previous school given, for the filter. */
+#[OA\Schema(component: 'EnquiryListResponse', required: ['data', 'meta', 'schools'])]
 class EnquiryListResponse
 {
     #[OA\Schema\Items(ref: Enquiry::class)]
@@ -12,4 +13,7 @@ class EnquiryListResponse
 
     #[OA\Property]
     public PaginationMeta $meta;
+
+    #[OA\Schema(type: 'array', items: new OA\Schema(type: 'string'))]
+    public array $schools;
 }

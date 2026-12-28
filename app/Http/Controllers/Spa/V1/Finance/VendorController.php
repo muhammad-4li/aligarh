@@ -20,15 +20,27 @@ class VendorController extends Controller
     #[OA\Operation\Get(path: '/vendors', operationId: 'listVendors', summary: 'Vendors by name', tags: ['Finance'])]
     #[OA\Parameter\Query(name: 'search', description: 'Name, contact person, phone or email', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['name', '-name']))]
+    #[OA\Parameter\Query(name: 'filter[vouchers]', description: '1 with vouchers, 0 with none', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
+    #[OA\Parameter\Query(name: 'filter[missing]', schema: new OA\Schema(type: 'string', enum: ['phone']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(VendorListResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function index(Request $request): JsonResponse
     {
+        $query = Vendor::query()->withCount('vouchers');
+        $filters = ListQuery::filters($request);
+        match ($filters['vouchers'] ?? '') {
+            '1' => $query->has('vouchers'),
+            '0' => $query->doesntHave('vouchers'),
+            default => null,
+        };
+        if (($filters['missing'] ?? '') === 'phone') {
+            ListQuery::applyMissing($query, 'phone');
+        }
         $page = ListQuery::for($request)->searchable('v_name', 'c_name', 'phone', 'email')
             ->sortable(['name' => 'v_name'])->defaultSort('name')
-            ->paginate(Vendor::query()->withCount('vouchers'));
+            ->paginate($query);
 
         return $this->pageJson($page, fn (Vendor $vendor) => $this->toApi($vendor));
     }

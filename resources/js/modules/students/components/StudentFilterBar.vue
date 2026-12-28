@@ -6,7 +6,7 @@ import FormField from '@/components/app/FormField.vue'
 import NumberRangeInput, { type NumberRangeValue } from '@/components/app/NumberRangeInput.vue'
 import { ChoiceGroup, Select } from '@/components/ui'
 import type { useTable } from '@/composables/useTable'
-import { choiceTag, dateTag, numberTag, tagList } from '@/lib/filters'
+import { ALL, anyOption, choiceTag, dateTag, filterSetter, idOptions, numberTag, tagList } from '@/lib/filters'
 import { useClassOptions } from '@/lib/lookups/classes'
 import { useAuthStore } from '@/stores/auth'
 import type { StudentListItem } from '../types'
@@ -18,28 +18,22 @@ const auth = useAuthStore()
 const { classes } = useClassOptions()
 const canSeeFees = computed(() => auth.can('fee.index'))
 
-// Select items cannot use an empty value, so "all" stands for "no filter".
-const ALL = 'all'
-const any = (label: string) => ({ value: ALL, label })
-const classOptions = computed(() => [any('All classes'), ...classes.value.map((item) => ({ value: String(item.id), label: item.name }))])
+const classOptions = computed(() => idOptions('All classes', classes.value))
 const sectionOptions = computed(() => {
   const selected = classes.value.find((item) => String(item.id) === state.filters.class_id)
-  return [any('All sections'), ...(selected?.sections ?? []).map((item) => ({ value: String(item.id), label: item.name }))]
+  return idOptions('All sections', selected?.sections ?? [])
 })
 const statusOptions = [
   { value: '1', label: 'Studying' },
   { value: '0', label: 'Left the school' },
   { value: '0,1', label: 'Everyone' },
 ]
-const genderOptions = [any('Any'), { value: 'Male', label: 'Boys' }, { value: 'Female', label: 'Girls' }]
-const missingOptions = [any('Any'), { value: 'phone', label: 'No phone' }, { value: 'photo', label: 'No photo' }]
-const feeOptions = [any('Any'), { value: 'unpaid', label: 'Unpaid' }, { value: 'paid', label: 'Paid' }, { value: 'none', label: 'No invoice' }]
-const discountOptions = [any('Any'), { value: '1', label: 'With discount' }, { value: '0', label: 'Without' }]
+const genderOptions = [anyOption(), { value: 'Male', label: 'Boys' }, { value: 'Female', label: 'Girls' }]
+const missingOptions = [anyOption(), { value: 'phone', label: 'No phone' }, { value: 'photo', label: 'No photo' }]
+const feeOptions = [anyOption(), { value: 'unpaid', label: 'Unpaid' }, { value: 'paid', label: 'Paid' }, { value: 'none', label: 'No invoice' }]
+const discountOptions = [anyOption(), { value: '1', label: 'With discount' }, { value: '0', label: 'Without' }]
 
-function set(patch: Record<string, string | null | undefined>): void {
-  const clean = Object.entries(patch).map(([key, value]) => [key, value === ALL || !value ? undefined : value])
-  state.filters = { ...state.filters, ...Object.fromEntries(clean) }
-}
+const set = filterSetter(state)
 
 const tags = computed(() => {
   const on = state.filters
@@ -60,7 +54,6 @@ const tags = computed(() => {
     placeholder="Name, father, GR no. or phone"
     :active="table.hasFilters.value"
     :tags="tags"
-    :total="table.meta.value?.total"
     @clear="table.clearFilters"
     @remove="table.removeFilters"
   >

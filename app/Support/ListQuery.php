@@ -5,6 +5,8 @@ namespace App\Support;
 use Illuminate\Contracts\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The one way list endpoints read search, sort, filters and paging from the query string:
@@ -88,6 +90,54 @@ final class ListQuery
         }
 
         return $query;
+    }
+
+    /**
+     * The request's filters as trimmed text, for those a list applies itself. Anything that is not a
+     * plain value becomes ''.
+     *
+     * @return array<string, string>
+     */
+    public static function filters(Request $request): array
+    {
+        return array_map(fn ($value) => is_scalar($value) ? trim((string) $value) : '', (array) $request->query('filter', []));
+    }
+
+    /**
+     * Keeps rows whose number is from filter[<name>_from] to filter[<name>_to], both included.
+     *
+     * @param  array<string, string>  $filters
+     */
+    public static function applyNumbers(EloquentBuilder $query, array $filters, string $name, string $column): EloquentBuilder
+    {
+        foreach (["{$name}_from" => '>=', "{$name}_to" => '<='] as $key => $operator) {
+            if (preg_match('/^\d{1,10}$/', $filters[$key] ?? '')) {
+                $query->where($column, $operator, (int) $filters[$key]);
+            }
+        }
+
+        return $query;
+    }
+
+    /** Keeps rows where this text column is empty. */
+    public static function applyMissing(EloquentBuilder $query, string $column): EloquentBuilder
+    {
+        return $query->where(fn ($inner) => $inner->whereNull($column)->orWhere($column, ''));
+    }
+
+    /** The different texts in a column (job titles, authors…), for a filter's choices. $column comes from code, never from the request. */
+    public static function choices(EloquentBuilder $query, string $column): Collection
+    {
+        $text = DB::raw("TRIM({$column}) as choice");
+
+        return $query->toBase()->select($text)->whereNotNull($column)->whereRaw("TRIM({$column}) <> ''")
+            ->distinct()->orderBy('choice')->pluck('choice');
+    }
+
+    /** Keeps rows with exactly this text, one of choices(). Commas are part of the text. */
+    public static function applyChoice(EloquentBuilder $query, string $column, ?string $choice): EloquentBuilder
+    {
+        return ($choice ?? '') === '' ? $query : $query->whereRaw("TRIM({$column}) = ?", [$choice]);
     }
 
     public function defaultSort(string $sort): self

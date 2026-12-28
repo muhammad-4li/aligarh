@@ -40,6 +40,7 @@ class UserController extends Controller
     #[OA\Parameter\Query(name: 'filter[type]', schema: new OA\Schema(type: 'string', enum: ['teacher', 'employee']))]
     #[OA\Parameter\Query(name: 'filter[active]', schema: new OA\Schema(type: 'string', enum: ['0', '1']))]
     #[OA\Parameter\Query(name: 'filter[role_id]', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[session_id]', description: 'May open this academic session', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(StaffUserListResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
@@ -48,6 +49,11 @@ class UserController extends Controller
         $role = $request->input('filter.role_id');
         $query = User::query()->notDeveloper()->staff()->with('roles:id,name')
             ->when($role, fn ($q) => $q->whereHas('roles', fn ($inner) => $inner->whereKey((int) $role)));
+        $session = ListQuery::filters($request)['session_id'] ?? '';
+        if (ctype_digit($session)) {
+            // Saved as text (["1"]); numbers are allowed for too.
+            $query->where(fn ($inner) => $inner->whereJsonContains('allow_session', $session)->orWhereJsonContains('allow_session', (int) $session));
+        }
         $request->query->set('filter', array_diff_key((array) $request->query('filter', []), ['role_id' => true]));
         $page = ListQuery::for($request)->searchable('users.name', 'users.email')->sortable(['name' => 'users.name'])
             ->filterable(['type' => 'users.user_type', 'active' => 'users.active'])->defaultSort('name')->paginate($query);

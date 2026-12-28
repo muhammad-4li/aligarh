@@ -23,6 +23,8 @@ export function useClassOptions() {
         pending = null
         throw error
       })
+    // Whoever needs to know waits for `ready`; for the rest the choices just stay empty.
+    pending.catch(() => undefined)
   }
   return { classes, ready: pending }
 }

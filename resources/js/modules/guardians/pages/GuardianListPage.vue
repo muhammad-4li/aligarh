@@ -6,18 +6,18 @@ import { RouterLink, useRouter } from 'vue-router'
 import ContactActions from '@/components/app/ContactActions.vue'
 import DataTable from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
-import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import TablePagination from '@/components/app/TablePagination.vue'
 import type { Column } from '@/components/app/types'
 import ViewToggle from '@/components/app/ViewToggle.vue'
-import { Avatar, Badge, Button, Card, Select, Skeleton } from '@/components/ui'
+import { Avatar, Badge, Button, Card, Skeleton } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
 import type { GuardianOption } from '@/lib/lookups/guardians'
 import { useAuthStore } from '@/stores/auth'
 import { listGuardians } from '../api'
 import GuardianActions from '../components/GuardianActions.vue'
 import GuardianCard from '../components/GuardianCard.vue'
+import GuardianFilterBar from '../components/GuardianFilterBar.vue'
 import GuardianFormDialog from '../components/GuardianFormDialog.vue'
 import type { GuardianListItem } from '../types'
 import { formatPhone } from '@/lib/contact'
@@ -28,16 +28,6 @@ const table = useTable(listGuardians, { defaultSort: 'name' })
 const { state } = table
 const addOpen = ref(false)
 const layout = useLocalStorage<'table' | 'cards'>('aligarh-guardians-layout', 'table')
-
-const ALL = 'all'
-const studyingOptions = [
-  { value: ALL, label: 'All guardians' },
-  { value: '1', label: 'With a child studying' },
-  { value: '0', label: 'No child studying now' },
-]
-function setStudying(value: string | undefined): void {
-  state.filters = { ...state.filters, studying: value === ALL ? undefined : value }
-}
 
 const columns: Column[] = [
   { key: 'name', label: 'Guardian', sort: true, primary: true },
@@ -85,9 +75,7 @@ function onAdded(guardian: GuardianOption): void {
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Name, phone, email or occupation" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.studying ?? ALL" :options="studyingOptions" class="w-52" aria-label="Children" @update:model-value="setStudying" />
-        </FilterBar>
+        <GuardianFilterBar :table="table" />
       </template>
 
       <template #cell-name="{ row }">
@@ -133,9 +121,7 @@ function onAdded(guardian: GuardianOption): void {
     <!-- Cards -->
     <div v-else class="grid gap-4">
       <Card class="p-3">
-        <FilterBar v-model:search="state.search" placeholder="Name, phone, email or occupation" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.studying ?? ALL" :options="studyingOptions" class="w-52" aria-label="Children" @update:model-value="setStudying" />
-        </FilterBar>
+        <GuardianFilterBar :table="table" />
       </Card>
       <div v-if="table.loading.value && rows.length === 0" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Skeleton v-for="n in 6" :key="n" class="h-56 rounded-lg" />

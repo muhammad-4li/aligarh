@@ -3,12 +3,14 @@ import { Pencil, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
 import { Badge, Button, Select } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
+import { ALL, anyOption, filterSetter, tagList, textOptions, textTag } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
-import { itemCategories, listItems } from '../api'
+import { itemCategories, itemLocations, listItems } from '../api'
 import ItemFormDialog from '../components/ItemFormDialog.vue'
 import type { StockItem } from '../types'
 
@@ -17,12 +19,16 @@ const auth = useAuthStore()
 const table = useTable(listItems, { defaultSort: 'name' })
 const { state } = table
 
-const ALL = 'all'
-const categoryOptions = computed(() => [{ value: ALL, label: 'All categories' }, ...itemCategories.value.map((name) => ({ value: name, label: name }))])
-const stockOptions = [{ value: ALL, label: 'Any stock' }, { value: '1', label: 'Running low' }]
-function setFilter(key: string, value: string | undefined): void {
-  state.filters = { ...state.filters, [key]: value === ALL ? undefined : value }
-}
+const categoryOptions = computed(() => textOptions('All categories', itemCategories.value))
+const locationOptions = computed(() => textOptions('Anywhere', itemLocations.value))
+const stockOptions = [anyOption('Any stock'), { value: 'low', label: 'Running low' }, { value: 'out', label: 'Out of stock' }]
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    textTag('location', on.location, 'Kept in'),
+  )
+})
+const set = filterSetter(state)
 
 const formOpen = ref(false)
 const editing = ref<StockItem | null>(null)
@@ -69,9 +75,22 @@ const total = computed(() => table.meta.value?.total)
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Item, category or place" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.category ?? ALL" :options="categoryOptions" class="w-40" aria-label="Category" @update:model-value="(v) => setFilter('category', v)" />
-          <Select :model-value="state.filters.low ?? ALL" :options="stockOptions" class="w-36" aria-label="Stock" @update:model-value="(v) => setFilter('low', v)" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Item, category or place"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.category ?? ALL" :options="categoryOptions" class="w-40" aria-label="Category" @update:model-value="(value) => set({ category: value })" />
+          <Select :model-value="state.filters.stock ?? ALL" :options="stockOptions" class="w-36" aria-label="Stock" @update:model-value="(value) => set({ stock: value })" />
+
+          <template #more>
+            <FormField v-slot="f" label="Kept in">
+              <Select v-bind="f" :model-value="state.filters.location ?? ALL" :options="locationOptions" @update:model-value="(value) => set({ location: value })" />
+            </FormField>
+          </template>
         </FilterBar>
       </template>
       <template #cell-name="{ row }">

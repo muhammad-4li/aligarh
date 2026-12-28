@@ -24,6 +24,8 @@ class TeacherController extends StaffController
 
     protected function legacyFolder(): string { return 'teacher'; }
 
+    protected function jobColumn(): string { return 'subject'; }
+
     protected function photoColumn(): string { return 'image_dir'; }
 
     protected function photoUrlColumn(): string { return 'image_url'; }
@@ -34,6 +36,17 @@ class TeacherController extends StaffController
         return Teacher::query()
             ->withCount(['subjects', 'routines as periods_count'])
             ->with(['sections:id,name,class_id,teacher_id', 'sections.Classe:id,name']);
+    }
+
+    protected function narrow(\Illuminate\Database\Eloquent\Builder $query, array $filters): \Illuminate\Database\Eloquent\Builder
+    {
+        match ($filters['class_teacher'] ?? '') {
+            '1' => $query->whereHas('sections'),
+            '0' => $query->whereDoesntHave('sections'),
+            default => null,
+        };
+
+        return parent::narrow($query, $filters);
     }
 
     protected function searchColumns(): array
@@ -71,6 +84,13 @@ class TeacherController extends StaffController
     #[OA\Operation\Get(path: '/teachers', operationId: 'listTeachers', summary: 'Teachers, by name', tags: ['Staff'])]
     #[OA\Parameter\Query(name: 'search', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['name', '-name', 'date_of_joining', '-date_of_joining']))]
+    #[OA\Parameter\Query(name: 'filter[gender]', schema: new OA\Schema(type: 'string', enum: ['Male', 'Female']))]
+    #[OA\Parameter\Query(name: 'filter[login]', description: '1 has a sign-in, 0 has none', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
+    #[OA\Parameter\Query(name: 'filter[job]', description: 'One of `jobs` in the answer', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[joined_from]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[joined_to]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[missing]', schema: new OA\Schema(type: 'string', enum: ['phone']))]
+    #[OA\Parameter\Query(name: 'filter[class_teacher]', description: '1 class teacher of a section, 0 of none', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(StaffListResponse::class))]

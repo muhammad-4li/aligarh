@@ -6,7 +6,6 @@ import { RouterLink } from 'vue-router'
 import ContactActions from '@/components/app/ContactActions.vue'
 import DataTable from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
-import FilterBar from '@/components/app/FilterBar.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import TablePagination from '@/components/app/TablePagination.vue'
 import type { Column } from '@/components/app/types'
@@ -20,6 +19,7 @@ import { useAuthStore } from '@/stores/auth'
 import { listStaff } from '../api'
 import StaffActions from '../components/StaffActions.vue'
 import StaffCard from '../components/StaffCard.vue'
+import StaffFilterBar from '../components/StaffFilterBar.vue'
 import { staffKinds, type StaffKind } from '../kinds'
 import type { StaffMember } from '../types'
 
@@ -42,7 +42,6 @@ const columns = computed<Column[]>(() => [
 ])
 const rows = computed(() => table.rows.value as unknown as Array<StaffMember & Record<string, unknown>>)
 const total = computed(() => table.meta.value?.total)
-const searchHint = computed(() => (isTeacher.value ? 'Name, phone, subject, qualification or ID card' : 'Name, phone, job or ID card'))
 </script>
 
 <template>
@@ -73,7 +72,7 @@ const searchHint = computed(() => (isTeacher.value ? 'Name, phone, subject, qual
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" :placeholder="searchHint" :active="table.hasFilters.value" @clear="table.clearFilters" />
+        <StaffFilterBar :table="table" :kind="kind" />
       </template>
       <template #cell-name="{ row }">
         <div class="flex items-center gap-3">
@@ -115,14 +114,14 @@ const searchHint = computed(() => (isTeacher.value ? 'Name, phone, subject, qual
     <!-- Cards -->
     <div v-else class="grid gap-4">
       <Card class="p-3">
-        <FilterBar v-model:search="state.search" :placeholder="searchHint" :active="table.hasFilters.value" @clear="table.clearFilters" />
+        <StaffFilterBar :table="table" :kind="kind" />
       </Card>
       <div v-if="table.loading.value && rows.length === 0" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Skeleton v-for="n in 6" :key="n" class="h-56 rounded-lg" />
       </div>
       <Card v-else-if="rows.length === 0">
-        <EmptyState :icon="Users" :title="table.hasFilters.value ? 'Nothing matches this search' : `No ${config.many.toLowerCase()} yet`">
-          <Button v-if="table.hasFilters.value" variant="outline" @click="table.clearFilters">Clear search</Button>
+        <EmptyState :icon="Users" :title="table.hasFilters.value ? 'Nothing matches these filters' : `No ${config.many.toLowerCase()} yet`">
+          <Button v-if="table.hasFilters.value" variant="outline" @click="table.clearFilters">Clear filters</Button>
         </EmptyState>
       </Card>
       <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" :class="table.loading.value && 'opacity-60'">

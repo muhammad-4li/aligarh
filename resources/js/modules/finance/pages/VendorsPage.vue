@@ -4,10 +4,12 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
-import { Button } from '@/components/ui'
+import { Button, ChoiceGroup } from '@/components/ui'
 import { useTable } from '@/composables/useTable'
+import { ALL, anyOption, choiceTag, filterSetter, tagList } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
 import { listVendors } from '../api'
 import VendorFormDialog from '../components/VendorFormDialog.vue'
@@ -18,6 +20,17 @@ import { cleanPhone, formatPhone } from '@/lib/contact'
 const auth = useAuthStore()
 const table = useTable(listVendors, { defaultSort: 'name' })
 const { state } = table
+const set = filterSetter(state)
+
+const voucherOptions = [anyOption(), { value: '1', label: 'With vouchers' }, { value: '0', label: 'None yet' }]
+const missingOptions = [anyOption(), { value: 'phone', label: 'No phone' }]
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    choiceTag('vouchers', on.vouchers, [voucherOptions[1]!, { value: '0', label: 'No vouchers yet' }]),
+    choiceTag('missing', on.missing, missingOptions),
+  )
+})
 
 const formOpen = ref(false)
 const editing = ref<Vendor | null>(null)
@@ -64,7 +77,23 @@ const total = computed(() => table.meta.value?.total)
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Vendor, contact person, phone or email" :active="table.hasFilters.value" @clear="table.clearFilters" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Vendor, contact person, phone or email"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <template #more>
+            <FormField v-slot="f" label="Vouchers">
+              <ChoiceGroup v-bind="f" :model-value="state.filters.vouchers ?? ALL" :options="voucherOptions" aria-label="Vouchers" @update:model-value="(value) => set({ vouchers: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Missing details">
+              <ChoiceGroup v-bind="f" :model-value="state.filters.missing ?? ALL" :options="missingOptions" aria-label="Missing details" @update:model-value="(value) => set({ missing: value })" />
+            </FormField>
+          </template>
+        </FilterBar>
       </template>
       <template #cell-name="{ row }">
         <span class="block truncate font-medium">{{ row.name }}</span>

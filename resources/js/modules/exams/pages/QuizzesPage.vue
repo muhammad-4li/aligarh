@@ -1,28 +1,33 @@
 <script setup lang="ts">
 import { EllipsisVertical, ListChecks, Pencil, Plus, Trash2 } from '@lucide/vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import DataTable from '@/components/app/DataTable.vue'
+import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
+import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
-import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, Select } from '@/components/ui'
+import { Button, ChoiceGroup, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, Select } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { useTable } from '@/composables/useTable'
 import { formatDate } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
 import { useClassOptions } from '@/lib/lookups/classes'
+import { useTeacherOptions } from '@/lib/lookups/teachers'
+import { ALL, anyOption, choiceTag, filterSetter, idOptions, tagList } from '@/lib/filters'
 import { useAuthStore } from '@/stores/auth'
-import { deleteQuiz, listQuizzes } from '../api'
+import { deleteQuiz, listClassSubjects, listQuizzes } from '../api'
 import QuizFormDialog from '../components/QuizFormDialog.vue'
-import type { Quiz } from '../types'
+import type { IdName, Quiz } from '../types'
 
 const auth = useAuthStore()
 const confirm = useConfirm()
 const { classes } = useClassOptions()
 const table = useTable(listQuizzes, { defaultSort: '-date' })
 const { state } = table
+const set = filterSetter(state)
 
 const formOpen = ref(false)
 const editing = ref<Quiz | null>(null)
@@ -47,8 +52,29 @@ async function remove(quiz: Quiz): Promise<void> {
   }
 }
 
-const ALL = 'all'
-const classOptions = computed(() => [{ value: ALL, label: 'All classes' }, ...classes.value.map((item) => ({ value: String(item.id), label: item.name }))])
+const { teachers } = useTeacherOptions()
+const subjects = ref<IdName[]>([])
+watch(() => state.filters.class_id, async (id) => {
+  subjects.value = []
+  const list = id ? await listClassSubjects(Number(id)).catch(() => []) : []
+  // Another class may have been chosen while this one loaded.
+  if (state.filters.class_id === id) subjects.value = list
+}, { immediate: true })
+
+const classOptions = computed(() => idOptions('All classes', classes.value))
+const sectionOptions = computed(() => idOptions('All sections', classes.value.find((item) => String(item.id) === state.filters.class_id)?.sections ?? []))
+const subjectOptions = computed(() => idOptions('All subjects', subjects.value))
+const teacherOptions = computed(() => idOptions('All teachers', teachers.value))
+const markedOptions = [anyOption(), { value: '1', label: 'Entered' }, { value: '0', label: 'Not entered' }]
+const tags = computed(() => {
+  const on = state.filters
+  return tagList(
+    choiceTag('section_id', on.section_id, sectionOptions.value, 'Section'),
+    choiceTag('subject_id', on.subject_id, subjectOptions.value),
+    choiceTag('teacher_id', on.teacher_id, teacherOptions.value),
+    choiceTag('marked', on.marked, markedOptions, 'Marks'),
+  )
+})
 const columns: Column[] = [
   { key: 'title', label: 'Quiz', sort: true, primary: true },
   { key: 'date', label: 'Date', sort: true },
@@ -90,8 +116,31 @@ const canMarks = computed(() => auth.can('quizresult.index'))
       @clear-filters="table.clearFilters"
     >
       <template #toolbar>
-        <FilterBar v-model:search="state.search" placeholder="Quiz title" :active="table.hasFilters.value" @clear="table.clearFilters">
-          <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="(v) => (state.filters = { ...state.filters, class_id: v === ALL ? undefined : v })" />
+        <FilterBar
+          v-model:search="state.search"
+          placeholder="Quiz title"
+          :active="table.hasFilters.value"
+          :tags="tags"
+          @clear="table.clearFilters"
+          @remove="table.removeFilters"
+        >
+          <Select :model-value="state.filters.class_id ?? ALL" :options="classOptions" class="w-40" aria-label="Class" @update:model-value="(value) => set({ class_id: value, section_id: undefined, subject_id: undefined })" />
+          <DateRangeInput :model-value="{ from: state.filters.from, to: state.filters.to }" label="Quiz dates" class="w-56" @update:model-value="(range: DateRangeValue) => set({ from: range.from, to: range.to })" />
+
+          <template #more>
+            <FormField v-slot="f" label="Section" :hint="state.filters.class_id ? undefined : 'Choose a class first.'">
+              <Select v-bind="f" :model-value="state.filters.section_id ?? ALL" :options="sectionOptions" :disabled="!state.filters.class_id" @update:model-value="(value) => set({ section_id: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Subject" :hint="state.filters.class_id ? undefined : 'Choose a class first.'">
+              <Select v-bind="f" :model-value="state.filters.subject_id ?? ALL" :options="subjectOptions" :disabled="!state.filters.class_id" @update:model-value="(value) => set({ subject_id: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Teacher">
+              <Select v-bind="f" :model-value="state.filters.teacher_id ?? ALL" :options="teacherOptions" @update:model-value="(value) => set({ teacher_id: value })" />
+            </FormField>
+            <FormField v-slot="f" label="Marks">
+              <ChoiceGroup v-bind="f" :model-value="state.filters.marked ?? ALL" :options="markedOptions" aria-label="Marks" @update:model-value="(value) => set({ marked: value })" />
+            </FormField>
+          </template>
         </FilterBar>
       </template>
       <template #cell-title="{ row }">

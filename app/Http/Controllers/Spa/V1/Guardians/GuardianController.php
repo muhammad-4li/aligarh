@@ -15,6 +15,7 @@ use App\OpenApi\Spa\GuardianListResponse;
 use App\OpenApi\Spa\GuardianOption;
 use App\OpenApi\Spa\GuardianResponse;
 use App\OpenApi\Spa\StudentInvoicesResponse;
+use App\Services\Students\StudentFilters;
 use App\Support\ListQuery;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,10 @@ class GuardianController extends Controller
     #[OA\Parameter\Query(name: 'search', description: 'Name, phone, email or occupation', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['name', '-name', 'children', '-children']))]
     #[OA\Parameter\Query(name: 'filter[studying]', schema: new OA\Schema(type: 'string', enum: ['1', '0'], description: '1 with a child studying, 0 with none'))]
+    #[OA\Parameter\Query(name: 'filter[class_id]', description: 'With a child studying in this class', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'filter[siblings]', description: '1 with two or more children studying', schema: new OA\Schema(type: 'string', enum: ['1']))]
+    #[OA\Parameter\Query(name: 'filter[fee]', description: 'A child whose latest invoice is not paid. Ignored for users who do not see fees', schema: new OA\Schema(type: 'string', enum: ['unpaid']))]
+    #[OA\Parameter\Query(name: 'filter[missing]', schema: new OA\Schema(type: 'string', enum: ['phone']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(GuardianListResponse::class))]
@@ -46,6 +51,21 @@ class GuardianController extends Controller
             $query->has('ActiveStudents');
         } elseif ($studying === '0') {
             $query->doesntHave('ActiveStudents');
+        }
+
+        $filters = ListQuery::filters($request);
+        if (ctype_digit($filters['class_id'] ?? '')) {
+            $query->whereHas('ActiveStudents', fn ($child) => $child->where('class_id', (int) $filters['class_id']));
+        }
+        if (($filters['siblings'] ?? '') === '1') {
+            $query->has('ActiveStudents', '>=', 2);
+        }
+        if (($filters['missing'] ?? '') === 'phone') {
+            ListQuery::applyMissing($query, 'guardians.phone');
+        }
+        // Children who left can still owe fees, so every child counts. Only for users who see fees.
+        if (($filters['fee'] ?? '') === 'unpaid' && $this->permissions->allows($request->user(), 'fee.index')) {
+            $query->whereHas('Students', fn ($child) => StudentFilters::apply($child, ['fee' => 'unpaid'], true));
         }
 
         $page = ListQuery::for($request)

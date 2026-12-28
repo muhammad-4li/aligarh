@@ -1,9 +1,14 @@
+import { ref } from 'vue'
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
 import type { Enquiry, EnquiryInput } from './types'
 
+/** Every previous school given, from the last list request. */
+export const previousSchools = ref<string[]>([])
+
 export async function listEnquiries(params: ListParams): Promise<Paginated<Enquiry>> {
-  const { data } = await http.get<Paginated<Enquiry>>('/enquiries', { params: listQuery({ ...params }) })
+  const { data } = await http.get<Paginated<Enquiry> & { schools: string[] }>('/enquiries', { params: listQuery({ ...params }) })
+  previousSchools.value = data.schools
   return data
 }
 

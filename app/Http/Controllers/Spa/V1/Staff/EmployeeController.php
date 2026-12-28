@@ -22,6 +22,8 @@ class EmployeeController extends StaffController
 
     protected function legacyFolder(): string { return 'employee'; }
 
+    protected function jobColumn(): string { return 'role'; }
+
     protected function photoColumn(): string { return 'img_dir'; }
 
     protected function photoUrlColumn(): string { return 'img_url'; }
@@ -68,6 +70,12 @@ class EmployeeController extends StaffController
     #[OA\Operation\Get(path: '/employees', operationId: 'listEmployees', summary: 'Employees, by name', tags: ['Staff'])]
     #[OA\Parameter\Query(name: 'search', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['name', '-name', 'date_of_joining', '-date_of_joining']))]
+    #[OA\Parameter\Query(name: 'filter[gender]', schema: new OA\Schema(type: 'string', enum: ['Male', 'Female']))]
+    #[OA\Parameter\Query(name: 'filter[login]', description: '1 has a sign-in, 0 has none', schema: new OA\Schema(type: 'string', enum: ['1', '0']))]
+    #[OA\Parameter\Query(name: 'filter[job]', description: 'One of `jobs` in the answer', schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter\Query(name: 'filter[joined_from]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[joined_to]', schema: new OA\Schema(type: 'string', format: 'date'))]
+    #[OA\Parameter\Query(name: 'filter[missing]', schema: new OA\Schema(type: 'string', enum: ['phone']))]
     #[OA\Parameter\Query(name: 'page', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 100))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(StaffListResponse::class))]
