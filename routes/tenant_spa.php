@@ -43,6 +43,7 @@ use App\Http\Controllers\Spa\V1\AuthController;
 use App\Http\Controllers\Spa\V1\DashboardController;
 use App\Http\Controllers\Spa\V1\Enquiries\EnquiryController;
 use App\Http\Controllers\Spa\V1\Exams\ExamController;
+use App\Http\Controllers\Spa\V1\Exams\ClassMarksController;
 use App\Http\Controllers\Spa\V1\Exams\MarksController;
 use App\Http\Controllers\Spa\V1\Exams\QuizController;
 use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
@@ -303,6 +304,10 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:manage-result.make,manage-result.bulk.store')->name('exams.marks.show');
         Route::put('exams/{exam}/marks/{subject}', [MarksController::class, 'save'])->whereNumber(['exam', 'subject'])
             ->middleware('permission.route:manage-result.make,manage-result.bulk.store')->name('exams.marks.save');
+        Route::get('exams/{exam}/classes/{class}/marks', [ClassMarksController::class, 'show'])->whereNumber(['exam', 'class'])
+            ->middleware('permission.route:manage-result.make,manage-result.bulk.store')->name('exams.class-marks.show');
+        Route::put('exams/{exam}/classes/{class}/marks', [ClassMarksController::class, 'save'])->whereNumber(['exam', 'class'])
+            ->middleware('permission.route:manage-result.make,manage-result.bulk.store')->name('exams.class-marks.save');
         Route::get('exams/{exam}/remarks', [MarksController::class, 'remarks'])->whereNumber('exam')
             ->middleware('permission.route:manage-result.maketranscript')->name('exams.remarks.show');
         Route::put('exams/{exam}/remarks', [MarksController::class, 'saveRemarks'])->whereNumber('exam')

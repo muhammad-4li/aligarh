@@ -39,6 +39,7 @@ async function setup(permissions: string[], path: string) {
     routes: [
       { path: '/results', name: 'results', component: stub },
       { path: '/results/:exam/subjects/:subject', name: 'result-marks', component: stub },
+      { path: '/results/:exam/classes/:class', name: 'result-class-marks', component: stub },
     ],
   })
   await router.push(path)
@@ -63,6 +64,7 @@ describe('Results pages', () => {
     expect(wrapper.text()).toContain('Theory 60 + Oral 40 = 100')
     expect(wrapper.text()).toContain('2 of 2 students')
     expect(wrapper.find('a[href="/results/1/subjects/2"]').text()).toContain('Change marks')
+    expect(wrapper.find('a[href="/results/1/classes/1"]').text()).toContain('Enter all subjects')
     expect(wrapper.text()).not.toContain('Remarks')
   })
 

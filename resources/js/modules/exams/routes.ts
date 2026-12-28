@@ -21,6 +21,13 @@ export const examRoutes: RouteRecordRaw[] = [
     meta: { title: 'Enter marks', permission: ['manage-result.make', 'manage-result.bulk.store'], navName: 'results' },
   },
   {
+    path: 'results/:exam(\\d+)/classes/:class(\\d+)',
+    name: 'result-class-marks',
+    component: () => import('./pages/ClassMarksPage.vue'),
+    props: (route) => ({ examId: Number(route.params.exam), classId: Number(route.params.class) }),
+    meta: { title: 'Class marks', permission: ['manage-result.make', 'manage-result.bulk.store'], navName: 'results' },
+  },
+  {
     path: 'exam-reports',
     name: 'exam-reports',
     component: () => import('./pages/ExamReportsPage.vue'),

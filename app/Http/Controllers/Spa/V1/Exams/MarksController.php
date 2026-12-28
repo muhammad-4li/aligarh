@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Model\Classe;
 use App\Model\Exam;
 use App\Model\ExamRemark;
-use App\Model\Student;
 use App\Model\StudentResult;
 use App\Model\Subject;
 use App\Model\SubjectResultAttribute;
@@ -15,7 +14,7 @@ use App\OpenApi\Spa\ExamRemarksInput;
 use App\OpenApi\Spa\ExamRemarksResponse;
 use App\OpenApi\Spa\SubjectMarksInput;
 use App\OpenApi\Spa\SubjectMarksResponse;
-use Illuminate\Database\Eloquent\Collection;
+use App\Services\Exams\ExamMarks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +31,8 @@ use OpenApi\Spec as OA;
  */
 class MarksController extends Controller
 {
+    public function __construct(private ExamMarks $marks) {}
+
     #[OA\Operation\Get(path: '/exams/{exam}/marks', operationId: 'classMarks', summary: "Where a class's marks stand: each examinable subject with how many students have marks", tags: ['Exams'])]
     #[OA\Parameter\Path(name: 'exam', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter\Query(name: 'class_id', required: true, schema: new OA\Schema(type: 'integer'))]
@@ -43,7 +44,7 @@ class MarksController extends Controller
     {
         $exam = $this->exam($request, $exam);
         $class = $this->classFrom($request);
-        $students = $this->students($exam, $class->id);
+        $students = $this->marks->students($exam, $class->id);
         $sheets = SubjectResultAttribute::query()->where(['exam_id' => $exam->id, 'class_id' => $class->id])->get()->keyBy('subject_id');
         $entered = StudentResult::query()->whereIn('subject_result_attribute_id', $sheets->pluck('id')->all() ?: [0])
             ->whereIn('student_id', $students->modelKeys() ?: [0])
@@ -54,9 +55,9 @@ class MarksController extends Controller
             'exam' => ['id' => $exam->id, 'name' => $exam->name],
             'class' => ['id' => $class->id, 'name' => $class->name],
             'students' => $students->count(),
-            'subjects' => $this->subjects($class->id)->map(function (Subject $subject) use ($sheets, $entered) {
+            'subjects' => $this->marks->subjects($class->id)->map(function (Subject $subject) use ($sheets, $entered) {
                 $sheet = $sheets->get($subject->id);
-                $parts = $this->parts($subject, $sheet);
+                $parts = $this->marks->parts($subject, $sheet);
 
                 return [
                     'id' => $subject->id,
@@ -111,7 +112,7 @@ class MarksController extends Controller
         ]);
 
         $parts = array_map(fn ($part) => ['name' => trim($part['name']), 'marks' => (int) $part['marks']], array_values($data['parts']));
-        $roster = $this->students($exam, (int) $subject->class_id)->keyBy('id');
+        $roster = $this->marks->students($exam, (int) $subject->class_id)->keyBy('id');
         $rows = [];
 
         foreach ($data['students'] as $index => $row) {
@@ -143,33 +144,8 @@ class MarksController extends Controller
         }
 
         DB::transaction(function () use ($exam, $subject, $parts, $rows, $request) {
-            $sheet = SubjectResultAttribute::query()->firstOrNew(['subject_id' => $subject->id, 'class_id' => $subject->class_id, 'exam_id' => $exam->id]);
-            $sheet->total_marks = array_sum(array_column($parts, 'marks'));
-            $sheet->attributes = $parts;
-            $sheet->save();
-
-            foreach ($rows as $studentId => $marks) {
-                if ($marks === null) {
-                    StudentResult::query()->where(['subject_result_attribute_id' => $sheet->id, 'student_id' => $studentId])->delete();
-                    continue;
-                }
-                $remark = ExamRemark::query()->firstOrCreate(
-                    ['exam_id' => $exam->id, 'class_id' => $subject->class_id, 'student_id' => $studentId],
-                    ['remarks' => '', 'rank' => 0],
-                );
-                $result = StudentResult::query()->firstOrNew(['subject_result_attribute_id' => $sheet->id, 'student_id' => $studentId]);
-                $result->fill([
-                    'exam_remark_id' => $remark->id,
-                    'subject_id' => $subject->id,
-                    'exam_id' => $exam->id,
-                    'obtain_marks' => $marks,
-                    'total_obtain_marks' => array_sum(array_column($marks, 'marks')),
-                ]);
-                if ($result->exists) {
-                    $result->updated_by = $request->user()->id;
-                }
-                $result->save();
-            }
+            $this->marks->lock($exam);
+            $this->marks->write($exam, $subject, $parts, $rows, (int) $request->user()->id);
         });
 
         return response()->json(['data' => $this->sheet($exam, $subject)]);
@@ -240,40 +216,11 @@ class MarksController extends Controller
         return Classe::query()->findOrFail($request->integer('class_id'));
     }
 
-    private function subjects(int $classId): Collection
-    {
-        return Subject::query()->where('class_id', $classId)->where('examinable', 1)->orderBy('id')->get(['id', 'name', 'class_id', 'default_attributes']);
-    }
-
-    /** The class list of the exam's session: students still studying, or who left after the exam began. */
-    private function students(Exam $exam, int $classId): Collection
-    {
-        return Student::query()
-            ->join('academic_session_history as history', 'students.id', '=', 'history.student_id')
-            ->where('history.academic_session_id', $exam->academic_session_id)
-            ->where('history.class_id', $classId)
-            ->where(fn ($query) => $query->where('students.active', 1)->orWhere('students.date_of_leaving', '>=', $exam->getRawOriginal('start_date')))
-            ->orderBy('students.name')
-            ->get(['students.id', 'students.name', 'students.gr_no']);
-    }
-
-    /** @return list<array{name: string, marks: int}> */
-    private function parts(Subject $subject, ?SubjectResultAttribute $sheet): array
-    {
-        $source = $sheet ? json_decode(json_encode($sheet->attributes), true) : ($subject->default_attributes ?? []);
-        $parts = collect($source ?: [])
-            ->filter(fn ($part) => ! empty($part['name']))
-            ->map(fn ($part) => ['name' => (string) $part['name'], 'marks' => (int) ($part['marks'] ?? 0)])
-            ->values()->all();
-
-        return $parts ?: [['name' => 'Marks', 'marks' => 100]];
-    }
-
     private function sheet(Exam $exam, Subject $subject): array
     {
         $sheet = SubjectResultAttribute::query()->where(['subject_id' => $subject->id, 'class_id' => $subject->class_id, 'exam_id' => $exam->id])->first();
-        $parts = $this->parts($subject, $sheet);
-        $students = $this->students($exam, (int) $subject->class_id);
+        $parts = $this->marks->parts($subject, $sheet);
+        $students = $this->marks->students($exam, (int) $subject->class_id);
         $results = $sheet
             ? StudentResult::query()->where('subject_result_attribute_id', $sheet->id)->get()->keyBy('student_id')
             : collect();
@@ -286,16 +233,12 @@ class MarksController extends Controller
             'saved' => (bool) $sheet,
             'students' => $students->map(function ($student) use ($results, $parts) {
                 $result = $results->get($student->id);
-                $saved = $result ? collect(json_decode(json_encode($result->obtain_marks), true))->keyBy('name') : null;
 
                 return [
                     'id' => $student->id,
                     'name' => $student->name,
                     'gr_no' => $student->gr_no ?: null,
-                    'marks' => $saved ? array_map(fn ($part) => [
-                        'marks' => isset($saved[$part['name']]) ? (float) $saved[$part['name']]['marks'] : null,
-                        'present' => isset($saved[$part['name']]) ? filter_var($saved[$part['name']]['attendance'] ?? true, FILTER_VALIDATE_BOOLEAN) : true,
-                    ], $parts) : null,
+                    'marks' => $this->marks->read($result, $parts),
                     'total' => $result ? (float) $result->total_obtain_marks : null,
                 ];
             })->values()->all(),

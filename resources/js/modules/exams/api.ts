@@ -1,6 +1,7 @@
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
-import type { ClassMarks, Exam, ExamInput, ExamRemarks, IdName, MarkPart, PartMark, Quiz, QuizInput, QuizResults, SubjectMarks } from './types'
+import type { GridChange } from '@/components/grid/types'
+import type { ClassMarks, ClassMarksGrid, Exam, ExamInput, ExamRemarks, IdName, MarkPart, PartMark, Quiz, QuizInput, QuizResults, SubjectMarks } from './types'
 
 export async function listExams(): Promise<{ exams: Exam[]; kinds: IdName[] }> {
   const { data } = await http.get<{ data: Exam[]; kinds: IdName[] }>('/exams')
@@ -19,6 +20,16 @@ export async function listActiveExams(): Promise<IdName[]> {
 
 export async function getClassMarks(examId: number, classId: number): Promise<ClassMarks> {
   const { data } = await http.get<ApiResource<ClassMarks>>(`/exams/${examId}/marks`, { params: { class_id: classId } })
+  return data.data
+}
+
+export async function getClassMarksGrid(examId: number, classId: number): Promise<ClassMarksGrid> {
+  const { data } = await http.get<ApiResource<ClassMarksGrid>>(`/exams/${examId}/classes/${classId}/marks`)
+  return data.data
+}
+
+export async function saveClassMarksGrid(examId: number, classId: number, changes: GridChange[]): Promise<ClassMarksGrid> {
+  const { data } = await http.put<ApiResource<ClassMarksGrid>>(`/exams/${examId}/classes/${classId}/marks`, { changes })
   return data.data
 }
 

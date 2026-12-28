@@ -37,6 +37,14 @@ export interface ClassMarks {
   subjects: Array<IdName & { parts: MarkPart[]; total_marks: number; entered: number }>
 }
 
+/** Every subject's marks of a class. `cells` is keyed "<subject id>:<part name>": a number, "A" for absent, or empty. */
+export interface ClassMarksGrid {
+  exam: IdName
+  class: IdName
+  subjects: Array<IdName & { parts: MarkPart[]; total_marks: number }>
+  students: Array<{ id: number; name: string; gr_no: string | null; section: string | null; cells: Record<string, string> }>
+}
+
 export interface PartMark {
   /** null when not entered yet. */
   marks: number | null

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { ClipboardList, PenLine, RefreshCw, TriangleAlert } from '@lucide/vue'
+import { ClipboardList, PenLine, Table2, RefreshCw, TriangleAlert } from '@lucide/vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 import EmptyState from '@/components/app/EmptyState.vue'
@@ -109,6 +109,10 @@ function partsLine(parts: Array<{ name: string; marks: number }>, total: number)
           <EmptyState :icon="ClipboardList" title="No subjects with marks" description="This class has no subject that is marked in exams. Turn on marks for a subject on the Subjects page." />
         </Card>
         <Card v-else-if="marks">
+          <div v-if="canEnter && marks.students" class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+            <p class="text-sm text-muted-foreground">Enter one subject at a time below, or every subject on one sheet.</p>
+            <Button as-child><RouterLink :to="{ name: 'result-class-marks', params: { exam: marks.exam.id, class: marks.class.id } }"><Table2 aria-hidden="true" />Enter all subjects</RouterLink></Button>
+          </div>
           <ul class="divide-y">
             <li v-for="subject in marks.subjects" :key="subject.id" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <div class="min-w-0 flex-1">
