@@ -5,7 +5,7 @@ namespace App\OpenApi\Spa;
 use OpenApi\Spec as OA;
 
 /** The weights and limits the reports are made with. */
-#[OA\Schema(component: 'PerformanceRules', required: ['student_weights', 'subject_weights', 'bands', 'subjects', 'attendance', 'pass_mark'])]
+#[OA\Schema(component: 'PerformanceRules', required: ['student_weights', 'subject_weights', 'teacher_weights', 'employee_weights', 'bands', 'subjects', 'attendance', 'pass_mark'])]
 class PerformanceRules
 {
     #[OA\Property]
@@ -13,6 +13,12 @@ class PerformanceRules
 
     #[OA\Property]
     public SubjectWeights $subject_weights;
+
+    #[OA\Property]
+    public TeacherWeights $teacher_weights;
+
+    #[OA\Property]
+    public EmployeeWeights $employee_weights;
 
     #[OA\Property]
     public PerformanceBandLimits $bands;

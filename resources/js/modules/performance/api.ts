@@ -2,7 +2,7 @@ import { http } from '@/lib/http'
 import type { ApiResource } from '@/types/api'
 import type {
   AttendanceAnalysis, AttentionReport, ClassReport, ClassStudentsReport, PerformanceRules, PerformanceRulesInput, ReportQuery,
-  ReviewsQuery, StudentReport, StudentReviewInput, StudentReviews, SubjectReport,
+  ReviewsQuery, StaffAppraisal, StaffAppraisalInput, StaffAppraisals, StaffKind, StaffOverview, StaffReport, StudentReport, StudentReviewInput, StudentReviews, SubjectReport,
 } from './types'
 
 export async function getStudentReviews(query: ReviewsQuery): Promise<StudentReviews> {
@@ -25,6 +25,25 @@ export const getClassStudents = (id: number, query: ReportQuery) => report<Class
 export const getSubjectReport = (classId: number, subjectId: number, query: ReportQuery) => report<SubjectReport>(`classes/${classId}/subjects/${subjectId}`, query)
 export const getAttention = (query: ReportQuery) => report<AttentionReport>('attention', query)
 export const getAttendanceAnalysis = (query: ReportQuery) => report<AttendanceAnalysis>('attendance', query)
+export const getStaffOverview = (kind: StaffKind, query: ReportQuery) => report<StaffOverview>(`${kind}s`, query)
+export const getStaffReport = (kind: StaffKind, id: number, query: ReportQuery) => report<StaffReport>(`${kind}s/${id}`, query)
+
+export async function getStaffAppraisals(kind: StaffKind, personId: number): Promise<StaffAppraisals> {
+  const { data } = await http.get<ApiResource<StaffAppraisals>>('/staff-appraisals', { params: { kind, person_id: personId } })
+  return data.data
+}
+
+/** Adds an appraisal, or changes the one with this id. */
+export async function saveStaffAppraisal(kind: StaffKind, personId: number, id: number | null, input: StaffAppraisalInput): Promise<StaffAppraisal> {
+  const { data } = id
+    ? await http.put<ApiResource<StaffAppraisal>>(`/staff-appraisals/${id}`, input)
+    : await http.post<ApiResource<StaffAppraisal>>('/staff-appraisals', { kind, person_id: personId, ...input })
+  return data.data
+}
+
+export async function deleteStaffAppraisal(id: number): Promise<void> {
+  await http.delete(`/staff-appraisals/${id}`)
+}
 
 export async function getPerformanceRules(): Promise<PerformanceRules> {
   const { data } = await http.get<ApiResource<PerformanceRules>>('/settings/performance')

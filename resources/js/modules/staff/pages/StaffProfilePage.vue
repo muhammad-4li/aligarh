@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, Mail, Pencil, Phone, RefreshCw, TriangleAlert } from '@lucide/vue'
+import { KeyRound, Mail, Pencil, Phone, RefreshCw, Star, TrendingUp, TriangleAlert } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -9,6 +9,7 @@ import { Badge, Button, Card, CardContent, CardHeader, Skeleton } from '@/compon
 import { formatDate } from '@/lib/dates'
 import { toApiError, type ApiError } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
+import AppraisalDialog from '@/modules/performance/components/AppraisalDialog.vue'
 import StudentAvatar from '@/modules/students/components/StudentAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
 import { getStaff } from '../api'
@@ -20,6 +21,7 @@ const props = defineProps<{ kind: StaffKind; id: number }>()
 const config = computed(() => staffKinds[props.kind])
 const auth = useAuthStore()
 const person = ref<StaffMember | null>(null)
+const appraising = ref(false)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
 
@@ -91,9 +93,13 @@ const teaches = computed(() => {
               <a v-if="person.email" :href="`mailto:${person.email}`" class="inline-flex items-center gap-1.5 hover:underline"><Mail class="size-3.5" aria-hidden="true" />{{ person.email }}</a>
             </div>
           </div>
-          <Button v-if="auth.can(`${config.permission}.edit`)" as-child variant="outline" size="sm">
-            <RouterLink :to="{ name: `${kind}-edit`, params: { id: person.id } }"><Pencil aria-hidden="true" />Edit</RouterLink>
-          </Button>
+          <div class="flex flex-wrap gap-2">
+            <Button v-if="auth.can('staff-performance.index')" as-child variant="outline" size="sm"><RouterLink :to="{ name: `performance-${kind}`, params: { id: person.id } }"><TrendingUp aria-hidden="true" />Performance</RouterLink></Button>
+            <Button v-if="auth.can('staff-appraisals.make')" variant="outline" size="sm" @click="appraising = true"><Star aria-hidden="true" />Appraise</Button>
+            <Button v-if="auth.can(`${config.permission}.edit`)" as-child variant="outline" size="sm">
+              <RouterLink :to="{ name: `${kind}-edit`, params: { id: person.id } }"><Pencil aria-hidden="true" />Edit</RouterLink>
+            </Button>
+          </div>
         </div>
       </Card>
 
@@ -119,6 +125,7 @@ const teaches = computed(() => {
           </CardContent>
         </Card>
       </div>
+      <AppraisalDialog v-if="auth.can('staff-appraisals.make')" v-model:open="appraising" :kind="kind" :person-id="person.id" :name="person.name" />
     </template>
   </div>
 </template>

@@ -18,6 +18,8 @@ class PerformanceSettingsController extends Controller
     private const WEIGHTS = [
         'student_weights' => ['exams', 'quizzes', 'attendance', 'reviews'],
         'subject_weights' => ['exams', 'quizzes'],
+        'teacher_weights' => ['appraisal', 'attendance', 'results', 'records'],
+        'employee_weights' => ['appraisal', 'attendance'],
     ];
 
     private const LIMITS = [
@@ -40,7 +42,7 @@ class PerformanceSettingsController extends Controller
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function show(): JsonResponse
     {
-        return response()->json(['data' => $this->settings->all()]);
+        return response()->json(['data' => $this->settings->rules()]);
     }
 
     #[OA\Operation\Put(path: '/settings/performance', operationId: 'updatePerformanceSettings', summary: 'Change how the performance reports work out scores', description: 'Each set of weights adds up to 100.', tags: ['Administration'])]
@@ -76,6 +78,8 @@ class PerformanceSettingsController extends Controller
             throw ValidationException::withMessages($errors);
         }
 
-        return response()->json(['data' => $this->settings->save($data)]);
+        $this->settings->save($data);
+
+        return response()->json(['data' => $this->settings->rules()]);
     }
 }

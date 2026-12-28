@@ -4,7 +4,7 @@ import * as api from '@/modules/performance/api'
 import PerformanceForm from '../components/settings/PerformanceForm.vue'
 
 const rules = () => ({
-  student_weights: { exams: 50, quizzes: 20, attendance: 15, reviews: 15 }, subject_weights: { exams: 70, quizzes: 30 },
+  student_weights: { exams: 50, quizzes: 20, attendance: 15, reviews: 15 }, subject_weights: { exams: 70, quizzes: 30 }, teacher_weights: { appraisal: 40, attendance: 25, results: 25, records: 10 }, employee_weights: { appraisal: 50, attendance: 50 },
   bands: { excellent: 85, good: 70, satisfactory: 55 }, subjects: { strong: 75, weak: 50, below_class: 15, drop: 15 }, attendance: { good: 95, low: 80 }, pass_mark: 40,
 })
 const save = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('button').find((item) => item.text().includes('Save rules'))

@@ -12,6 +12,16 @@ return [
     // What makes up a student's score in one subject.
     'subject_weights' => ['exams' => 70, 'quizzes' => 30],
 
+    // A teacher's score. Records are marks entered, quizzes held and monthly ratings filled in.
+    'teacher_weights' => ['appraisal' => 40, 'attendance' => 25, 'results' => 25, 'records' => 10],
+
+    // An employee's score.
+    'employee_weights' => ['appraisal' => 50, 'attendance' => 50],
+
+    // A teacher's results are compared with the same classes in other subjects, so nobody is marked down for a
+    // weak class: the same average gives `level`, and each point above or below moves it by `per_point`.
+    'teacher_results' => ['level' => 75, 'per_point' => 2],
+
     // The lowest score of each band; anything lower is "Needs support".
     'bands' => ['excellent' => 85, 'good' => 70, 'satisfactory' => 55],
 

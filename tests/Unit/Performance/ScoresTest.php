@@ -66,6 +66,27 @@ class ScoresTest extends TestCase
         $this->assertSame(['status' => $status, 'reasons' => $reasons], $this->scores()->subjectStatus($score, $class, $change));
     }
 
+    public function test_staff_need_an_appraisal_or_results_for_a_score(): void
+    {
+        $scores = new Scores(require __DIR__ . '/../../../config/performance.php');
+        $this->assertNull($scores->staff('employee', ['attendance' => 100.0]), 'Attendance alone is no score');
+        $this->assertNull($scores->staff('teacher', ['attendance' => 100.0, 'records' => 100.0]));
+        $this->assertSame(85, $scores->staff('employee', ['appraisal' => 80.0, 'attendance' => 90.0]));
+        $this->assertSame(83, $scores->staff('teacher', ['appraisal' => 80.0, 'attendance' => 90.0, 'results' => 75.0, 'records' => 100.0]));
+        $this->assertSame(83, $scores->staff('teacher', ['attendance' => 90.0, 'results' => 75.0]), 'Without the rest, 25 and 25');
+    }
+
+    public function test_a_teachers_results_are_measured_against_the_same_class(): void
+    {
+        $scores = new Scores(require __DIR__ . '/../../../config/performance.php');
+        $this->assertSame(75.0, $scores->results(48, 48), 'Level with the class, however weak it is');
+        $this->assertSame(95.0, $scores->results(58, 48));
+        $this->assertSame(55.0, $scores->results(80, 90));
+        $this->assertEquals(100, $scores->results(90, 50));
+        $this->assertEquals(0, $scores->results(20, 90));
+        $this->assertSame(64.0, $scores->results(64, null), 'Nothing to compare with');
+    }
+
     public function test_grades_match_the_result_card(): void
     {
         $scale = new GradeScale([

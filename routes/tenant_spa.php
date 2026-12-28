@@ -19,6 +19,8 @@ use App\Http\Controllers\Spa\V1\Finance\VendorController;
 use App\Http\Controllers\Spa\V1\Finance\VoucherController;
 use App\Http\Controllers\Spa\V1\Library\BookController;
 use App\Http\Controllers\Spa\V1\Performance\PerformanceSettingsController;
+use App\Http\Controllers\Spa\V1\Performance\StaffAppraisalController;
+use App\Http\Controllers\Spa\V1\Performance\StaffReportController;
 use App\Http\Controllers\Spa\V1\Performance\StudentReportController;
 use App\Http\Controllers\Spa\V1\Performance\StudentReviewController;
 use App\Http\Controllers\Spa\V1\Reports\SeatsController;
@@ -332,6 +334,18 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             Route::get('performance/classes/{id}/subjects/{subject}', [StudentReportController::class, 'subject'])->whereNumber(['id', 'subject'])->name('performance.subject');
             Route::get('performance/attention', [StudentReportController::class, 'attention'])->name('performance.attention');
             Route::get('performance/attendance', [StudentReportController::class, 'attendance'])->name('performance.attendance');
+        });
+        Route::middleware('permission.route:staff-performance.index')->group(function () {
+            Route::get('performance/teachers', [StaffReportController::class, 'teachers'])->name('performance.teachers');
+            Route::get('performance/teachers/{id}', [StaffReportController::class, 'teacher'])->whereNumber('id')->name('performance.teacher');
+            Route::get('performance/employees', [StaffReportController::class, 'employees'])->name('performance.employees');
+            Route::get('performance/employees/{id}', [StaffReportController::class, 'employee'])->whereNumber('id')->name('performance.employee');
+        });
+        Route::middleware('permission.route:staff-appraisals.make')->group(function () {
+            Route::get('staff-appraisals', [StaffAppraisalController::class, 'index'])->name('staff-appraisals.index');
+            Route::post('staff-appraisals', [StaffAppraisalController::class, 'store'])->name('staff-appraisals.store');
+            Route::put('staff-appraisals/{id}', [StaffAppraisalController::class, 'update'])->whereNumber('id')->name('staff-appraisals.update');
+            Route::delete('staff-appraisals/{id}', [StaffAppraisalController::class, 'destroy'])->whereNumber('id')->name('staff-appraisals.destroy');
         });
 
         // Fees (6.9). Same permissions as the classic screens.

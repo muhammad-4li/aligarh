@@ -257,7 +257,7 @@ class StudentPerformanceApiTest extends TenantTestCase
         $url = $this->tenantUrl('spa-api/v1/settings/performance');
         $rules = $this->getJson($url)->assertOk()->json('data');
         $this->assertSame(50, $rules['student_weights']['exams']);
-        $input = array_intersect_key($rules, array_flip(['student_weights', 'subject_weights', 'bands', 'subjects', 'attendance']));
+        $input = array_intersect_key($rules, array_flip(['student_weights', 'subject_weights', 'teacher_weights', 'employee_weights', 'bands', 'subjects', 'attendance']));
 
         $this->putJson($url, ['student_weights' => ['exams' => 60] + $input['student_weights']] + $input)->assertUnprocessable()->assertJsonValidationErrors('student_weights');
         $this->putJson($url, ['bands' => ['good' => 90] + $input['bands']] + $input)->assertUnprocessable()->assertJsonValidationErrors('bands.good');

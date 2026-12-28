@@ -268,8 +268,8 @@ php artisan optimize:clear
 ## Performance reports (from 29 Dec 2026)
 
 ```bash
-php artisan tenants:migrate --force              # quizzes get a subject; new table student_reviews
-php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # adds student-reviews.make, student-performance.index
+php artisan tenants:migrate --force              # quizzes get a subject; new tables student_reviews, staff_appraisals
+php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # adds the four permissions below
 php artisan tenants:run permission:cache-reset
 npm ci && npm run build
 ```
@@ -279,4 +279,7 @@ npm ci && npm run build
   Roles. If a school limits its modules, tick it first under System settings, Modules.
 - **View Student Performance Reports** (`student-performance.index`) opens Reports, Performance and the button on a
   student's profile. It shows every class, so give it to heads and coordinators first. Same steps as above.
+- **Appraise Teachers and Staff** (`staff-appraisals.make`) and **View Staff Performance Reports**
+  (`staff-performance.index`) are for the principal and the heads: they show everyone's appraisals. Nobody can add,
+  change or remove their own.
 - Weights and limits: System settings, Performance. The defaults are in `config/performance.php`; nothing has to be set.

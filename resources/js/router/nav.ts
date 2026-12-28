@@ -96,7 +96,7 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Fee reports', icon: ChartColumn, permission: 'fee-collection-reports.index', to: { name: 'fee-reports' } },
       { label: 'Exam reports', icon: ChartColumn, permission: 'exam-reports.index', to: { name: 'exam-reports' } },
-      { label: 'Performance', icon: TrendingUp, permission: 'student-performance.index', to: { name: 'performance' } },
+      { label: 'Performance', icon: TrendingUp, permission: ['student-performance.index', 'staff-performance.index'], to: { name: 'performance' } },
       { label: 'Seats', icon: Armchair, permission: 'seatsreport', to: { name: 'seats' } },
     ],
   },

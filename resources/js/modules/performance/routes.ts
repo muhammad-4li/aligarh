@@ -1,6 +1,25 @@
 import type { RouteRecordRaw } from 'vue-router'
+import type { StaffKind } from './types'
 
 const students = { permission: 'student-performance.index', navName: 'performance' }
+
+const staff = { permission: 'staff-performance.index', navName: 'performance' }
+const staffRoutes = (kind: StaffKind, title: string): RouteRecordRaw[] => [
+  {
+    path: `performance/${kind}s`,
+    name: `performance-${kind}s`,
+    component: () => import('./pages/StaffOverviewPage.vue'),
+    props: { kind },
+    meta: { title: `${title}s overview`, ...staff },
+  },
+  {
+    path: `performance/${kind}s/:id(\\d+)`,
+    name: `performance-${kind}`,
+    component: () => import('./pages/StaffPerformancePage.vue'),
+    props: (route) => ({ kind, id: Number(route.params.id) }),
+    meta: { title: `${title} performance report`, ...staff },
+  },
+]
 
 export const performanceRoutes: RouteRecordRaw[] = [
   {
@@ -13,7 +32,7 @@ export const performanceRoutes: RouteRecordRaw[] = [
     path: 'performance',
     name: 'performance',
     component: () => import('./pages/PerformancePage.vue'),
-    meta: { title: 'Performance reports', permission: 'student-performance.index' },
+    meta: { title: 'Performance reports', permission: ['student-performance.index', 'staff-performance.index'] },
   },
   {
     path: 'performance/students/:id(\\d+)',
@@ -55,4 +74,6 @@ export const performanceRoutes: RouteRecordRaw[] = [
     component: () => import('./pages/AttendanceAnalysisPage.vue'),
     meta: { title: 'Attendance analysis', ...students },
   },
+  ...staffRoutes('teacher', 'Teacher'),
+  ...staffRoutes('employee', 'Employee'),
 ]

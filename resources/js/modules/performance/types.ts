@@ -52,6 +52,8 @@ export interface ReportPeriod {
 export interface PerformanceRules {
   student_weights: Record<'exams' | 'quizzes' | 'attendance' | 'reviews', number>
   subject_weights: Record<'exams' | 'quizzes', number>
+  teacher_weights: Record<'appraisal' | 'attendance' | 'results' | 'records', number>
+  employee_weights: Record<'appraisal' | 'attendance', number>
   bands: Record<'excellent' | 'good' | 'satisfactory', number>
   subjects: Record<'strong' | 'weak' | 'below_class' | 'drop', number>
   attendance: Record<'good' | 'low', number>
@@ -219,3 +221,97 @@ export type AttendanceAnalysis = ReportHead & {
   low_count: number
   low: Array<{ id: number; name: string; gr_no: string | null; class: string } & AttendanceTotals>
 }
+
+export type StaffKind = 'teacher' | 'employee'
+
+export interface StaffPerson {
+  id: number
+  kind: StaffKind
+  name: string
+  job: string | null
+  joined: string | null
+  photo_url: string | null
+}
+
+/** Percentages, except `appraisal`, which is the average rating from 1 to 5. null: no data. */
+export type StaffParts = Record<'appraisal' | 'attendance' | 'results' | 'records', number | null>
+
+export interface TeacherSubject {
+  id: number
+  name: string
+  class: string
+  students: number
+  average: number
+  /** Average of the same class in the subjects of other teachers. */
+  others: number | null
+  pass_rate: number | null
+  before: number | null
+  now: number | null
+}
+
+export interface TeacherRecords {
+  percent: number | null
+  marks: { done: number; expected: number; missing: Array<{ exam: string; subject: string; class: string }> } | null
+  quizzes: { held: number; done: number; expected: number; missing: string[] } | null
+  reviews: { done: number; expected: number } | null
+}
+
+export interface StaffPerformance {
+  person: StaffPerson
+  score: number | null
+  band: Band | null
+  parts: StaffParts
+  attendance: (AttendanceTotals & { months: MonthAttendance[] }) | null
+  appraisal: { average: number; count: number; points: RatingAverage[]; comment: { date: string; text: string } | null; history: Array<{ id: number; date: string; average: number; by: string | null }> } | null
+  teaching: {
+    periods: number
+    periods_average: number | null
+    days: Array<{ day: string; periods: number }>
+    subjects: TeacherSubject[]
+    average: number | null
+    others: number | null
+    pass_rate: number | null
+    results: number | null
+  } | null
+  records: TeacherRecords | null
+  remarks: Remarks
+}
+export type StaffReport = ReportHead & { staff: StaffPerformance }
+
+export interface StaffOverviewLine {
+  person: StaffPerson
+  score: number | null
+  band: Band | null
+  parts: StaffParts
+  absent: number | null
+  leave: number | null
+  periods: number | null
+  average: number | null
+  others: number | null
+  pass_rate: number | null
+}
+export type StaffOverview = ReportHead & {
+  kind: StaffKind
+  people: StaffOverviewLine[]
+  bands: ClassReport['bands']
+  average: number | null
+  attendance: number | null
+  appraised: number
+}
+
+export interface StaffAppraisal {
+  id: number
+  date: string
+  ratings: Record<string, number>
+  average: number
+  comment: string | null
+  by: string | null
+}
+export interface StaffAppraisals {
+  person: IdName
+  /** The signed-in user, who cannot appraise themselves. */
+  own: boolean
+  points: Array<{ key: string; label: string }>
+  appraisals: StaffAppraisal[]
+}
+export type StaffAppraisalInput = Pick<StaffAppraisal, 'date' | 'ratings' | 'comment'>

@@ -4,14 +4,10 @@ namespace App\Services\Performance;
 
 use Illuminate\Support\Collection;
 
-/**
- * Writes a student's strengths, concerns and suggestions from the figures of StudentFigures, by fixed
- * rules: the same figures always give the same remarks. Texts are in resources/lang/en/performance.php.
- * Each remark has a priority; only the most important few are shown.
- */
-final class StudentRemarks
+/** Writes a student's strengths, concerns and suggestions from the figures of StudentFigures. */
+final class StudentRemarks extends Remarks
 {
-    public const MOST = ['strengths' => 3, 'concerns' => 5, 'suggestions' => 4];
+    protected const TEXTS = 'student';
 
     /** Points an exam result or a subject must move before it is worth a remark. */
     private const EXAM_CHANGE = 10;
@@ -25,29 +21,14 @@ final class StudentRemarks
     /** Points between quizzes and exams before the difference is worth a remark. */
     private const EXAM_QUIZ_GAP = 15;
 
-    /** @var array<string, list<array{key: string, priority: int, text: string}>> */
-    private array $found;
-
-    public function __construct(private array $settings) {}
-
-    /** @return array{strengths: list<array>, concerns: list<array>, suggestions: list<array>} */
-    public function for(array $person): array
+    protected function look(array $person): void
     {
-        $this->found = ['strengths' => [], 'concerns' => [], 'suggestions' => []];
-
         $this->overall($person);
         $this->subjects($person);
         $this->exams($person);
         $this->attendance($person);
         $this->quizzes($person);
         $this->reviews($person);
-        if ($person['score'] !== null && ! $this->found['suggestions']) {
-            $this->suggest('keep_going', 0);
-        }
-
-        return collect($this->found)->map(fn (array $remarks, string $type) => collect($remarks)
-            ->sortByDesc('priority')->unique('text')->take(self::MOST[$type])
-            ->map(fn ($remark) => ['key' => $remark['key'], 'text' => $remark['text']])->values()->all())->all();
     }
 
     private function overall(array $person): void
@@ -178,26 +159,6 @@ final class StudentRemarks
         }
     }
 
-    private function strength(string $key, int $priority, array $values = []): void
-    {
-        $this->add('strengths', 'strength', $key, $priority, $values);
-    }
-
-    private function concern(string $key, int $priority, array $values = []): void
-    {
-        $this->add('concerns', 'concern', $key, $priority, $values);
-    }
-
-    private function suggest(string $key, int $priority, array $values = []): void
-    {
-        $this->add('suggestions', 'suggestion', $key, $priority, $values);
-    }
-
-    private function add(string $list, string $type, string $key, int $priority, array $values): void
-    {
-        $this->found[$list][] = ['key' => $key, 'priority' => $priority, 'text' => __("performance.student.{$type}.{$key}", $values)];
-    }
-
     /** What the subject's last two exams were, for "from 72% to 54%". */
     private function move(array $subject): array
     {
@@ -214,20 +175,5 @@ final class StudentRemarks
     private function names(Collection $rows): string
     {
         return $this->join($rows->pluck('name'));
-    }
-
-    private function join(Collection $words): string
-    {
-        $words = $words->values();
-        if ($words->count() < 2) {
-            return (string) $words->first();
-        }
-
-        return __('performance.and', ['list' => $words->slice(0, -1)->implode(', '), 'last' => $words->last()]);
-    }
-
-    private function number(float $percent): string
-    {
-        return (string) (int) round($percent);
     }
 }

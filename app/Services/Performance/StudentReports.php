@@ -13,11 +13,14 @@ class StudentReports
 
     private array $settings;
 
+    private array $rules;
+
     private StudentRemarks $remarks;
 
     public function __construct(PerformanceSettings $settings, private StudentFigures $figures, private AttendanceCounts $attendance)
     {
         $this->settings = $settings->all();
+        $this->rules = $settings->rules();
         $this->remarks = new StudentRemarks($this->settings);
     }
 
@@ -177,7 +180,7 @@ class StudentReports
     /** The period and the limits the report was made with, so the page can explain them. */
     private function header(Period $period): array
     {
-        return ['period' => $period->toApi(), 'rules' => $this->settings];
+        return ['period' => $period->toApi(), 'rules' => $this->rules];
     }
 
     private function withRemarks(array $person): array

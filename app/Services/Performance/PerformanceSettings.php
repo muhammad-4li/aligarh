@@ -18,6 +18,12 @@ class PerformanceSettings
         return $this->loaded ??= array_replace_recursive(config('performance'), $this->settings->get(self::KEY, []));
     }
 
+    /** What the API shows: everything but the inner workings of a teacher's results. */
+    public function rules(): array
+    {
+        return array_diff_key($this->all(), ['teacher_results' => true]);
+    }
+
     /** @param array $values Any of the groups in config/performance.php. */
     public function save(array $values): array
     {

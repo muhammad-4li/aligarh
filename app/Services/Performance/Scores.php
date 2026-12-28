@@ -44,6 +44,27 @@ final class Scores
         return $this->whole($this->weighted($parts, $this->settings['student_weights']));
     }
 
+    /**
+     * Without an appraisal there is no score for an employee, nor for a teacher who has no results either:
+     * attendance alone says nothing about the work.
+     */
+    public function staff(string $kind, array $parts): ?int
+    {
+        if (! isset($parts['appraisal']) && ! isset($parts['results'])) {
+            return null;
+        }
+
+        return $this->whole($this->weighted($parts, $this->settings["{$kind}_weights"]));
+    }
+
+    /** A teacher's results in one subject, from 0 to 100, measured against the class's other subjects. */
+    public function results(float $average, ?float $others): float
+    {
+        ['level' => $level, 'per_point' => $perPoint] = $this->settings['teacher_results'];
+
+        return $others === null ? $average : max(0, min(100, $level + ($average - $others) * $perPoint));
+    }
+
     public function subject(?float $exams, ?float $quizzes): ?int
     {
         return $this->whole($this->weighted(['exams' => $exams, 'quizzes' => $quizzes], $this->settings['subject_weights']));

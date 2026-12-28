@@ -1,6 +1,6 @@
 import type { BadgeVariants } from '@/components/ui'
 import { formatDate } from '@/lib/dates'
-import type { Band, PerformanceParts, ReportPeriod, SubjectStatus } from './types'
+import type { Band, PerformanceParts, ReportPeriod, StaffParts, SubjectStatus } from './types'
 
 type Tone = NonNullable<BadgeVariants['tone']>
 
@@ -44,6 +44,14 @@ const PARTS: Array<{ key: keyof PerformanceParts; label: string }> = [
   { key: 'quizzes', label: 'quizzes' },
   { key: 'attendance', label: 'attendance' },
   { key: 'reviews', label: 'teacher ratings' },
+]
+
+/** What a teacher's or an employee's score is made of. */
+export const staffParts: Array<{ key: keyof StaffParts; label: string }> = [
+  { key: 'appraisal', label: 'appraisal' },
+  { key: 'attendance', label: 'attendance' },
+  { key: 'results', label: 'results' },
+  { key: 'records', label: 'records kept' },
 ]
 
 /** "Score: exams 50%, quizzes 20%, … No data for quizzes, so the rest count for more." */
