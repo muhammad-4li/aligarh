@@ -27,7 +27,9 @@ class GuardianApiTest extends TenantTestCase
             ->assertOk()
             ->assertJsonPath('data.0.id', 1)
             ->assertJsonPath('data.0.children', 2)
-            ->assertJsonPath('data.0.children_studying', 1);
+            ->assertJsonPath('data.0.children_studying', 1)
+            ->assertJsonCount(1, 'data.0.studying')
+            ->assertJsonStructure(['data' => [['studying' => [['id', 'name', 'class', 'photo_url']]]]]);
 
         $this->as(['students.index'])->getJson($this->tenantUrl('spa-api/v1/guardians'))->assertForbidden();
     }

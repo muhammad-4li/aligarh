@@ -38,7 +38,8 @@ class GuardianController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Guardian::query()
-            ->withCount(['Students as students_count', 'ActiveStudents as studying_count']);
+            ->withCount(['Students as students_count', 'ActiveStudents as studying_count'])
+            ->with(['ActiveStudents' => fn ($query) => $query->select('id', 'name', 'guardian_id', 'class_id', 'section_id', 'image_dir')->with(['StdClass:id,name', 'Section:id,name'])->orderBy('name')]);
 
         $studying = $request->input('filter.studying');
         if ($studying === '1') {

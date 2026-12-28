@@ -44,6 +44,15 @@ class StaffMember
     #[OA\Schema(description: 'Teachers only')]
     public ?string $husband_name;
 
+    #[OA\Schema(type: 'array', items: new OA\Schema(type: 'string'), description: 'Teachers only: the sections they are class teacher of, e.g. "Class 5 A"')]
+    public array $class_teacher_of;
+
+    #[OA\Schema(description: 'Teachers only: subjects they are the subject teacher of')]
+    public int $subjects_count;
+
+    #[OA\Schema(description: 'Teachers only: their periods a week on the timetable')]
+    public int $periods_count;
+
     #[OA\Schema(description: 'Employees only', example: 'Accountant')]
     public ?string $role;
 

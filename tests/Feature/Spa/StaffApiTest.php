@@ -23,6 +23,9 @@ class StaffApiTest extends TenantTestCase
             ->assertOk()
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.subject', 'Mathematics')
+            ->assertJsonPath('data.0.periods_count', DB::table('routines')->where('teacher_id', DB::table('teachers')->where('name', 'Ayesha Siddiqui')->value('id'))->count())
+            ->assertJsonPath('data.0.subjects_count', DB::table('subjects')->where('teacher_id', DB::table('teachers')->where('name', 'Ayesha Siddiqui')->value('id'))->count())
+            ->assertJsonStructure(['data' => [['class_teacher_of', 'qualification', 'address', 'id_card']]])
             ->assertJsonMissingPath('data.0.salary');
 
         $id = DB::table('teachers')->where('name', 'Ayesha Siddiqui')->value('id');

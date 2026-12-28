@@ -28,6 +28,14 @@ class TeacherController extends StaffController
 
     protected function photoUrlColumn(): string { return 'image_url'; }
 
+    /** The list also says what each teacher has: class-teacher sections, subjects and periods a week. */
+    protected function baseQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return Teacher::query()
+            ->withCount(['subjects', 'routines as periods_count'])
+            ->with(['sections:id,name,class_id,teacher_id', 'sections.Classe:id,name']);
+    }
+
     protected function searchColumns(): array
     {
         return ['name', 'phone', 'email', 'id_card', 'subject', 'qualification'];
@@ -50,6 +58,12 @@ class TeacherController extends StaffController
             'subject' => $person->subject ?: null,
             'father_name' => $person->f_name ?: null,
             'husband_name' => $person->husband_name ?: null,
+            'qualification' => $person->qualification ?: null,
+            'class_teacher_of' => $person->relationLoaded('sections')
+                ? $person->sections->map(fn ($section) => trim(($section->Classe?->name ?? '') . ' ' . $section->name))->values()->all()
+                : [],
+            'subjects_count' => (int) ($person->subjects_count ?? 0),
+            'periods_count' => (int) ($person->periods_count ?? 0),
         ];
     }
 

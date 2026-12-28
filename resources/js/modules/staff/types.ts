@@ -12,20 +12,24 @@ export interface StaffMember {
   date_of_joining: string | null
   photo_url: string | null
   has_login: boolean
+  login_active?: boolean | null
+  address?: string | null
+  id_card?: string | null
+  qualification?: string | null
   /** Teachers. */
   subject?: string | null
+  /** Sections they are class teacher of, e.g. "Class 5 A". */
+  class_teacher_of?: string[]
+  subjects_count?: number
+  periods_count?: number
   father_name?: string | null
   husband_name?: string | null
   /** Employees. */
   role?: string | null
   // One person's page only:
   religion?: string | null
-  qualification?: string | null
-  address?: string | null
   salary?: string
   date_of_birth?: string | null
-  id_card?: string | null
-  login_active?: boolean | null
   teaches?: { classes: IdName[]; sections: IdName[]; subjects: IdName[] }
 }
 

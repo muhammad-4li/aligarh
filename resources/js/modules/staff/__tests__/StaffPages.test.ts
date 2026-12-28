@@ -60,6 +60,26 @@ describe('Staff pages', () => {
     expect(wrapper.find('[aria-label="Can sign in to the app"]').exists()).toBe(true)
   })
 
+  it('shows teachers as cards with what they teach and one-tap contact', async () => {
+    localStorage.setItem('aligarh-teachers-layout', 'cards')
+    vi.spyOn(api, 'listStaff').mockResolvedValue({
+      data: [{ ...ayesha, class_teacher_of: ['Class 1 A'], subjects_count: 3, periods_count: 18 }], links: { first: null, last: null, prev: null, next: null },
+      meta: { current_page: 1, last_page: 1, per_page: 25, total: 1, from: 1, to: 1, path: '' },
+    })
+    const router = await setup(['teacher.index', 'teacher.profile'], '/teachers')
+    const wrapper = mount(wrapped(StaffListPage, { kind: 'teacher' }), { global: { plugins: [router, createHead()] } })
+    await flushPromises()
+
+    const text = wrapper.text()
+    expect(text).toContain('Class teacher Class 1 A')
+    expect(text).toContain('M.Sc Mathematics')
+    expect(text).toContain('18Periods a week')
+    expect(text).toContain('0300-1112223')
+    expect(wrapper.find('a[href="mailto:ayesha@school.test"]').exists()).toBe(true)
+    wrapper.unmount()
+    localStorage.removeItem('aligarh-teachers-layout')
+  })
+
   it('shows what a teacher teaches, and no edit link without permission', async () => {
     vi.spyOn(api, 'getStaff').mockResolvedValue(ayesha)
     const router = await setup(['teacher.profile'], '/teachers/1')

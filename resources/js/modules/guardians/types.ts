@@ -12,6 +12,8 @@ export interface GuardianListItem {
   profession: string | null
   children_studying: number
   children: number
+  /** The children studying now, with their class ("Class 5 A"). */
+  studying?: Array<{ id: number; name: string; class: string | null; photo_url: string | null }>
 }
 
 export interface GuardianChild {

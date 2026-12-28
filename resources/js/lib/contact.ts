@@ -127,3 +127,11 @@ function distance(a: string, b: string): number {
   }
   return row[b.length]!
 }
+
+/** A WhatsApp chat link for a phone, in international form (Pakistani 03… becomes 923…), or null. */
+export function whatsappLink(value: string | null | undefined): string | null {
+  const clean = cleanPhone(value)
+  if (phoneProblem(clean) || !clean) return null
+  const international = clean.startsWith('+') ? clean.slice(1) : clean.startsWith('0') ? `92${clean.slice(1)}` : clean
+  return international.length >= 10 ? `https://wa.me/${international}` : null
+}
