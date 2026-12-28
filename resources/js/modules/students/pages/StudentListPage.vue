@@ -20,6 +20,7 @@ import StudentActions from '../components/StudentActions.vue'
 import StudentAvatar from '../components/StudentAvatar.vue'
 import StudentCard from '../components/StudentCard.vue'
 import type { StudentListItem } from '../types'
+import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const auth = useAuthStore()
 const { classes } = useClassOptions()
@@ -133,7 +134,7 @@ const total = computed(() => table.meta.value?.total)
         <template #cell-class="{ row }">{{ row.class?.name ?? '–' }}<span v-if="row.section" class="text-muted-foreground"> · {{ row.section.name }}</span></template>
         <template #cell-father_name="{ row }">{{ row.father_name || '–' }}</template>
         <template #cell-phone="{ row }">
-          <a v-if="row.phone" :href="`tel:${row.phone}`" class="tabular-nums hover:underline">{{ row.phone }}</a>
+          <a v-if="row.phone" :href="`tel:${cleanPhone(row.phone)}`" class="tabular-nums hover:underline">{{ formatPhone(row.phone) }}</a>
           <span v-else>–</span>
         </template>
         <template #cell-date_of_admission="{ row }">{{ formatDate(row.date_of_admission) || '–' }}</template>

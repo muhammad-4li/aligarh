@@ -14,6 +14,7 @@ import { useAuthStore } from '@/stores/auth'
 import { getStaff } from '../api'
 import { staffKinds, type StaffKind } from '../kinds'
 import type { StaffMember } from '../types'
+import { cleanPhone, formatCnic, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ kind: StaffKind; id: number }>()
 const config = computed(() => staffKinds[props.kind])
@@ -45,7 +46,7 @@ const details = computed(() => {
     { label: 'Gender', value: s.gender },
     { label: 'Date of birth', value: formatDate(s.date_of_birth) },
     { label: 'Religion', value: s.religion },
-    { label: 'ID card no.', value: s.id_card },
+    { label: 'ID card no.', value: formatCnic(s.id_card) },
     { label: 'Qualification', value: s.qualification },
     { label: 'Joined on', value: formatDate(s.date_of_joining) },
     { label: 'Monthly salary', value: s.salary !== undefined ? formatMoney(s.salary) : null },
@@ -86,7 +87,7 @@ const teaches = computed(() => {
             </div>
             <p class="mt-1 text-sm text-muted-foreground">{{ job || (kind === 'teacher' ? 'Teacher' : 'Employee') }}</p>
             <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              <a v-if="person.phone" :href="`tel:${person.phone}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ person.phone }}</a>
+              <a v-if="person.phone" :href="`tel:${cleanPhone(person.phone)}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ formatPhone(person.phone) }}</a>
               <a v-if="person.email" :href="`mailto:${person.email}`" class="inline-flex items-center gap-1.5 hover:underline"><Mail class="size-3.5" aria-hidden="true" />{{ person.email }}</a>
             </div>
           </div>

@@ -12,6 +12,7 @@ import { useAuthStore } from '@/stores/auth'
 import { listVendors } from '../api'
 import VendorFormDialog from '../components/VendorFormDialog.vue'
 import type { Vendor } from '../types'
+import { cleanPhone, formatPhone } from '@/lib/contact'
 
 /** Suppliers the school buys from. */
 const auth = useAuthStore()
@@ -70,7 +71,7 @@ const total = computed(() => table.meta.value?.total)
         <span class="block truncate text-xs text-muted-foreground">{{ row.contact_person }}</span>
       </template>
       <template #cell-phone="{ row }">
-        <a v-if="row.phone" :href="`tel:${row.phone}`" class="tabular-nums hover:underline">{{ row.phone }}</a><span v-else>–</span>
+        <a v-if="row.phone" :href="`tel:${cleanPhone(row.phone)}`" class="tabular-nums hover:underline">{{ formatPhone(row.phone) }}</a><span v-else>–</span>
       </template>
       <template #cell-email="{ row }">
         <a v-if="row.email" :href="`mailto:${row.email}`" class="hover:underline">{{ row.email }}</a><span v-else>–</span>

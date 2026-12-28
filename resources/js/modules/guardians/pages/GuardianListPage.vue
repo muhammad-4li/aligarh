@@ -13,6 +13,7 @@ import { useAuthStore } from '@/stores/auth'
 import { listGuardians } from '../api'
 import GuardianFormDialog from '../components/GuardianFormDialog.vue'
 import type { GuardianListItem } from '../types'
+import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -90,7 +91,7 @@ function onAdded(guardian: GuardianOption): void {
         </div>
       </template>
       <template #cell-phone="{ row }">
-        <a v-if="row.phone" :href="`tel:${row.phone}`" class="tabular-nums hover:underline">{{ row.phone }}</a>
+        <a v-if="row.phone" :href="`tel:${cleanPhone(row.phone)}`" class="tabular-nums hover:underline">{{ formatPhone(row.phone) }}</a>
         <span v-else>–</span>
       </template>
       <template #cell-email="{ row }">

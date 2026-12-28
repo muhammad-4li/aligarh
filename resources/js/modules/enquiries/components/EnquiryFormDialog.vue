@@ -11,6 +11,9 @@ import { useServerForm } from '@/lib/form'
 import { useClassOptions } from '@/lib/lookups/classes'
 import { addEnquiry, updateEnquiry } from '../api'
 import type { Enquiry } from '../types'
+import PhoneInput from '@/components/app/PhoneInput.vue'
+import EmailInput from '@/components/app/EmailInput.vue'
+import { emailField, requiredPhoneField } from '@/lib/contact'
 
 /** Record an admission enquiry, or change one when `enquiry` is given. Only the basics are needed. */
 const props = defineProps<{ enquiry?: Enquiry | null }>()
@@ -25,8 +28,8 @@ const schema = z.object({
   father_name: z.string({ error: "Enter the father's name." }).trim().min(1, "Enter the father's name.").max(255),
   gender: z.enum(['Male', 'Female'], { error: 'Choose the gender.' }),
   class_id: z.number({ error: 'Choose the class they want.' }),
-  phone: z.string({ error: 'Enter a phone number to call them back.' }).trim().min(1, 'Enter a phone number to call them back.').max(64),
-  email: z.string().trim().max(255).refine((value) => value === '' || z.email().safeParse(value).success, 'Enter a valid email address.').transform((value) => value || null).nullable(),
+  phone: requiredPhoneField('Enter a phone number to call them back.'),
+  email: emailField(),
   date_of_visiting: z.string({ error: 'Enter the date they came.' }).min(1, 'Enter the date they came.').refine((date) => date <= today, 'The visit date cannot be in the future.'),
   date_of_birth: z.string().transform((value) => value || null).nullable().refine((date) => !date || date < today, 'The date of birth must be in the past.'),
   place_of_birth: optional(512),
@@ -104,7 +107,7 @@ const [remarks, remarksAttrs] = form.defineField('remarks')
         <Select v-model="classId" v-bind="f" :options="classOptions" placeholder="Choose" :invalid="!!errors.class_id" />
       </FormField>
       <FormField v-slot="f" label="Phone" required :error="errors.phone">
-        <Input v-model="phone" v-bind="{ ...f, ...phoneAttrs }" type="tel" inputmode="tel" placeholder="0300 1234567" />
+        <PhoneInput v-model="phone" v-bind="{ ...f, ...phoneAttrs }" />
       </FormField>
       <FormField v-slot="f" label="Visited on" required :error="errors.date_of_visiting">
         <DateInput v-model="visited" v-bind="{ ...f, ...visitedAttrs }" :max="today" />
@@ -113,7 +116,7 @@ const [remarks, remarksAttrs] = form.defineField('remarks')
         <DateInput v-model="birth" v-bind="{ ...f, ...birthAttrs }" :max="today" />
       </FormField>
       <FormField v-slot="f" label="Email" :error="errors.email">
-        <Input v-model="email" v-bind="{ ...f, ...emailAttrs }" type="email" />
+        <EmailInput v-model="email" v-bind="{ ...f, ...emailAttrs }" />
       </FormField>
       <FormField v-slot="f" label="Previous school" :error="errors.last_school">
         <Input v-model="lastSchool" v-bind="{ ...f, ...lastSchoolAttrs }" />

@@ -15,6 +15,7 @@ import { useAuthStore } from '@/stores/auth'
 import { getGuardian, listGuardianInvoices } from '../api'
 import GuardianFormDialog from '../components/GuardianFormDialog.vue'
 import type { Guardian } from '../types'
+import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -86,7 +87,7 @@ function placement(child: Guardian['children'][number]): string {
           <div class="min-w-0 flex-1">
             <h1 class="text-2xl font-semibold tracking-tight">{{ guardian.name }}</h1>
             <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              <a v-if="guardian.phone" :href="`tel:${guardian.phone}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ guardian.phone }}</a>
+              <a v-if="guardian.phone" :href="`tel:${cleanPhone(guardian.phone)}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ formatPhone(guardian.phone) }}</a>
               <a v-if="guardian.email" :href="`mailto:${guardian.email}`" class="inline-flex items-center gap-1.5 hover:underline"><Mail class="size-3.5" aria-hidden="true" />{{ guardian.email }}</a>
               <span v-if="!guardian.phone && !guardian.email">No phone or email saved</span>
             </div>

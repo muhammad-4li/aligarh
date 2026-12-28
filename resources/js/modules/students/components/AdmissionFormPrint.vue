@@ -2,6 +2,7 @@
 import { formatDate } from '@/lib/dates'
 import { useAuthStore } from '@/stores/auth'
 import type { StudentProfile } from '../types'
+import { formatPhone } from '@/lib/contact'
 
 /** The admission form as printed from the classic profile. Only visible when printing. */
 defineProps<{ student: StudentProfile }>()
@@ -21,7 +22,7 @@ const auth = useAuthStore()
           <tr><th>Student's name</th><td class="uppercase">{{ student.name }}</td></tr>
           <tr><th>{{ student.gender === 'Male' ? 'S/O' : 'D/O' }}</th><td class="uppercase">{{ student.father_name }}</td></tr>
           <tr><th>Address</th><td>{{ student.address }}</td></tr>
-          <tr><th>Phone</th><td>{{ student.phone }}</td></tr>
+          <tr><th>Phone</th><td>{{ formatPhone(student.phone) }}</td></tr>
           <tr><th>Date of birth (in figures)</th><td>{{ formatDate(student.date_of_birth, 'DD/MM/YYYY') }}</td></tr>
           <tr><th>Date of birth (in words)</th><td>{{ student.date_of_birth_in_words }}</td></tr>
           <tr><th>Place of birth</th><td>{{ student.place_of_birth }}</td></tr>

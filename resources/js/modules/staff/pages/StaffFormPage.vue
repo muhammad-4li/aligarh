@@ -20,6 +20,10 @@ import PhotoPicker from '@/modules/students/components/PhotoPicker.vue'
 import { getStaff, removeStaffPhoto, saveStaff, uploadStaffPhoto } from '../api'
 import { staffKinds, type StaffKind } from '../kinds'
 import type { StaffMember } from '../types'
+import PhoneInput from '@/components/app/PhoneInput.vue'
+import EmailInput from '@/components/app/EmailInput.vue'
+import CnicInput from '@/components/app/CnicInput.vue'
+import { emailField, phoneField } from '@/lib/contact'
 
 /** Add a teacher or employee (no id), or change one. */
 const props = defineProps<{ kind: StaffKind; id?: number }>()
@@ -44,13 +48,13 @@ const required = (message: string, max = 255) => z.string({ error: message }).tr
 const schema = z.object({
   name: required('Enter the name.'),
   gender: z.enum(['Male', 'Female'], { error: 'Choose the gender.' }),
-  email: z.string().trim().max(255).refine((v) => v === '' || z.email().safeParse(v).success, 'Enter a valid email address.').transform((v) => v || null).nullable(),
-  phone: optional(64),
+  email: emailField(),
+  phone: phoneField(),
   address: optional(1024),
   salary: z.string({ error: 'Enter the monthly salary (0 if none).' }).regex(/^\d+$/, 'Enter the monthly salary (0 if none).').transform(Number),
   date_of_birth: z.string().transform((v) => v || null).nullable().refine((d) => !d || d < today, 'The date of birth must be in the past.'),
   date_of_joining: z.string().transform((v) => v || null).nullable().refine((d) => !d || d <= today, 'The joining date cannot be in the future.'),
-  id_card: optional(255),
+  id_card: optional(255).refine((v) => !v || /[a-z]/i.test(v) || v.replace(/\D/g, '').length === 13, 'A CNIC has 13 digits, e.g. 42101-1234567-1.'),
   religion: isTeacher ? optional(255) : required('Enter the religion.'),
   qualification: isTeacher ? required('Enter the qualification, e.g. B.Ed.', 1024) : optional(1024),
   subject: optional(255),
@@ -157,9 +161,9 @@ const cancelTo = computed(() => (props.id !== undefined ? { name: props.kind, pa
               </template>
               <FormField v-slot="f" label="Date of birth" :error="errors.date_of_birth"><DateInput v-model="birth" v-bind="{ ...f, ...birthAttrs }" :max="today" /></FormField>
               <FormField v-slot="f" label="Religion" :required="!isTeacher" :error="errors.religion"><Input v-model="religion" v-bind="{ ...f, ...religionAttrs }" /></FormField>
-              <FormField v-slot="f" label="ID card no." hint="CNIC, e.g. 42101-1234567-1" :error="errors.id_card"><Input v-model="idCard" v-bind="{ ...f, ...idCardAttrs }" /></FormField>
-              <FormField v-slot="f" label="Phone" :error="errors.phone"><Input v-model="phone" v-bind="{ ...f, ...phoneAttrs }" type="tel" inputmode="tel" /></FormField>
-              <FormField v-slot="f" label="Email" hint="Also used for their login, if they have one" :error="errors.email" class="sm:col-span-2"><Input v-model="email" v-bind="{ ...f, ...emailAttrs }" type="email" /></FormField>
+              <FormField v-slot="f" label="ID card no." hint="CNIC, e.g. 42101-1234567-1" :error="errors.id_card"><CnicInput v-model="idCard" v-bind="{ ...f, ...idCardAttrs }" /></FormField>
+              <FormField v-slot="f" label="Phone" :error="errors.phone"><PhoneInput v-model="phone" v-bind="{ ...f, ...phoneAttrs }" /></FormField>
+              <FormField v-slot="f" label="Email" hint="Also used for their login, if they have one" :error="errors.email" class="sm:col-span-2"><EmailInput v-model="email" v-bind="{ ...f, ...emailAttrs }" /></FormField>
               <FormField v-slot="f" label="Address" :error="errors.address" class="sm:col-span-2"><Textarea v-model="address" v-bind="{ ...f, ...addressAttrs }" rows="2" /></FormField>
             </CardContent>
           </Card>

@@ -13,6 +13,7 @@ import { admitPermissions, getEnquiry } from '../api'
 import EnquiryFormDialog from '../components/EnquiryFormDialog.vue'
 import { useDeleteEnquiry } from '../composables'
 import type { Enquiry } from '../types'
+import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -85,7 +86,7 @@ async function onDelete(): Promise<void> {
             </div>
             <p class="mt-1 text-sm text-muted-foreground">Visited on {{ formatDate(enquiry.date_of_visiting) || 'an unknown date' }}</p>
             <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              <a v-if="enquiry.phone" :href="`tel:${enquiry.phone}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ enquiry.phone }}</a>
+              <a v-if="enquiry.phone" :href="`tel:${cleanPhone(enquiry.phone)}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ formatPhone(enquiry.phone) }}</a>
               <a v-if="enquiry.email" :href="`mailto:${enquiry.email}`" class="inline-flex items-center gap-1.5 hover:underline"><Mail class="size-3.5" aria-hidden="true" />{{ enquiry.email }}</a>
             </div>
           </div>

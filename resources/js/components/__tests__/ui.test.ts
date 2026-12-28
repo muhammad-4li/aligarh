@@ -1,7 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
+import EmailInput from '@/components/app/EmailInput.vue'
 import FormField from '@/components/app/FormField.vue'
+import PhoneInput from '@/components/app/PhoneInput.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import Button from '@/components/ui/Button.vue'
 import ChoiceGroup from '@/components/ui/ChoiceGroup.vue'
@@ -76,5 +78,29 @@ describe('Select', () => {
     expect(mount(Select, { props: { options: many, modelValue: '3' } }).find('input[role="combobox"]').exists()).toBe(true)
     expect(mount(Select, { props: { options: many.slice(0, 3), modelValue: '1' } }).find('input').exists()).toBe(false)
     expect(mount(Select, { props: { options: many.slice(0, 3), searchable: true } }).find('input[role="combobox"]').exists()).toBe(true)
+  })
+})
+
+describe('PhoneInput', () => {
+  it('groups the number as it is typed and gives digits only', async () => {
+    const wrapper = mount(PhoneInput, { props: { modelValue: '03001234567' } })
+    const input = wrapper.get('input')
+    expect((input.element as HTMLInputElement).value).toBe('0300-1234567')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    await input.setValue('02134567890')
+    expect((input.element as HTMLInputElement).value).toBe('021-34567890')
+    expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['02134567890'])
+  })
+})
+
+describe('EmailInput', () => {
+  it('offers to fix a slip in the domain', async () => {
+    const wrapper = mount(EmailInput, { props: { modelValue: '', 'onUpdate:modelValue': (value: string | null | undefined) => wrapper.setProps({ modelValue: value }) } })
+    await wrapper.get('input').setValue('Ali@Gmial.com')
+    await wrapper.get('input').trigger('blur')
+    expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['ali@gmial.com'])
+    expect(wrapper.text()).toContain('Did you mean ali@gmail.com?')
+    await wrapper.get('button').trigger('click')
+    expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['ali@gmail.com'])
   })
 })

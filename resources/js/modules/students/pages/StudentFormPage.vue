@@ -27,6 +27,9 @@ import type { Enquiry } from '@/modules/enquiries/types'
 import GuardianFormDialog from '@/modules/guardians/components/GuardianFormDialog.vue'
 import PhotoPicker from '../components/PhotoPicker.vue'
 import type { AdmissionInfo, StudentInput, StudentProfile } from '../types'
+import PhoneInput from '@/components/app/PhoneInput.vue'
+import EmailInput from '@/components/app/EmailInput.vue'
+import { emailField, phoneField } from '@/lib/contact'
 
 /** Admit a student (no id) or edit one. Fees are set at admission; later changes belong to the fee screens. */
 const props = defineProps<{ id?: number }>()
@@ -79,8 +82,8 @@ const schema = z
     date_of_birth: z.string({ error: 'Enter the date of birth.' }).min(1, 'Enter the date of birth.').refine((date) => date < today, 'The date of birth must be in the past.'),
     place_of_birth: optional(512),
     religion: optional(255),
-    phone: optional(64),
-    email: text(255).refine((value) => value === '' || z.email().safeParse(value).success, 'Enter a valid email address.').transform((value) => value || null).nullable().optional(),
+    phone: phoneField().optional(),
+    email: emailField().optional(),
     address: optional(1024),
     guardian_id: z.number({ error: 'Choose the guardian, or add a new one.' }),
     guardian_relation: required('Say how the guardian is related, e.g. Father.'),
@@ -432,10 +435,10 @@ const cancelTarget = computed(() => (props.id !== undefined ? { name: 'student',
                 <Input v-model="religion" v-bind="{ ...f, ...religionAttrs }" placeholder="e.g. Islam" />
               </FormField>
               <FormField v-slot="f" label="Phone" :error="errors.phone">
-                <Input v-model="phone" v-bind="{ ...f, ...phoneAttrs }" type="tel" inputmode="tel" placeholder="0300 1234567" />
+                <PhoneInput v-model="phone" v-bind="{ ...f, ...phoneAttrs }" />
               </FormField>
               <FormField v-slot="f" label="Email" :error="errors.email">
-                <Input v-model="email" v-bind="{ ...f, ...emailAttrs }" type="email" />
+                <EmailInput v-model="email" v-bind="{ ...f, ...emailAttrs }" />
               </FormField>
               <FormField v-slot="f" label="Address" :error="errors.address" class="sm:col-span-2">
                 <Textarea v-model="address" v-bind="{ ...f, ...addressAttrs }" rows="2" />

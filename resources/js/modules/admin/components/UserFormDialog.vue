@@ -7,6 +7,8 @@ import { toApiError, type FieldErrors } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth'
 import { addUser, updateUser } from '../api'
 import type { StaffUser, StaffUserOptions } from '../types'
+import EmailInput from '@/components/app/EmailInput.vue'
+import { cleanEmail, isEmail } from '@/lib/contact'
 
 /** Give a teacher or employee a sign-in, or change one when `user` is given. */
 const props = defineProps<{ user?: StaffUser | null; options: StaffUserOptions | null }>()
@@ -53,7 +55,7 @@ function check(): FieldErrors {
   if (!props.user) {
     if (!value.person_id) found.person_id = `Choose the ${value.type}.`
     if (!/^\S+$/.test(value.name)) found.name = 'Use one word with no spaces, e.g. ayesha.'
-    if (!/^\S+@\S+\.\S+$/.test(value.email)) found.email = 'Enter a valid email address.'
+    if (!isEmail(cleanEmail(value.email))) found.email = 'Enter a valid email address, e.g. name@example.com.'
     if (value.password.length < 6) found.password = 'Use at least 6 characters.'
   } else if (value.password && value.password.length < 6) found.password = 'Use at least 6 characters.'
   if (value.password && value.password !== value.password_confirmation) found.password_confirmation = 'The two passwords are not the same.'
@@ -99,7 +101,7 @@ async function save(): Promise<void> {
           <p v-if="errors.name" class="text-xs text-danger">{{ errors.name }}</p>
         </div>
         <div class="grid gap-1.5">
-          <Label for="user-email">Email</Label><Input id="user-email" v-model="form.email" type="email" autocomplete="off" :aria-invalid="!!errors.email" />
+          <Label for="user-email">Email</Label><EmailInput id="user-email" v-model="form.email" autocomplete="off" :aria-invalid="!!errors.email" />
           <p v-if="errors.email" class="text-xs text-danger">{{ errors.email }}</p>
         </div>
       </template>

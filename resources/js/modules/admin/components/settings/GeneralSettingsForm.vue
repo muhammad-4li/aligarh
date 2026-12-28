@@ -9,6 +9,9 @@ import { toApiError } from '@/lib/errors'
 import { checkUpload, uploadHint, uploadLimit } from '@/lib/uploads'
 import { removeLogo, saveGeneralSettings, uploadLogo } from '../../api'
 import type { GeneralSettings, GeneralSettingsInput, SchoolSettings } from '../../types'
+import EmailInput from '@/components/app/EmailInput.vue'
+import PhoneInput from '@/components/app/PhoneInput.vue'
+import { isEmail, phoneProblem } from '@/lib/contact'
 
 /** The school's name, address and bank, its logo, and what invoices and result cards show. */
 const props = defineProps<{ general: GeneralSettings; canSave: boolean }>()
@@ -35,6 +38,13 @@ const decimals = [0, 1, 2, 3, 4].map((value) => ({ value, label: value === 0 ? '
 async function save(): Promise<void> {
   saving.value = true
   errors.value = {}
+  const phone = phoneProblem(form.value.contact_no)
+  if (phone) errors.value.contact_no = phone
+  if (form.value.contact_email && !isEmail(form.value.contact_email)) errors.value.contact_email = 'Enter a valid email address, e.g. office@school.edu.pk.'
+  if (Object.keys(errors.value).length) {
+    saving.value = false
+    return
+  }
   try {
     emit('saved', await saveGeneralSettings(form.value))
     toast.success('The school details are saved.')
@@ -98,8 +108,8 @@ async function dropLogo(): Promise<void> {
             <FormField v-slot="f" label="Short title" required :error="errors.title" hint="Used where space is tight, e.g. AGS"><Input v-bind="f" v-model="form.title" maxlength="255" /></FormField>
             <div class="sm:col-span-2"><FormField v-slot="f" label="Address" required :error="errors.address"><Textarea v-bind="f" v-model="form.address" rows="2" maxlength="1000" /></FormField></div>
             <FormField v-slot="f" label="Contact person" :error="errors.contact_name"><Input v-bind="f" v-model="form.contact_name" maxlength="255" /></FormField>
-            <FormField v-slot="f" label="Phone" :error="errors.contact_no"><Input v-bind="f" v-model="form.contact_no" maxlength="64" inputmode="tel" placeholder="e.g. 021 3456 7890" /></FormField>
-            <FormField v-slot="f" label="Email" :error="errors.contact_email"><Input v-bind="f" v-model="form.contact_email" type="email" maxlength="255" /></FormField>
+            <FormField v-slot="f" label="Phone" :error="errors.contact_no"><PhoneInput v-bind="f" v-model="form.contact_no" formatted placeholder="e.g. 021-34567890" /></FormField>
+            <FormField v-slot="f" label="Email" :error="errors.contact_email"><EmailInput v-bind="f" v-model="form.contact_email" maxlength="255" /></FormField>
           </fieldset>
         </CardContent>
       </Card>

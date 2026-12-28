@@ -19,6 +19,7 @@ import LeaveSchoolDialog from '../components/LeaveSchoolDialog.vue'
 import StudentAvatar from '../components/StudentAvatar.vue'
 import StudentFeeDialog from '@/modules/fees/components/StudentFeeDialog.vue'
 import type { StudentProfile } from '../types'
+import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -60,7 +61,7 @@ const details = computed(() => {
     { label: 'Date of birth', value: formatDate(s.date_of_birth) },
     { label: 'Place of birth', value: s.place_of_birth },
     { label: 'Religion', value: s.religion },
-    { label: 'Phone', value: s.phone, href: s.phone ? `tel:${s.phone}` : undefined },
+    { label: 'Phone', value: formatPhone(s.phone), href: s.phone ? `tel:${cleanPhone(s.phone)}` : undefined },
     { label: 'Email', value: s.email, href: s.email ? `mailto:${s.email}` : undefined },
     { label: 'Address', value: s.address, wide: true },
   ]
@@ -176,7 +177,7 @@ function onLeft(updated: StudentProfile): void {
                       <RouterLink v-if="auth.can('guardian.profile')" :to="{ name: 'guardian', params: { id: student.guardian.id } }" class="font-medium hover:underline">{{ student.guardian.name }}</RouterLink>
                       <p v-else class="font-medium">{{ student.guardian.name }}</p>
                       <p class="text-sm text-muted-foreground">{{ [student.guardian.relation, student.guardian.profession].filter(Boolean).join(' · ') || '–' }}</p>
-                      <a v-if="student.guardian.phone" :href="`tel:${student.guardian.phone}`" class="mt-1 inline-flex items-center gap-1.5 text-sm hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ student.guardian.phone }}</a>
+                      <a v-if="student.guardian.phone" :href="`tel:${cleanPhone(student.guardian.phone)}`" class="mt-1 inline-flex items-center gap-1.5 text-sm hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ formatPhone(student.guardian.phone) }}</a>
                     </div>
                   </div>
                   <div v-if="student.guardian.siblings.length" class="mt-5">

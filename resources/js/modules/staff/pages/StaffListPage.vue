@@ -14,6 +14,7 @@ import { useAuthStore } from '@/stores/auth'
 import { listStaff } from '../api'
 import { staffKinds, type StaffKind } from '../kinds'
 import type { StaffMember } from '../types'
+import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ kind: StaffKind }>()
 const config = computed(() => staffKinds[props.kind])
@@ -76,7 +77,7 @@ const total = computed(() => table.meta.value?.total)
       </template>
       <template #cell-job="{ row }">{{ (kind === 'teacher' ? row.subject : row.role) || '–' }}</template>
       <template #cell-phone="{ row }">
-        <a v-if="row.phone" :href="`tel:${row.phone}`" class="tabular-nums hover:underline">{{ row.phone }}</a><span v-else>–</span>
+        <a v-if="row.phone" :href="`tel:${cleanPhone(row.phone)}`" class="tabular-nums hover:underline">{{ formatPhone(row.phone) }}</a><span v-else>–</span>
       </template>
       <template #cell-date_of_joining="{ row }">{{ formatDate(row.date_of_joining) || '–' }}</template>
       <template #cell-actions="{ row }">

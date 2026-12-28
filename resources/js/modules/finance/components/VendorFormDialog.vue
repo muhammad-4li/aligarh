@@ -8,6 +8,9 @@ import { Button, Dialog, Input, Textarea } from '@/components/ui'
 import { useServerForm } from '@/lib/form'
 import { saveVendor } from '../api'
 import type { Vendor } from '../types'
+import PhoneInput from '@/components/app/PhoneInput.vue'
+import EmailInput from '@/components/app/EmailInput.vue'
+import { emailField, phoneField } from '@/lib/contact'
 
 /** Add a vendor, or change one when `vendor` is given. */
 const props = defineProps<{ vendor?: Vendor | null }>()
@@ -18,8 +21,8 @@ const optional = (max: number) => z.string().trim().max(max, `Keep this under ${
 const schema = z.object({
   name: z.string({ error: "Enter the vendor's name." }).trim().min(1, "Enter the vendor's name.").max(255),
   contact_person: z.string({ error: 'Enter the name of the person you deal with.' }).trim().min(1, 'Enter the name of the person you deal with.').max(255),
-  phone: optional(32),
-  email: z.string().trim().max(255).refine((value) => value === '' || z.email().safeParse(value).success, 'Enter a valid email address.').transform((value) => value || null).nullable(),
+  phone: phoneField(),
+  email: emailField(),
   address: optional(2048),
 })
 
@@ -53,10 +56,10 @@ const [address, addressAttrs] = form.defineField('address')
         <Input v-model="contact" v-bind="{ ...f, ...contactAttrs }" autocomplete="off" />
       </FormField>
       <FormField v-slot="f" label="Phone" :error="errors.phone">
-        <Input v-model="phone" v-bind="{ ...f, ...phoneAttrs }" type="tel" inputmode="tel" />
+        <PhoneInput v-model="phone" v-bind="{ ...f, ...phoneAttrs }" />
       </FormField>
       <FormField v-slot="f" label="Email" :error="errors.email">
-        <Input v-model="email" v-bind="{ ...f, ...emailAttrs }" type="email" />
+        <EmailInput v-model="email" v-bind="{ ...f, ...emailAttrs }" />
       </FormField>
       <FormField v-slot="f" label="Address" :error="errors.address" class="sm:col-span-2">
         <Textarea v-model="address" v-bind="{ ...f, ...addressAttrs }" rows="2" />

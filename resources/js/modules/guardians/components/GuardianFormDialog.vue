@@ -9,6 +9,9 @@ import { useServerForm } from '@/lib/form'
 import type { GuardianOption } from '@/lib/lookups/guardians'
 import { addGuardian, updateGuardian } from '../api'
 import type { Guardian } from '../types'
+import PhoneInput from '@/components/app/PhoneInput.vue'
+import EmailInput from '@/components/app/EmailInput.vue'
+import { emailField, phoneField } from '@/lib/contact'
 
 /** Add a guardian, or change one when `guardian` is given. */
 const props = defineProps<{ guardian?: Guardian | null }>()
@@ -18,8 +21,8 @@ const open = defineModel<boolean>('open', { default: false })
 const optional = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).transform((value) => value || null).nullable()
 const schema = z.object({
   name: z.string({ error: "Enter the guardian's name." }).trim().min(1, "Enter the guardian's name.").max(255),
-  phone: optional(32),
-  email: z.string().trim().max(255).refine((value) => value === '' || z.email().safeParse(value).success, 'Enter a valid email address.').transform((value) => value || null).nullable(),
+  phone: phoneField(),
+  email: emailField(),
   profession: optional(255),
   address: optional(2048),
   income: z.string().trim().regex(/^\d*$/, 'Enter whole rupees.').transform((value) => (value ? Number(value) : null)).nullable(),
@@ -73,10 +76,10 @@ const errors = form.errors
         <Input v-model="name" v-bind="{ ...field, ...nameAttrs }" autocomplete="off" />
       </FormField>
       <FormField v-slot="field" label="Phone" :error="errors.phone">
-        <Input v-model="phone" v-bind="{ ...field, ...phoneAttrs }" type="tel" inputmode="tel" placeholder="0300 1234567" />
+        <PhoneInput v-model="phone" v-bind="{ ...field, ...phoneAttrs }" />
       </FormField>
       <FormField v-slot="field" label="Email" :error="errors.email">
-        <Input v-model="email" v-bind="{ ...field, ...emailAttrs }" type="email" />
+        <EmailInput v-model="email" v-bind="{ ...field, ...emailAttrs }" />
       </FormField>
       <FormField v-slot="field" label="Occupation" :error="errors.profession">
         <Input v-model="profession" v-bind="{ ...field, ...professionAttrs }" placeholder="e.g. Teacher" />
