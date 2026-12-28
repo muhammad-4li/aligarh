@@ -23,6 +23,8 @@ const props = defineProps<{
   /** A last column worked out from the row, e.g. the total. */
   result?: { label: string; value: (row: GridRow) => string }
   saveLabel?: string
+  /** Said instead of how many entries are not saved, e.g. the total of the payments. */
+  summary?: string
 }>()
 const emit = defineEmits<{ saved: [] }>()
 
@@ -111,6 +113,7 @@ const status = computed(() => {
   const { problems, changes, conflicts } = props.grid
   if (problems.value.length) return `${problems.value.length} ${problems.value.length === 1 ? 'entry needs' : 'entries need'} correcting`
   if (conflicts.size) return `${conflicts.size} ${conflicts.size === 1 ? 'entry was' : 'entries were'} changed by someone else. Check, then save again.`
+  if (props.summary) return props.summary
   if (changes.value.length) return `${changes.value.length} ${changes.value.length === 1 ? 'entry' : 'entries'} not saved yet`
   return 'Everything is saved'
 })
@@ -135,7 +138,7 @@ const status = computed(() => {
           <tr>
             <th v-if="!hasGroups" scope="col" class="sticky left-0 z-10 min-w-36 border-r border-b bg-muted px-3 py-2 text-left font-semibold sm:min-w-52">{{ rowLabel }}</th>
             <th v-for="column in columns" :key="column.key" scope="col" :class="cn('border-r border-b px-2 py-1.5 font-medium', column.align === 'right' ? 'text-right' : 'text-left')">
-              <div :class="column.width ?? 'w-24'">
+              <div :class="cn(column.width ?? 'w-24', column.align === 'right' && 'ml-auto')">
                 {{ column.label }}
                 <span v-if="column.hint" class="block font-normal text-muted-foreground">{{ column.hint }}</span>
               </div>

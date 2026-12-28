@@ -1,6 +1,6 @@
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
-import type { BulkInvoiceResult, FeeInvoice, FeeScenario, FeeScenarioInput, FeeInvoiceSummary, InvoiceEditInput, NewInvoicePreview, PaymentInput, StudentFee, StudentFeeInput } from './types'
+import type { BulkInvoiceResult, FeeInvoice, FeeScenario, FeeScenarioInput, FeeInvoiceSummary, InvoiceEditInput, InvoicesToCollect, NewInvoicePreview, PaymentInput, StudentFee, StudentFeeInput } from './types'
 
 export async function listInvoices(params: ListParams): Promise<Paginated<FeeInvoiceSummary>> {
   const { data } = await http.get<Paginated<FeeInvoiceSummary>>('/invoices', { params: listQuery({ ...params }) })
@@ -14,6 +14,17 @@ export async function getInvoice(id: number): Promise<FeeInvoice> {
 
 export async function payInvoice(id: number, payload: PaymentInput): Promise<FeeInvoice> {
   const { data } = await http.post<ApiResource<FeeInvoice>>(`/invoices/${id}/payment`, payload)
+  return data.data
+}
+
+/** Unpaid invoices of a class, or the ones with these numbers. */
+export async function getInvoicesToCollect(params: { class_id?: string; section_id?: string; ids?: number[] }): Promise<InvoicesToCollect> {
+  const { data } = await http.get<ApiResource<InvoicesToCollect>>('/invoices/to-collect', { params: { ...params, ids: params.ids?.join(',') } })
+  return data.data
+}
+
+export async function recordPayments(payments: Array<PaymentInput & { id: number }>): Promise<{ count: number; total: string }> {
+  const { data } = await http.post<ApiResource<{ count: number; total: string }>>('/invoices/payments', { payments })
   return data.data
 }
 

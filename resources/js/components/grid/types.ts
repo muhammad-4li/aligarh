@@ -15,12 +15,16 @@ export interface GridColumn {
   maxlength?: number
   /** Shown, never typed in. */
   readonly?: boolean
+  /** The text of a readonly column, worked out from the row's other cells. */
+  compute?: (row: number, other: (column: string) => string) => string
+  /** Shown faintly while the cell is empty: what an empty cell stands for. */
+  placeholder?: string
   /** Tidies what was typed or pasted, e.g. "Absent" to "A", "03/09/2015" to "2015-09-03". */
-  clean?: (text: string) => string
+  clean?: (text: string, row: number, other: (column: string) => string) => string
   /** How the saved text reads, e.g. "2015-09-03" as "3 Sep 2015". */
   show?: (text: string) => string
   /** What is wrong with this text, or null. `other` gives the row's text in another column. */
-  check?: (text: string, other: (column: string) => string) => string | null
+  check?: (text: string, other: (column: string) => string, row: number) => string | null
 }
 
 export interface GridRow {

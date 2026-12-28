@@ -36,6 +36,14 @@ export interface PaymentInput {
   method: 'Cash' | 'Chalan'
 }
 
+/** An unpaid invoice on the collection sheet. */
+export type InvoiceToCollect = Pick<FeeInvoiceSummary, 'id' | 'student' | 'months' | 'due_date' | 'net' | 'late_fee'>
+
+export interface InvoicesToCollect {
+  invoices: InvoiceToCollect[]
+  refused: Array<{ id: number; reason: string }>
+}
+
 export interface NewInvoiceAmounts {
   tuition: string
   others: Array<{ name: string; amount: string; onetime: boolean }>

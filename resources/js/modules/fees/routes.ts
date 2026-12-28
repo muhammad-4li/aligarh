@@ -21,6 +21,12 @@ export const feeRoutes: RouteRecordRaw[] = [
     meta: { title: 'New invoice', permission: 'fee.create', navName: 'fees' },
   },
   {
+    path: 'fees/collect',
+    name: 'fees-collect',
+    component: () => import('./pages/CollectionPage.vue'),
+    meta: { title: 'Collect fees', permission: 'fee.collect.store', navName: 'fees' },
+  },
+  {
     path: 'fees/bulk',
     name: 'invoices-bulk',
     component: () => import('./pages/BulkInvoicesPage.vue'),

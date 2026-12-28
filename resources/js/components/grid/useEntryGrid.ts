@@ -15,6 +15,8 @@ export interface EntryGridOptions {
   save: (changes: GridChange[]) => Promise<GridRow[]>
   /** Gives the rows as they now stand, after a 409. */
   reload: () => Promise<GridRow[]>
+  /** Asked just before saving, e.g. to confirm a total; false stops the save. */
+  before?: () => Promise<boolean>
 }
 
 export const cellKey = (row: number, column: string): string => `${row}|${column}`
@@ -43,6 +45,8 @@ export function useEntryGrid(options: EntryGridOptions) {
   const value = (row: number, column: string): string => typed.get(cellKey(row, column))?.to ?? savedText(row, column)
   const isChanged = (row: number, column: string): boolean => typed.has(cellKey(row, column))
 
+  const others = (row: number) => (column: string) => value(row, column)
+
   function put(row: number, column: string, text: string): void {
     const key = cellKey(row, column)
     refused.delete(key)
@@ -54,7 +58,7 @@ export function useEntryGrid(options: EntryGridOptions) {
   function set(row: number, column: GridColumn, text: string, tidy = true): void {
     if (column.readonly) return
     if (tidy) beforePaste.value = null
-    put(row, column.key, tidy ? (column.clean?.(text) ?? text.trim()) : text)
+    put(row, column.key, tidy ? (column.clean?.(text, row, others(row)) ?? text.trim()) : text)
     keepDraft()
   }
 
@@ -63,7 +67,7 @@ export function useEntryGrid(options: EntryGridOptions) {
     const said = refused.get(key)
     if (said) return said
     if (column.readonly) return null
-    return column.check?.(value(row, column.key), (other) => value(row, other)) ?? null
+    return column.check?.(value(row, column.key), others(row), row) ?? null
   }
   /** Problems of rows with a change; what was saved long ago and not touched does not stop a save. */
   const problems = computed(() => {
@@ -94,7 +98,7 @@ export function useEntryGrid(options: EntryGridOptions) {
         return
       }
       before.push([row, column.key, value(row, column.key)])
-      put(row, column.key, column.clean?.(cell) ?? cell.trim())
+      put(row, column.key, column.clean?.(cell, row, others(row)) ?? cell.trim())
     }))
     beforePaste.value = before.length ? before : null
     keepDraft()
@@ -129,8 +133,7 @@ export function useEntryGrid(options: EntryGridOptions) {
     draftKey = null
     for (const map of [typed, refused, conflicts]) map.clear()
     beforePaste.value = null
-    // Someone else signing in on this computer does not get these entries.
-    draftKey = `entry-grid:${useAuthStore().user?.id ?? 0}:${key}`
+    draftKey = storageKey(key)
     for (const change of readDraft(draftKey)) typed.set(cellKey(change.row, change.column), change)
     refresh(fresh)
     const known = new Set(options.columns.value.filter((column) => !column.readonly).map((column) => column.key))
@@ -147,6 +150,7 @@ export function useEntryGrid(options: EntryGridOptions) {
 
   async function save(): Promise<boolean> {
     if (saving.value || !dirty.value || problems.value.length) return false
+    if (options.before && !(await options.before())) return false
     saving.value = true
     const sent = changes.value
     try {
@@ -196,9 +200,17 @@ export function useEntryGrid(options: EntryGridOptions) {
     cancelLabel: 'Keep entering',
   }))
 
-  return { columns: options.columns, rows, savedText, value, set, problem, isChanged, problems, changes, dirty, saving, conflicts, restored, beforePaste, paste, undoPaste, start, refresh, discard, save }
+  return { columns: options.columns, rows, savedText, value, set, problem, isChanged, others, problems, changes, dirty, saving, conflicts, restored, beforePaste, paste, undoPaste, start, refresh, discard, save }
 }
 export type EntryGridState = ReturnType<typeof useEntryGrid>
+
+/** The rows with entries not saved from before, for a page that has to fetch those rows by number. */
+export function draftRows(key: string): number[] {
+  return [...new Set(readDraft(storageKey(key)).map((change) => change.row))]
+}
+
+/** Someone else signing in on this computer does not get these entries. */
+const storageKey = (key: string): string => `entry-grid:${useAuthStore().user?.id ?? 0}:${key}`
 
 function readDraft(key: string): GridChange[] {
   try {

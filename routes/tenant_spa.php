@@ -4,6 +4,7 @@ use App\Http\Controllers\Spa\Print\ExamPrintController;
 use App\Http\Controllers\Spa\Print\FeePrintController;
 use App\Http\Controllers\Spa\Print\FeeReportPrintController;
 use App\Http\Controllers\Spa\Print\ReportPrintController;
+use App\Http\Controllers\Spa\V1\Fees\CollectionController;
 use App\Http\Controllers\Spa\V1\Fees\FeeScenarioController;
 use App\Http\Controllers\Spa\V1\Admin\RoleController;
 use App\Http\Controllers\Spa\V1\Admin\SettingsController;
@@ -356,6 +357,11 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
         // Fees (6.9). Same permissions as the classic screens.
         Route::get('invoices', [InvoiceController::class, 'index'])
             ->middleware('permission.route:fee.index')->name('invoices.index');
+        // The collection sheet: many payments at once.
+        Route::get('invoices/to-collect', [CollectionController::class, 'index'])
+            ->middleware('permission.route:fee.collect.store')->name('invoices.to-collect');
+        Route::post('invoices/payments', [CollectionController::class, 'store'])
+            ->middleware('permission.route:fee.collect.store')->name('invoices.collect');
         Route::get('invoices/{id}', [InvoiceController::class, 'show'])->whereNumber('id')
             ->middleware('permission.route:fee.index')->name('invoices.show');
         Route::post('invoices/{id}/payment', [InvoiceController::class, 'pay'])->whereNumber('id')

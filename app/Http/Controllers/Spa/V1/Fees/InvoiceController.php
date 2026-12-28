@@ -8,12 +8,14 @@ use App\OpenApi\Spa\FeeInvoiceListResponse;
 use App\OpenApi\Spa\FeeInvoiceResponse;
 use App\OpenApi\Spa\PaymentInput;
 use App\Services\Fees\InvoiceFilters;
+use App\Services\Fees\Payments;
 use App\Support\Dates;
 use App\Support\ListQuery;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use OpenApi\Spec as OA;
 
@@ -25,6 +27,8 @@ use OpenApi\Spec as OA;
  */
 class InvoiceController extends Controller
 {
+    public function __construct(private Payments $payments) {}
+
     #[OA\Operation\Get(path: '/invoices', operationId: 'listInvoices', summary: 'Fee invoices, newest first', tags: ['Fees'])]
     #[OA\Parameter\Query(name: 'search', description: 'Invoice number, student name or GR number', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'filter[class_id]', description: "The student's class now", schema: new OA\Schema(type: 'integer'))]
@@ -95,26 +99,21 @@ class InvoiceController extends Controller
     #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
     public function pay(Request $request, int $id): JsonResponse
     {
-        $invoice = $this->find($id);
         $data = $request->validate([
             'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'amount' => ['required', 'integer', 'min:1'],
             'method' => ['required', 'in:Cash,Chalan'],
         ], ['paid_on.before_or_equal' => 'The payment date cannot be in the future.']);
 
-        if ((int) $invoice->paid_amount > 0) {
-            throw ValidationException::withMessages(['amount' => 'This invoice is already paid. Remove that payment first to record a new one.']);
-        }
-        $payable = $this->payableOn($invoice, $data['paid_on']);
-        if ($data['amount'] > $payable) {
-            throw ValidationException::withMessages(['amount' => 'The amount payable on that day is Rs ' . number_format($payable) . '.']);
-        }
-
-        $invoice->date_of_payment = $data['paid_on'];
-        $invoice->paid_amount = $data['amount'];
-        $invoice->payment_type = $data['method'];
-        $invoice->updated_by = $request->user()->id;
-        $invoice->save();
+        DB::transaction(function () use ($id, $data, $request) {
+            // Two people taking the same payment: the second one is told it is paid.
+            $invoice = InvoiceMaster::query()->lockForUpdate()->findOrFail($id);
+            $problem = $this->payments->problem($invoice, $data['paid_on'], (int) $data['amount']);
+            if ($problem !== null) {
+                throw ValidationException::withMessages(['amount' => $problem]);
+            }
+            $this->payments->record($invoice, $data['paid_on'], (int) $data['amount'], $data['method'], (int) $request->user()->id);
+        });
 
         return response()->json(['data' => $this->detail($this->find($id))]);
     }
@@ -146,12 +145,6 @@ class InvoiceController extends Controller
         return InvoiceMaster::query()->with(['InvoiceDetail', 'InvoiceMonths', 'Student:id,name,gr_no,class_id,guardian_id', 'Student.StudentClass:id,name'])->findOrFail($id);
     }
 
-    /** What clears the invoice on $date: the net amount, with the late fee after the due date. */
-    private function payableOn(InvoiceMaster $invoice, string $date): int
-    {
-        return (int) $invoice->net_amount + ($date > $invoice->getRawOriginal('due_date') ? (int) $invoice->late_fee : 0);
-    }
-
     private function status(InvoiceMaster $invoice): string
     {
         $paid = (int) $invoice->paid_amount;
@@ -159,7 +152,7 @@ class InvoiceController extends Controller
             return $invoice->getRawOriginal('due_date') < now()->toDateString() ? 'overdue' : 'unpaid';
         }
 
-        return $paid < $this->payableOn($invoice, (string) $invoice->getRawOriginal('date_of_payment')) ? 'partly_paid' : 'paid';
+        return $paid < $this->payments->payableOn($invoice, (string) $invoice->getRawOriginal('date_of_payment')) ? 'partly_paid' : 'paid';
     }
 
     private function summary(InvoiceMaster $invoice): array

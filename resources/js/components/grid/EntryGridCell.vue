@@ -10,7 +10,7 @@ const props = defineProps<{ grid: EntryGridState; column: GridColumn; row: numbe
 const text = computed(() => props.grid.value(props.row, props.column.key))
 /** While typing, the text exactly as typed; tidied once the cell is left. */
 const typing = ref<string | null>(null)
-const shown = computed(() => typing.value ?? props.column.show?.(text.value) ?? text.value)
+const shown = computed(() => typing.value ?? props.column.compute?.(props.row, props.grid.others(props.row)) ?? props.column.show?.(text.value) ?? text.value)
 const conflict = computed(() => props.grid.conflicts.get(`${props.row}|${props.column.key}`))
 const changed = computed(() => props.grid.isChanged(props.row, props.column.key))
 // A half-typed entry is not a mistake yet.
@@ -39,6 +39,7 @@ function restore(): void {
 
 const boxClass = computed(() => cn(
   'h-9 w-full min-w-0 rounded border border-transparent bg-transparent px-2 text-sm outline-none hover:border-input focus:border-ring focus:bg-card focus:ring-1 focus:ring-ring',
+  'placeholder:text-muted-foreground/70',
   props.column.align === 'right' && 'text-right tabular-nums',
   changed.value && 'bg-primary/10 font-medium',
   conflict.value !== undefined && 'border-warning bg-warning-soft',
@@ -59,7 +60,7 @@ const boxClass = computed(() => cn(
       :aria-describedby="note ? noteId : undefined"
       @change="(event) => grid.set(row, column, (event.target as HTMLSelectElement).value)"
     >
-      <option value="" />
+      <option value="">{{ column.placeholder ?? '' }}</option>
       <option v-for="option in column.options" :key="option.value" :value="option.value">{{ option.label }}</option>
       <!-- A saved value that is not one of the choices any more. -->
       <option v-if="text && !column.options.some((option) => option.value === text)" :value="text">{{ text }}</option>
@@ -70,6 +71,7 @@ const boxClass = computed(() => cn(
       :class="boxClass"
       :inputmode="column.inputmode"
       :maxlength="column.maxlength"
+      :placeholder="column.placeholder"
       autocomplete="off"
       spellcheck="false"
       :data-cell="`${row}|${column.key}`"
