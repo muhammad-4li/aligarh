@@ -79,6 +79,8 @@ trait MatchesTextSnapshots
     protected function visibleText(string $html): string
     {
         $html = preg_replace('#<(script|style|head)\b[^>]*>.*?</\1>#is', ' ', $html);
+        // The Print / Close bar shows on screen only, never on paper.
+        $html = preg_replace('#<nav\b[^>]*data-print-toolbar[^>]*>.*?</nav>#is', ' ', $html);
         $html = preg_replace('#<br\s*/?>|</(p|div|tr|li|h[1-6]|table|td|th)>#i', "\n", $html);
         $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 

@@ -1,4 +1,5 @@
 @extends('admin.layouts.printable')
+@section('body_class', 'pk')
 @section('title', 'Award List | ')
 
 @section('head')
@@ -50,7 +51,7 @@
 <div class="container-fluid">
 
 	<div class="row">
-	<h3 class="text-center">{{ tenancy()->tenant->system_info['general']['title'] }}</h3>
+	@include('admin.printable.partials.letterhead')
 	<h4 class="text-center">AWARD LIST</h4>
 	<h4 class="text-center"><u>@{{ selected_exam.name }}, &nbsp;@{{ selected_exam.academic_session.title }}</u></h4>
 

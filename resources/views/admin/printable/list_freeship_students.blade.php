@@ -1,4 +1,5 @@
 @extends('admin.layouts.printable')
+@section('body_class', 'pk')
 @section('title', 'Full & Half Freeship Statment | ')
 
 @section('head')
@@ -57,7 +58,7 @@
 <div class="container-fluid">
 
 	<div class="row">
-	<h3 class="text-center">{{ tenancy()->tenant->system_info['general']['title'] }}</h3>
+	@include('admin.printable.partials.letterhead')
 	<h4>List Of Full/Half Freeship Students</h4>
 	<h4>AS ON: {{ Carbon\Carbon::now()->Format('M-Y') }}</h3>
 

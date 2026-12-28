@@ -1,4 +1,5 @@
 @extends('admin.layouts.printable')
+@section('body_class', 'pk')
 @section('title', 'Fee Receipts Statment | ')
 
 @section('head')
@@ -62,7 +63,7 @@
 <div class="container-fluid">
 
 	<div class="row">
-		<h3 class="text-center">{{ tenancy()->tenant->system_info['general']['title'] }}</h3>
+		@include('admin.printable.partials.letterhead')
 		<h4>Yearly Collection Statment</h4>
 		<h4>Session: 
 			{{ \Carbon\Carbon::parse($session->getRawOriginal('start'))->format('M-Y') }}

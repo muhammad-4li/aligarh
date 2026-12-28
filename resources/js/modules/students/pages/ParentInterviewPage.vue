@@ -15,6 +15,7 @@ import { toApiError, type ApiError } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth'
 import { getInterview, saveInterview } from '../api'
 import type { ParentInterview, ParentInterviewInput } from '../types'
+import ParentInterviewPrint from '../components/ParentInterviewPrint.vue'
 
 const props = defineProps<{ studentId: number }>()
 const auth = useAuthStore()
@@ -123,7 +124,7 @@ onBeforeRouteLeave(async () => {
     </Card>
 
     <template v-else-if="interview && form">
-      <PageHeader :title="`Parent interview: ${interview.student.name}`" :description="interview.saved ? undefined : 'Nothing recorded yet. Fill in what the parents tell you; anything not asked can stay empty.'">
+      <PageHeader class="print:hidden" :title="`Parent interview: ${interview.student.name}`" :description="interview.saved ? undefined : 'Nothing recorded yet. Fill in what the parents tell you; anything not asked can stay empty.'">
         <template #breadcrumbs>
           <div class="print:hidden">
             <Breadcrumbs :items="[{ label: 'Students', to: { name: 'students' } }, { label: interview.student.name, to: { name: 'student', params: { id: interview.student.id } } }, { label: 'Parent interview' }]" />
@@ -138,7 +139,8 @@ onBeforeRouteLeave(async () => {
         </template>
       </PageHeader>
 
-      <fieldset :disabled="!canEdit" class="grid gap-6">
+      <ParentInterviewPrint :form="form" :student="interview.student" />
+      <fieldset :disabled="!canEdit" class="grid gap-6 print:hidden">
         <Card>
           <CardHeader title="Parents" />
           <CardContent class="grid gap-4 sm:grid-cols-2">
