@@ -5,6 +5,7 @@ import EmailInput from '@/components/app/EmailInput.vue'
 import FormField from '@/components/app/FormField.vue'
 import PhoneInput from '@/components/app/PhoneInput.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
+import Avatar from '@/components/ui/Avatar.vue'
 import Button from '@/components/ui/Button.vue'
 import ChoiceGroup from '@/components/ui/ChoiceGroup.vue'
 import Input from '@/components/ui/Input.vue'
@@ -25,6 +26,12 @@ describe('Button', () => {
     expect(wrapper.classes()).toContain('bg-danger')
     expect(wrapper.classes()).toContain('px-8')
     expect(wrapper.classes()).not.toContain('px-4')
+  })
+})
+
+describe('Avatar', () => {
+  it('shows the initials at once when there is no photo', () => {
+    expect(mount(Avatar, { props: { name: 'Ali Tariq' } }).text()).toBe('AT')
   })
 })
 

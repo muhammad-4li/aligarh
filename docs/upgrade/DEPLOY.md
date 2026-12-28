@@ -264,3 +264,16 @@ php artisan optimize:clear
 - Adding the indexes takes a few seconds per school on large attendance tables; run it in a quiet hour.
 - The guardian and TMS apps keep working with their old builds. A parent now sees only their own children.
 - Mobile API docs: `/api/documentation` (developers only); the old public file `public/api-docs/api-docs.json` is gone.
+
+## Performance reports (from 29 Dec 2026)
+
+```bash
+php artisan tenants:migrate --force              # quizzes get a subject; new table student_reviews
+php artisan tenants:seed --class=PermissionsUpdateSeeder --force   # adds student-reviews.make
+php artisan tenants:run permission:cache-reset
+npm ci && npm run build
+```
+
+- Migrate before people use the new build: adding a quiz writes the new `subject_id` column.
+- **Rate Students Monthly** (`student-reviews.make`) goes to the Developer role only. Give it to teachers under
+  Roles. If a school limits its modules, tick it first under System settings, Modules.

@@ -3,7 +3,7 @@ import {
   ArrowUpRight, Award, BadgePercent, Bell, BookOpen, BriefcaseBusiness, CalendarCheck, CalendarClock,
   CalendarOff, CalendarRange, ChartColumn, ClipboardList, HandCoins, LayoutDashboard, LayoutGrid,
   LibraryBig, ListChecks, Megaphone, MessageSquare, Package, Presentation, ReceiptText, School,
-  Settings, ShieldCheck, SlidersHorizontal, Store, UserCheck, UserCog, UserPlus, Users, Wallet,
+  Settings, ShieldCheck, SlidersHorizontal, Star, Store, UserCheck, UserCog, UserPlus, Users, Wallet,
   GraduationCap, Armchair, History,
 } from '@lucide/vue'
 import type { Component } from 'vue'
@@ -54,6 +54,7 @@ export const navigation: NavGroup[] = [
       { label: 'Exams', icon: ClipboardList, permission: 'exam.index', to: { name: 'exams' } },
       { label: 'Results', icon: Award, permission: 'manage-result.index', to: { name: 'results' } },
       { label: 'Quizzes', icon: ListChecks, permission: 'quizzes.index', to: { name: 'quizzes' } },
+      { label: 'Student reviews', icon: Star, permission: 'student-reviews.make', to: { name: 'student-reviews' } },
       { label: 'Promotions', icon: ArrowUpRight, permission: ['student-migrations.index', 'student-migrations.get'], to: { name: 'promotions' } },
     ],
   },

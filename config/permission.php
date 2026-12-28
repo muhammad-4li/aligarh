@@ -721,6 +721,10 @@ return [
             ],
         ],
 
+        'Performance' => [
+            'student-reviews.make' => 'Rate Students Monthly',
+        ],
+
         'Library' => [
             'library.index' => 'Library View',
             'library.add' => [
@@ -857,6 +861,9 @@ return [
 
         //class
         'students.class_edit',
+
+        // Performance reports (new UI only, so there is no classic route to take the name from)
+        'student-reviews.make',
     ]
 
 ];

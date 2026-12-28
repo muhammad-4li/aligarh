@@ -19,6 +19,7 @@ class Quiz extends Model
         'title',
         'class_id',
         'section_id',
+        'subject_id',
         'academic_session_id',
         'date',
         'teacher_id',
@@ -40,6 +41,13 @@ class Quiz extends Model
             }
             $model->academic_session_id = auth()->user()->academic_session;
         });
+
+        // Subjects belong to a class: a quiz moved to another class (the classic form can) loses its old subject.
+        static::updating(function ($model) {
+            if ($model->isDirty('class_id') && ! $model->isDirty('subject_id')) {
+                $model->subject_id = null;
+            }
+        });
     }
 
 
@@ -51,6 +59,11 @@ class Quiz extends Model
     public function section()
     {
         return $this->belongsTo(Section::class);
+    }
+
+    public function subject()
+    {
+        return $this->belongsTo(Subject::class);
     }
 
     public function teacher()

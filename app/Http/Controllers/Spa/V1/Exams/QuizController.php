@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Model\Quiz;
 use App\Model\QuizResult;
 use App\Model\Student;
+use App\Model\Subject;
 use App\OpenApi\Spa\QuizInput;
 use App\OpenApi\Spa\QuizListResponse;
 use App\OpenApi\Spa\QuizResponse;
@@ -25,6 +26,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Class quizzes (short tests) of the academic session and their marks.
  * New (D24): the students are the class list of the quiz's session (and its section, when set);
  * a quiz's date must be in the session; clearing a student's mark removes it.
+ * A new quiz names its subject when the class has any, so the performance reports can use it; quizzes
+ * from before (and from the classic screen) may have none until someone edits them.
  */
 class QuizController extends Controller
 {
@@ -39,7 +42,7 @@ class QuizController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Quiz::query()->where('academic_session_id', $request->user()->academic_session)
-            ->with(['class:id,name', 'section:id,name', 'teacher:id,name'])
+            ->with(['class:id,name', 'section:id,name', 'subject:id,name', 'teacher:id,name'])
             ->withCount('quizResults as marked');
         $page = ListQuery::for($request)
             ->searchable('title')
@@ -79,7 +82,7 @@ class QuizController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $quiz = $this->find($request, $id);
-        $data = $this->validated($request);
+        $data = $this->validated($request, $quiz);
         if ($quiz->marked && ((int) $data['class_id'] !== (int) $quiz->class_id)) {
             throw ValidationException::withMessages(['class_id' => 'Marks are entered for this quiz, so its class cannot change.']);
         }
@@ -164,16 +167,20 @@ class QuizController extends Controller
         return response()->json(['data' => $this->resultsFor($quiz)]);
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Quiz $quiz = null): array
     {
+        $classId = $request->integer('class_id');
+        // An old quiz without a subject may stay that way; a class without subjects has none to choose.
+        $needsSubject = (! $quiz || $quiz->subject_id) && Subject::query()->where('class_id', $classId)->exists();
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'date' => ['required', 'date_format:Y-m-d'],
             'class_id' => ['required', 'integer', Rule::exists('classes', 'id')],
-            'section_id' => ['nullable', 'integer', Rule::exists('sections', 'id')->where('class_id', $request->integer('class_id'))],
+            'section_id' => ['nullable', 'integer', Rule::exists('sections', 'id')->where('class_id', $classId)],
+            'subject_id' => [$needsSubject ? 'required' : 'nullable', 'integer', Rule::exists('subjects', 'id')->where('class_id', $classId)],
             'teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')],
             'total_marks' => ['required', 'numeric', 'gt:0', 'max:200'],
-        ], ['section_id.exists' => 'Choose a section of this class.', 'total_marks.gt' => 'The quiz needs some marks.']);
+        ], ['section_id.exists' => 'Choose a section of this class.', 'subject_id.required' => 'Choose the subject.', 'subject_id.exists' => 'Choose a subject of this class.', 'total_marks.gt' => 'The quiz needs some marks.']);
 
         $session = \App\Model\AcademicSession::query()->find($request->user()->academic_session);
         if (! $session || $data['date'] < $session->getRawOriginal('start') || $data['date'] > $session->getRawOriginal('end')) {
@@ -185,6 +192,7 @@ class QuizController extends Controller
             'date' => $data['date'],
             'class_id' => $data['class_id'],
             'section_id' => $data['section_id'] ?? null,
+            'subject_id' => $data['subject_id'] ?? null,
             'teacher_id' => $data['teacher_id'] ?? null,
             'total_marks' => $this->number((float) $data['total_marks']),
         ];
@@ -193,7 +201,7 @@ class QuizController extends Controller
     private function find(Request $request, string $id): Quiz
     {
         return Quiz::query()->where('academic_session_id', $request->user()->academic_session)
-            ->with(['class:id,name', 'section:id,name', 'teacher:id,name'])
+            ->with(['class:id,name', 'section:id,name', 'subject:id,name', 'teacher:id,name'])
             ->withCount('quizResults as marked')
             ->findOrFail($id);
     }
@@ -245,6 +253,7 @@ class QuizController extends Controller
             'date' => $quiz->getRawOriginal('date') ?? $quiz->date,
             'class' => $quiz->class ? ['id' => $quiz->class->id, 'name' => $quiz->class->name] : null,
             'section' => $quiz->section ? ['id' => $quiz->section->id, 'name' => $quiz->section->name] : null,
+            'subject' => $quiz->subject ? ['id' => $quiz->subject->id, 'name' => $quiz->subject->name] : null,
             'teacher' => $quiz->teacher ? ['id' => $quiz->teacher->id, 'name' => $quiz->teacher->name] : null,
             'total_marks' => (float) $quiz->total_marks,
             'marked' => (int) ($quiz->marked ?? 0),

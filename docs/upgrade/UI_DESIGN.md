@@ -75,7 +75,7 @@ Font: Inter (400/500/600/700). Radius 10 px on cards, 8 px on inputs and buttons
 
 - **Overview:** Dashboard
 - **People:** Admission enquiries, Students, Guardians, Teachers, Employees
-- **Academics:** Classes, Sections, Subjects, Timetable, Exams, Results, Quizzes, Promotions
+- **Academics:** Classes, Sections, Subjects, Timetable, Exams, Results, Quizzes, Student reviews, Promotions
 - **Attendance:** Students, Teachers, Employees, Leave
 - **Finance:** Fees, Expenses, Vouchers, Vendors, Items
 - **Communication:** Notice board, SMS / messages, Notifications

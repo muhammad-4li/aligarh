@@ -239,7 +239,11 @@ class SettingsController extends Controller
                 ->map(fn (string $name) => ['name' => $name, 'label' => $labels[$name] ?? $name, 'needs' => []])->values()->all()];
         }
 
-        return ['groups' => $groups, 'allowed' => array_values($this->modules->getTenantAllowedPermissions())];
+        // A saved list can still name permissions that have since been retired. The page has no box to
+        // untick for those and would send them back, and the save would be refused.
+        $allowed = array_intersect($this->modules->getTenantAllowedPermissions(), $this->modules->getDefaultAllowedPermissions());
+
+        return ['groups' => $groups, 'allowed' => array_values($allowed)];
     }
 
     private function info(): array

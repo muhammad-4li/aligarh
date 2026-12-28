@@ -7,6 +7,7 @@ import { staffRoutes } from '@/modules/staff/routes'
 import { attendanceRoutes } from '@/modules/attendance/routes'
 import { timetableRoutes } from '@/modules/timetable/routes'
 import { examRoutes } from '@/modules/exams/routes'
+import { performanceRoutes } from '@/modules/performance/routes'
 import { feeRoutes } from '@/modules/fees/routes'
 import { financeRoutes } from '@/modules/finance/routes'
 import { libraryRoutes } from '@/modules/library/routes'
@@ -58,6 +59,7 @@ export const routes: RouteRecordRaw[] = [
       ...attendanceRoutes,
       ...timetableRoutes,
       ...examRoutes,
+      ...performanceRoutes,
       ...feeRoutes,
       ...financeRoutes,
       ...libraryRoutes,

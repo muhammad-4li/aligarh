@@ -42,6 +42,12 @@ export async function saveRemarks(examId: number, classId: number, remarks: Arra
   return data.data
 }
 
+/** Every subject of a class, also those without exams. */
+export async function listClassSubjects(classId: number): Promise<IdName[]> {
+  const { data } = await http.get<ApiResource<IdName[]>>('/lookups/subjects', { params: { class_id: classId, all: 1 } })
+  return data.data
+}
+
 export async function listQuizzes(params: ListParams): Promise<Paginated<Quiz>> {
   const { data } = await http.get<Paginated<Quiz>>('/quizzes', { params: listQuery({ ...params }) })
   return data

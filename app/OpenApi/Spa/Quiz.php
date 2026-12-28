@@ -4,8 +4,8 @@ namespace App\OpenApi\Spa;
 
 use OpenApi\Spec as OA;
 
-/** `section` null means the whole class. `marked` counts the students with a saved mark (absent included). */
-#[OA\Schema(component: 'Quiz', required: ['id', 'title', 'date', 'class', 'section', 'teacher', 'total_marks', 'marked'])]
+/** `section` null means the whole class; `subject` is null for quizzes saved before subjects were asked for. `marked` counts the students with a saved mark (absent included). */
+#[OA\Schema(component: 'Quiz', required: ['id', 'title', 'date', 'class', 'section', 'subject', 'teacher', 'total_marks', 'marked'])]
 class Quiz
 {
     #[OA\Schema(format: 'uuid')]
@@ -22,6 +22,9 @@ class Quiz
 
     #[OA\Property]
     public ?IdName $section;
+
+    #[OA\Property]
+    public ?IdName $subject;
 
     #[OA\Property]
     public ?IdName $teacher;

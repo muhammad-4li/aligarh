@@ -89,7 +89,7 @@ async function save(): Promise<void> {
 
 <template>
   <div>
-    <PageHeader :title="data?.quiz.title ?? 'Quiz marks'" :description="data ? `${data.quiz.class?.name ?? ''}${data.quiz.section ? ` ${data.quiz.section.name}` : ''} · ${formatDate(data.quiz.date)} · out of ${data.quiz.total_marks}` : undefined">
+    <PageHeader :title="data?.quiz.title ?? 'Quiz marks'" :description="data ? `${data.quiz.class?.name ?? ''}${data.quiz.section ? ` ${data.quiz.section.name}` : ''}${data.quiz.subject ? ` · ${data.quiz.subject.name}` : ''} · ${formatDate(data.quiz.date)} · out of ${data.quiz.total_marks}` : undefined">
       <template #breadcrumbs><Breadcrumbs :items="[{ label: 'Quizzes', to: { name: 'quizzes' } }, { label: data?.quiz.title ?? 'Marks' }]" /></template>
     </PageHeader>
 

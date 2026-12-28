@@ -40,6 +40,7 @@ use OpenApi\Spec as OA;
 #[OA\Tag(name: 'Attendance', description: 'Daily attendance, monthly sheets and leave')]
 #[OA\Tag(name: 'Timetable', description: 'Weekly periods of each section and teacher')]
 #[OA\Tag(name: 'Exams', description: 'Exams, marks, results and quizzes')]
+#[OA\Tag(name: 'Performance', description: 'Monthly ratings of students')]
 #[OA\Tag(name: 'Fees', description: 'Fee invoices, payments and fee settings')]
 #[OA\Tag(name: 'Finance', description: 'Expenses, vendors, stock items and purchase vouchers')]
 #[OA\Tag(name: 'Library', description: 'Library books')]

@@ -12,7 +12,7 @@ import type { Quiz } from '../types'
 
 const quiz: Quiz = {
   id: 'a1b2c3d4-0000-4000-8000-000000000001', title: 'Tables 2 to 5', date: '2025-10-15',
-  class: { id: 1, name: 'Class 1' }, section: { id: 1, name: 'A' }, teacher: { id: 1, name: 'Ayesha Siddiqui' }, total_marks: 20, marked: 1,
+  class: { id: 1, name: 'Class 1' }, section: { id: 1, name: 'A' }, subject: { id: 2, name: 'Mathematics' }, teacher: { id: 1, name: 'Ayesha Siddiqui' }, total_marks: 20, marked: 1,
 }
 
 async function setup(permissions: string[], path: string) {
@@ -45,6 +45,7 @@ describe('Quiz pages', () => {
     expect(wrapper.text()).toContain('Tables 2 to 5')
     expect(wrapper.text()).toContain('Class 1 A')
     expect(wrapper.text()).toContain('1 entered')
+    expect(wrapper.text()).toContain('Mathematics')
     expect(wrapper.find(`a[href="/quizzes/${quiz.id}"]`).exists()).toBe(true)
     expect(wrapper.text()).not.toContain('Add a quiz')
   })

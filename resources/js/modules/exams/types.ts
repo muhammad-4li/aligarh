@@ -64,6 +64,8 @@ export interface Quiz {
   class: IdName | null
   /** null: the whole class. */
   section: IdName | null
+  /** null for quizzes saved before subjects were asked for. */
+  subject: IdName | null
   teacher: IdName | null
   total_marks: number
   /** Students with a saved mark, absent included. */
@@ -75,6 +77,7 @@ export interface QuizInput {
   date: string
   class_id: number
   section_id: number | null
+  subject_id: number | null
   teacher_id: number | null
   total_marks: number
 }

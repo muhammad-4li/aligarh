@@ -18,6 +18,7 @@ use App\Http\Controllers\Spa\V1\Finance\ItemController;
 use App\Http\Controllers\Spa\V1\Finance\VendorController;
 use App\Http\Controllers\Spa\V1\Finance\VoucherController;
 use App\Http\Controllers\Spa\V1\Library\BookController;
+use App\Http\Controllers\Spa\V1\Performance\StudentReviewController;
 use App\Http\Controllers\Spa\V1\Reports\SeatsController;
 use App\Http\Controllers\Spa\V1\Students\PromotionController;
 use App\Http\Controllers\Spa\V1\Fees\InvoiceController;
@@ -314,6 +315,12 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:quizresult.index')->name('quizzes.results.show');
         Route::put('quizzes/{id}/results', [QuizController::class, 'saveResults'])->whereUuid('id')
             ->middleware('permission.route:quizresult.create')->name('quizzes.results.save');
+
+        // Performance: teachers' monthly ratings of students.
+        Route::get('student-reviews', [StudentReviewController::class, 'index'])
+            ->middleware('permission.route:student-reviews.make')->name('student-reviews.index');
+        Route::put('student-reviews', [StudentReviewController::class, 'update'])
+            ->middleware('permission.route:student-reviews.make')->name('student-reviews.update');
 
         // Fees (6.9). Same permissions as the classic screens.
         Route::get('invoices', [InvoiceController::class, 'index'])

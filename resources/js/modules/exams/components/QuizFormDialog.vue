@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Save } from '@lucide/vue'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import DateInput from '@/components/app/DateInput.vue'
@@ -10,8 +10,8 @@ import { dayjs } from '@/lib/dates'
 import { useServerForm } from '@/lib/form'
 import { useClassOptions } from '@/lib/lookups/classes'
 import TeacherSelect from '@/modules/academics/components/TeacherSelect.vue'
-import { saveQuiz } from '../api'
-import type { Quiz } from '../types'
+import { listClassSubjects, saveQuiz } from '../api'
+import type { IdName, Quiz } from '../types'
 
 /** Add a quiz for a class (or one section), or change one. */
 const props = defineProps<{ quiz?: Quiz | null }>()
@@ -19,11 +19,16 @@ const emit = defineEmits<{ saved: [quiz: Quiz] }>()
 const open = defineModel<boolean>('open', { default: false })
 const { classes } = useClassOptions()
 
+const subjects = ref<IdName[]>([])
+/** A new quiz names its subject when the class has any; an old one without may stay that way. */
+const needsSubject = computed(() => subjects.value.length > 0 && (!props.quiz || !!props.quiz.subject))
+
 const schema = z.object({
   title: z.string({ error: 'Enter a title, e.g. Tables 2 to 5.' }).trim().min(1, 'Enter a title, e.g. Tables 2 to 5.').max(255),
   date: z.string({ error: 'Enter the date.' }).min(1, 'Enter the date.'),
   class_id: z.number({ error: 'Choose the class.' }),
   section_id: z.number().nullable(),
+  subject_id: z.number().nullable().refine((value) => value !== null || !needsSubject.value, 'Choose the subject.'),
   teacher_id: z.number().nullable(),
   total_marks: z.coerce.number({ error: 'Enter the total marks.' }).positive('The quiz needs some marks.').max(200, 'A quiz can be out of 200 at most.'),
 })
@@ -34,6 +39,7 @@ function valuesFrom(quiz?: Quiz | null) {
     date: quiz?.date ?? dayjs().format('YYYY-MM-DD'),
     class_id: quiz?.class?.id,
     section_id: quiz?.section?.id ?? null,
+    subject_id: quiz?.subject?.id ?? null,
     teacher_id: quiz?.teacher?.id ?? null,
     total_marks: quiz ? String(quiz.total_marks) : '',
   }
@@ -52,6 +58,7 @@ const [title, titleAttrs] = form.defineField('title')
 const [date, dateAttrs] = form.defineField('date')
 const [classId] = form.defineField('class_id')
 const [sectionId] = form.defineField('section_id')
+const [subjectId] = form.defineField('subject_id')
 const [teacherId] = form.defineField('teacher_id')
 const [total, totalAttrs] = form.defineField('total_marks')
 const totalText = computed({
@@ -72,7 +79,27 @@ const section = computed({
 function chooseClass(id: number | undefined): void {
   classId.value = id as never
   sectionId.value = null
+  subjectId.value = null
 }
+
+let subjectRequest = 0
+watch(classId, async (id) => {
+  const mine = ++subjectRequest
+  subjects.value = []
+  if (!id) return
+  const list = await listClassSubjects(id).catch(() => [] as IdName[])
+  if (mine === subjectRequest) subjects.value = list
+}, { immediate: true })
+
+const NO_SUBJECT = 0
+const subjectOptions = computed(() => [
+  ...(needsSubject.value ? [] : [{ value: NO_SUBJECT, label: classId.value ? 'No subject' : 'Choose the class first' }]),
+  ...subjects.value.map((item) => ({ value: item.id, label: item.name })),
+])
+const subject = computed({
+  get: () => subjectId.value ?? (needsSubject.value ? undefined : NO_SUBJECT),
+  set: (value: number | undefined) => (subjectId.value = value ? value : null),
+})
 const classLocked = computed(() => !!props.quiz?.marked)
 </script>
 
@@ -87,6 +114,9 @@ const classLocked = computed(() => !!props.quiz?.marked)
       </FormField>
       <FormField v-slot="f" label="Section" :error="errors.section_id">
         <Select v-model="section" v-bind="f" :options="sectionOptions" :disabled="!classId" />
+      </FormField>
+      <FormField v-slot="f" label="Subject" :required="needsSubject" :error="errors.subject_id" class="sm:col-span-2" hint="Performance reports use it to show strong and weak subjects.">
+        <Select v-model="subject" v-bind="f" :options="subjectOptions" placeholder="Choose" :disabled="!classId || !subjects.length" :invalid="!!errors.subject_id" />
       </FormField>
       <FormField v-slot="f" label="Date" required :error="errors.date">
         <DateInput v-model="date" v-bind="{ ...f, ...dateAttrs }" />

@@ -97,7 +97,7 @@ const canMarks = computed(() => auth.can('quizresult.index'))
       <template #cell-title="{ row }">
         <RouterLink v-if="canMarks" :to="{ name: 'quiz-marks', params: { id: row.id } }" class="block truncate font-medium hover:underline">{{ row.title }}</RouterLink>
         <span v-else class="block truncate font-medium">{{ row.title }}</span>
-        <span class="block truncate text-xs text-muted-foreground">Out of {{ row.total_marks }}<template v-if="row.teacher"> · {{ row.teacher.name }}</template></span>
+        <span class="block truncate text-xs text-muted-foreground"><template v-if="row.subject">{{ row.subject.name }} · </template>Out of {{ row.total_marks }}<template v-if="row.teacher"> · {{ row.teacher.name }}</template></span>
       </template>
       <template #cell-date="{ row }"><span class="whitespace-nowrap">{{ formatDate(row.date) }}</span></template>
       <template #cell-class="{ row }">{{ row.class?.name ?? '–' }}{{ row.section ? ` ${row.section.name}` : '' }}</template>

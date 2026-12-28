@@ -95,16 +95,18 @@ class LookupController extends Controller
             ->map(fn ($exam) => ['id' => $exam->id, 'name' => $exam->name])]);
     }
 
-    #[OA\Operation\Get(path: '/lookups/subjects', operationId: 'subjectOptions', summary: "A class's subjects that are marked in exams", tags: ['Lookups'])]
+    #[OA\Operation\Get(path: '/lookups/subjects', operationId: 'subjectOptions', summary: "A class's subjects that are marked in exams, or all of them", tags: ['Lookups'])]
     #[OA\Parameter\Query(name: 'class_id', required: true, schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter\Query(name: 'all', description: '1: also the subjects without exams', schema: new OA\Schema(type: 'boolean'))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(\App\OpenApi\Spa\IdNameListResponse::class))]
     #[OA\Response(response: 401, ref: '#/components/responses/Unauthenticated')]
     public function subjects(\Illuminate\Http\Request $request): JsonResponse
     {
-        $request->validate(['class_id' => ['required', 'integer']]);
+        $request->validate(['class_id' => ['required', 'integer'], 'all' => ['nullable', 'boolean']]);
 
         return response()->json(['data' => \App\Model\Subject::query()
-            ->where('class_id', $request->integer('class_id'))->where('examinable', 1)
+            ->where('class_id', $request->integer('class_id'))
+            ->when(! $request->boolean('all'), fn ($query) => $query->where('examinable', 1))
             ->orderBy('id')->get(['id', 'name'])
             ->map(fn ($subject) => ['id' => $subject->id, 'name' => $subject->name])]);
     }

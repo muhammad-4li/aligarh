@@ -123,6 +123,16 @@ class SettingsApiTest extends TenantTestCase
         $this->putJson($this->url('settings/modules'), ['permissions' => ['made.up']])->assertUnprocessable();
     }
 
+    public function test_modules_can_be_saved_when_the_saved_list_names_a_retired_permission(): void
+    {
+        $this->setInfo(['allowed_module_permissions' => ['students.index', 'smsnotifications.index']] + $this->info());
+
+        $allowed = $this->getJson($this->url('settings/modules'))->assertOk()->assertJsonPath('data.allowed', ['students.index'])->json('data.allowed');
+        $this->putJson($this->url('settings/modules'), ['permissions' => [...$allowed, 'student-reviews.make']])
+            ->assertOk()->assertJsonPath('data.allowed', ['students.index', 'student-reviews.make']);
+        $this->assertSame(['students.index', 'student-reviews.make'], $this->info()['allowed_module_permissions']);
+    }
+
     public function test_each_part_needs_its_permission(): void
     {
         $this->actingAs($this->userWithPermissions(['system-setting.index']));
