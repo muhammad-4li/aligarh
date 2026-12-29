@@ -17,7 +17,7 @@ class ImportColumn
     #[OA\Property]
     public bool $required;
 
-    #[OA\Schema(enum: ['text', 'date', 'number', 'phone', 'choice'])]
+    #[OA\Schema(enum: ['text', 'date', 'number', 'phone', 'email', 'id_card', 'choice'])]
     public string $kind;
 
     #[OA\Property]

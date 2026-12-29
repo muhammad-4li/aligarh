@@ -2,6 +2,7 @@
 
 namespace App\Services\Imports;
 
+use App\Support\Phone;
 use App\Http\Requests\Spa\Guardians\StoreGuardianRequest;
 use App\Http\Requests\Spa\Students\StudentDetailsRules;
 use App\Model\AcademicSessionHistory;
@@ -57,7 +58,7 @@ class StudentImport extends Importer
             self::column('guardian_name', 'Guardian name', hint: 'Leave empty when it is the father.', example: 'Tariq Mehmood'),
             self::column('guardian_relation', 'Relation', hint: 'Needed when the guardian is not the father.', example: 'Uncle'),
             self::column('guardian_phone', 'Guardian phone', kind: 'phone', hint: 'Brothers and sisters are put under one guardian by this number.', example: '0300-1234567'),
-            self::column('guardian_email', 'Guardian email', example: 'tariq@example.com'),
+            self::column('guardian_email', 'Guardian email', kind: 'email', example: 'tariq@example.com'),
             self::column('profession', 'Guardian profession', example: 'Teacher'),
             self::column('address', 'Address', example: 'House 12, Block B'),
             self::column('phone', 'Student phone', kind: 'phone', example: '0321-7654321'),
@@ -234,9 +235,9 @@ class StudentImport extends Importer
     private function matchGuardians(ImportCheck $check, array $answers, User $by): void
     {
         $rows = collect($check->rows);
-        $byPhone = $rows->groupBy(fn (array $row) => self::samePhone($row['cells']['guardian_phone']));
+        $byPhone = $rows->groupBy(fn (array $row) => Phone::core($row['cells']['guardian_phone']));
         $here = Guardian::query()->whereNotNull('phone')->where('phone', '!=', '')->orderBy('id')->get(['id', 'name', 'phone'])
-            ->groupBy(fn ($guardian) => self::samePhone($guardian->phone));
+            ->groupBy(fn ($guardian) => Phone::core($guardian->phone));
         $assign = function (array $row, array $to) use ($check) {
             $check->plan[$row['id']] = ($check->plan[$row['id']] ?? []) + $to;
         };

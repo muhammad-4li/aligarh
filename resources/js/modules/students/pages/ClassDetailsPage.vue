@@ -4,14 +4,14 @@ import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import ClassSheet from '@/components/grid/ClassSheet.vue'
 import type { GridColumn } from '@/components/grid/types'
-import { cleanPhone, formatPhone, phoneProblem } from '@/lib/contact'
+import { cleanPhone, formatPhone, isPersonName, NAME_PROBLEM, phoneProblem } from '@/lib/contact'
 import { dayjs, formatDate, parseTypedDate } from '@/lib/dates'
 
 /** The details most often missing or wrong, for a whole class on one sheet. */
 useHead({ title: 'Class details' })
 const today = dayjs().format('YYYY-MM-DD')
 const columns = ([
-  { key: 'father_name', label: 'Father name', width: 'w-44', maxlength: 255, check: (text) => (text ? null : 'Needed') },
+  { key: 'father_name', label: 'Father name', width: 'w-44', maxlength: 255, check: (text) => (!text ? 'Needed' : isPersonName(text) ? null : NAME_PROBLEM) },
   { key: 'gender', label: 'Gender', width: 'w-24', options: [{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }], check: (text) => (['Male', 'Female'].includes(text) ? null : 'Male or Female') },
   {
     key: 'date_of_birth', label: 'Date of birth', width: 'w-28',
@@ -21,10 +21,9 @@ const columns = ([
   },
   {
     key: 'phone', label: 'Phone', width: 'w-32', inputmode: 'tel',
-    // Excel drops the 0 in front of a mobile number.
-    clean: (text) => (/[a-z]/i.test(text) ? text.trim() : cleanPhone(text).replace(/^3\d{9}$/, '0$&')),
+    clean: (text) => (/[a-z]/i.test(text) ? text.trim() : cleanPhone(text)),
     show: formatPhone,
-    check: (text) => (text ? (/[a-z]/i.test(text) ? 'Digits only' : phoneProblem(text) || null) : null),
+    check: (text) => (phoneProblem(text) || null),
   },
   { key: 'address', label: 'Address', width: 'w-64', maxlength: 1024 },
   { key: 'religion', label: 'Religion', width: 'w-28', maxlength: 255 },

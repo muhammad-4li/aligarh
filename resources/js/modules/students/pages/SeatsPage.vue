@@ -46,7 +46,7 @@ const partLabels = { before: 'From before', admitted: 'Admitted', left: 'Left', 
   <div>
     <PageHeader title="Seats" :description="session ? `Session ${session}. Students without and with a fee discount, by section.` : undefined">
       <template #actions>
-        <Button as="a" href="/print/seats-report" target="_blank" rel="noopener" variant="outline"><Printer aria-hidden="true" />Print</Button>
+        <Button v-if="!loading && !error && rows.length" as="a" href="/print/seats-report" target="_blank" rel="noopener" variant="outline"><Printer aria-hidden="true" />Print</Button>
       </template>
     </PageHeader>
 

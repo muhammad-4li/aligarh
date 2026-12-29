@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Spa\Guardians;
 
+use App\Rules\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreGuardianRequest extends FormRequest
@@ -15,7 +16,7 @@ class StoreGuardianRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:32'],
+            'phone' => ['nullable', 'string', 'max:32', new PhoneNumber()],
             'email' => ['nullable', 'email', 'max:255'],
             'profession' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:2048'],

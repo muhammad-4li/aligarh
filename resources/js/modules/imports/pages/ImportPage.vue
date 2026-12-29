@@ -11,11 +11,12 @@ import type { GridColumn, GridRow } from '@/components/grid/types'
 import { useEntryGrid } from '@/components/grid/useEntryGrid'
 import { Alert, Badge, Button, Card, CardContent, CardHeader, ChoiceGroup } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
+import { cleanEmail, cleanPhone, cnicProblem, formatCnic, formatPhone, isEmail, phoneProblem } from '@/lib/contact'
 import { formatDate, formatDateTime, parseTypedDate } from '@/lib/dates'
 import { toApiError } from '@/lib/errors'
 import { checkImport, downloadTemplate, getImportSetup, readImport, saveImport, undoImport } from '../api'
 import { importKinds } from '../kinds'
-import type { ImportCheck, ImportRow, ImportRowsInput, ImportRun, ImportSetup, ImportType } from '../types'
+import type { ImportCheck, ImportColumn, ImportRow, ImportRowsInput, ImportRun, ImportSetup, ImportType } from '../types'
 
 /**
  * Add many records from an Excel file: template, upload, correct on screen, confirm. Nothing is saved
@@ -54,6 +55,14 @@ const reading = ref(false)
 const answers = reactive<Record<string, string>>({})
 const done = shallowRef<ImportRun | null>(null)
 
+/** How each kind of entry is tidied, shown and checked as it is typed; the server checks everything again. */
+const byKind: Partial<Record<ImportColumn['kind'], Pick<GridColumn, 'clean' | 'show' | 'check' | 'inputmode'>>> = {
+  date: { clean: (text) => parseTypedDate(text) ?? text.trim(), show: (text) => formatDate(text) || text, check: (text) => (!text || /^\d{4}-\d\d-\d\d$/.test(text) ? null : 'Not a date') },
+  phone: { inputmode: 'tel', clean: (text) => (/[a-z]/i.test(text) ? text.trim() : cleanPhone(text)), show: formatPhone, check: (text) => phoneProblem(text) || null },
+  email: { clean: cleanEmail, check: (text) => (!text || isEmail(text) ? null : 'Not an email address') },
+  id_card: { clean: (text) => formatCnic(text.trim()), check: (text) => cnicProblem(text) || null },
+  number: { inputmode: 'numeric', clean: (text) => text.replace(/^rs\.?/i, '').replace(/[,\s]/g, '').replace(/\.0+$/, ''), check: (text) => (!text || /^\d+$/.test(text) ? null : 'Whole number') },
+}
 const columns = computed<GridColumn[]>(() => (setup.value?.columns ?? []).map((column) => ({
   key: column.key,
   label: column.label,
@@ -61,7 +70,8 @@ const columns = computed<GridColumn[]>(() => (setup.value?.columns ?? []).map((c
   width: column.kind === 'number' ? 'w-24' : column.kind === 'date' ? 'w-28' : 'w-36',
   align: column.kind === 'number' ? 'right' as const : undefined,
   options: column.kind === 'choice' ? column.options.map((option) => ({ value: option, label: option })) : undefined,
-  ...(column.kind === 'date' ? { clean: (text: string) => parseTypedDate(text) ?? text.trim(), show: (text: string) => formatDate(text) || text } : {}),
+  ...byKind[column.kind],
+  lenient: true,
 })))
 const toRows = (rows: ImportRow[]): GridRow[] => rows.map((row) => {
   const name = row.cells.name || row.cells.title || row.cells.description

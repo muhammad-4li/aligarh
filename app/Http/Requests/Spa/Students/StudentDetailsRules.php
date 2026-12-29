@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Spa\Students;
 
+use App\Rules\PhoneNumber;
 use Illuminate\Validation\Rule;
 
 /** Fields shared by admitting and editing a student. */
@@ -17,7 +18,7 @@ trait StudentDetailsRules
             'date_of_birth' => ['required', 'date_format:Y-m-d', 'before:today'],
             'place_of_birth' => ['nullable', 'string', 'max:512'],
             'religion' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:64'],
+            'phone' => ['nullable', 'string', 'max:64', new PhoneNumber()],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:1024'],
             'guardian_id' => ['required', 'integer', Rule::exists('guardians', 'id')],

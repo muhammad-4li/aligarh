@@ -23,7 +23,7 @@ import type { StaffMember } from '../types'
 import PhoneInput from '@/components/app/PhoneInput.vue'
 import EmailInput from '@/components/app/EmailInput.vue'
 import CnicInput from '@/components/app/CnicInput.vue'
-import { emailField, phoneField } from '@/lib/contact'
+import { emailField, isPersonName, NAME_PROBLEM, phoneField } from '@/lib/contact'
 
 /** Add a teacher or employee (no id), or change one. */
 const props = defineProps<{ kind: StaffKind; id?: number }>()
@@ -46,7 +46,7 @@ useHead({ title: computed(() => (editing.value ? `Edit ${person.value?.name ?? c
 const optional = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).transform((v) => v || null).nullable()
 const required = (message: string, max = 255) => z.string({ error: message }).trim().min(1, message).max(max)
 const schema = z.object({
-  name: required('Enter the name.'),
+  name: required('Enter the name.').refine(isPersonName, NAME_PROBLEM),
   gender: z.enum(['Male', 'Female'], { error: 'Choose the gender.' }),
   email: emailField(),
   phone: phoneField(),
@@ -58,8 +58,8 @@ const schema = z.object({
   religion: isTeacher ? optional(255) : required('Enter the religion.'),
   qualification: isTeacher ? required('Enter the qualification, e.g. B.Ed.', 1024) : optional(1024),
   subject: optional(255),
-  f_name: optional(255),
-  husband_name: optional(255),
+  f_name: optional(255).refine(isPersonName, NAME_PROBLEM),
+  husband_name: optional(255).refine(isPersonName, NAME_PROBLEM),
   role: isTeacher ? optional(255) : required('Enter the job, e.g. Accountant.'),
 })
 
@@ -161,7 +161,7 @@ const cancelTo = computed(() => (props.id !== undefined ? { name: props.kind, pa
               </template>
               <FormField v-slot="f" label="Date of birth" :error="errors.date_of_birth"><DateInput v-model="birth" v-bind="{ ...f, ...birthAttrs }" :max="today" /></FormField>
               <FormField v-slot="f" label="Religion" :required="!isTeacher" :error="errors.religion"><Input v-model="religion" v-bind="{ ...f, ...religionAttrs }" /></FormField>
-              <FormField v-slot="f" label="ID card no." hint="CNIC, e.g. 42101-1234567-1" :error="errors.id_card"><CnicInput v-model="idCard" v-bind="{ ...f, ...idCardAttrs }" /></FormField>
+              <FormField v-slot="f" label="ID card no." hint="CNIC, e.g. 42101-1234567-1, or a passport number" :error="errors.id_card"><CnicInput v-model="idCard" v-bind="{ ...f, ...idCardAttrs }" /></FormField>
               <FormField v-slot="f" label="Phone" :error="errors.phone"><PhoneInput v-model="phone" v-bind="{ ...f, ...phoneAttrs }" /></FormField>
               <FormField v-slot="f" label="Email" hint="Also used for their login, if they have one" :error="errors.email" class="sm:col-span-2"><EmailInput v-model="email" v-bind="{ ...f, ...emailAttrs }" /></FormField>
               <FormField v-slot="f" label="Address" :error="errors.address" class="sm:col-span-2"><Textarea v-model="address" v-bind="{ ...f, ...addressAttrs }" rows="2" /></FormField>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Spa\Enquiries;
 
+use App\Rules\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,7 +21,7 @@ class SaveEnquiryRequest extends FormRequest
             'father_name' => ['required', 'string', 'max:255'],
             'gender' => ['required', Rule::in(['Male', 'Female'])],
             'class_id' => ['required', 'integer', Rule::exists('classes', 'id')],
-            'phone' => ['required', 'string', 'max:64'],
+            'phone' => ['required', 'string', 'max:64', new PhoneNumber()],
             'email' => ['nullable', 'email', 'max:255'],
             'date_of_visiting' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'date_of_birth' => ['nullable', 'date_format:Y-m-d', 'before:today'],

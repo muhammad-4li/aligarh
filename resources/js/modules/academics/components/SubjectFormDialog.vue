@@ -5,6 +5,7 @@ import { computed, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import FormField from '@/components/app/FormField.vue'
+import NumberInput from '@/components/app/NumberInput.vue'
 import { Button, Dialog, Input, Select, Switch, Textarea } from '@/components/ui'
 import { useServerForm } from '@/lib/form'
 import type { ClassOption } from '@/lib/lookups/classes'
@@ -90,7 +91,7 @@ const total = computed(() => (form.values.mark_parts as PartRow[] | undefined ??
             <Input v-model="row.value.name" v-bind="f" placeholder="e.g. Theory" />
           </FormField>
           <FormField v-slot="f" label="Marks" :error="errorAt(`mark_parts.${index}.marks`)">
-            <Input v-model="row.value.marks" v-bind="f" inputmode="numeric" />
+            <NumberInput v-model="row.value.marks" v-bind="f" maxlength="4" />
           </FormField>
           <Button type="button" variant="ghost" size="icon-sm" class="sm:mt-7" :aria-label="`Remove part ${index + 1}`" @click="remove(index)"><Trash2 aria-hidden="true" /></Button>
         </div>

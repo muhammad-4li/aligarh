@@ -2,6 +2,7 @@
 import { Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import ContactLink from '@/components/app/ContactLink.vue'
 import DataTable from '@/components/app/DataTable.vue'
 import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
@@ -19,7 +20,6 @@ import EnquiryActions from '../components/EnquiryActions.vue'
 import EnquiryFormDialog from '../components/EnquiryFormDialog.vue'
 import { useDeleteEnquiry } from '../composables'
 import type { Enquiry } from '../types'
-import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const auth = useAuthStore()
 const { classes } = useClassOptions()
@@ -132,8 +132,7 @@ const description = computed(() => {
       </template>
       <template #cell-class="{ row }">{{ row.class?.name ?? '–' }}</template>
       <template #cell-phone="{ row }">
-        <a v-if="row.phone" :href="`tel:${cleanPhone(row.phone)}`" class="tabular-nums hover:underline">{{ formatPhone(row.phone) }}</a>
-        <span v-else>–</span>
+        <ContactLink kind="phone" :value="row.phone" empty="–" />
       </template>
       <template #cell-date_of_visiting="{ row }">{{ formatDate(row.date_of_visiting) || '–' }}</template>
       <template #cell-status="{ row }">

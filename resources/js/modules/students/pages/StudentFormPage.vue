@@ -29,7 +29,7 @@ import PhotoPicker from '../components/PhotoPicker.vue'
 import type { AdmissionInfo, StudentInput, StudentProfile } from '../types'
 import PhoneInput from '@/components/app/PhoneInput.vue'
 import EmailInput from '@/components/app/EmailInput.vue'
-import { emailField, phoneField } from '@/lib/contact'
+import { emailField, isPersonName, NAME_PROBLEM, phoneField } from '@/lib/contact'
 
 /** Admit a student (no id) or edit one. Fees are set at admission; later changes belong to the fee screens. */
 const props = defineProps<{ id?: number }>()
@@ -76,8 +76,8 @@ const fee = z.object({
 
 const schema = z
   .object({
-    name: required("Enter the student's name.", 256),
-    father_name: required("Enter the father's name."),
+    name: required("Enter the student's name.", 256).refine(isPersonName, NAME_PROBLEM),
+    father_name: required("Enter the father's name.").refine(isPersonName, NAME_PROBLEM),
     gender: z.enum(['Male', 'Female'], { error: 'Choose the gender.' }),
     date_of_birth: z.string({ error: 'Enter the date of birth.' }).min(1, 'Enter the date of birth.').refine((date) => date < today, 'The date of birth must be in the past.'),
     place_of_birth: optional(512),

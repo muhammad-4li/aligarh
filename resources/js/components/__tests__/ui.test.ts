@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import EmailInput from '@/components/app/EmailInput.vue'
 import FormField from '@/components/app/FormField.vue'
+import CnicInput from '@/components/app/CnicInput.vue'
+import NumberInput from '@/components/app/NumberInput.vue'
 import PhoneInput from '@/components/app/PhoneInput.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import Avatar from '@/components/ui/Avatar.vue'
@@ -168,6 +170,49 @@ describe('PhoneInput', () => {
     await input.setValue('02134567890')
     expect((input.element as HTMLInputElement).value).toBe('021-34567890')
     expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['02134567890'])
+  })
+})
+
+describe('PhoneInput, number typed without its 0', () => {
+  it('puts the 0 in, and leaves saved numbers alone', async () => {
+    const wrapper = mount(PhoneInput, { props: { modelValue: '' } })
+    const input = wrapper.get<HTMLInputElement>('input')
+    await input.setValue('3')
+    expect(input.element.value).toBe('03')
+    await input.setValue('3453456345')
+    expect(input.element.value).toBe('0345-3456345')
+    expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['03453456345'])
+
+    for (const [saved, shown] of [['3001234567', '0300-1234567'], ['34534563456', '34534563456']] as const) {
+      const old = mount(PhoneInput, { props: { modelValue: saved } })
+      expect(old.get<HTMLInputElement>('input').element.value).toBe(shown)
+      expect(old.emitted('update:modelValue')).toBeUndefined()
+    }
+  })
+})
+
+describe('CnicInput', () => {
+  it('puts the dashes in, and takes a passport number', async () => {
+    const wrapper = mount(CnicInput, { props: { modelValue: '', 'onUpdate:modelValue': (value: string | null | undefined) => wrapper.setProps({ modelValue: value }) } })
+    const input = wrapper.get<HTMLInputElement>('input')
+    await input.setValue('4210112345671')
+    expect(input.element.value).toBe('42101-1234567-1')
+    await input.setValue('AB1234567')
+    expect(input.element.value).toBe('AB1234567')
+    expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['AB1234567'])
+  })
+})
+
+describe('NumberInput', () => {
+  it('takes only numbers', async () => {
+    const wrapper = mount(NumberInput, { props: { modelValue: '30', 'onUpdate:modelValue': (value: string | number | null | undefined) => wrapper.setProps({ modelValue: value }) } })
+    const input = wrapper.get<HTMLInputElement>('input')
+    await input.setValue('30a')
+    expect(input.element.value).toBe('30')
+    await input.setValue('-3')
+    expect(input.element.value).toBe('30')
+    await input.setValue('1,250')
+    expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['1250'])
   })
 })
 

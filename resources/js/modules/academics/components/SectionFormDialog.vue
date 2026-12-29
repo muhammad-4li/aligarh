@@ -4,6 +4,7 @@ import { computed, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import FormField from '@/components/app/FormField.vue'
+import NumberInput from '@/components/app/NumberInput.vue'
 import { Button, Dialog, Input, Select } from '@/components/ui'
 import { useServerForm } from '@/lib/form'
 import { saveSection } from '../api'
@@ -68,7 +69,7 @@ const [teacher] = form.defineField('teacher_id')
         <Input v-model="nick" v-bind="{ ...f, ...nickAttrs }" maxlength="64" />
       </FormField>
       <FormField v-slot="f" label="Seats" hint="Leave empty for no limit" :error="errors.capacity">
-        <Input v-model="capacity" v-bind="{ ...f, ...capacityAttrs }" inputmode="numeric" />
+        <NumberInput v-model="capacity" v-bind="{ ...f, ...capacityAttrs }" maxlength="4" />
       </FormField>
       <FormField v-slot="f" label="Section teacher" :error="errors.teacher_id" class="sm:col-span-2">
         <TeacherSelect v-model="teacher" v-bind="f" />

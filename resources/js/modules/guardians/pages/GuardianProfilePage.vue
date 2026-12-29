@@ -4,6 +4,7 @@ import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
+import ContactLink from '@/components/app/ContactLink.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import { Avatar, Badge, Button, Card, CardContent, CardHeader, Skeleton } from '@/components/ui'
 import { toApiError, type ApiError } from '@/lib/errors'
@@ -15,7 +16,6 @@ import { useAuthStore } from '@/stores/auth'
 import { getGuardian, listGuardianInvoices } from '../api'
 import GuardianFormDialog from '../components/GuardianFormDialog.vue'
 import type { Guardian } from '../types'
-import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -87,8 +87,8 @@ function placement(child: Guardian['children'][number]): string {
           <div class="min-w-0 flex-1">
             <h1 class="text-2xl font-semibold tracking-tight">{{ guardian.name }}</h1>
             <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              <a v-if="guardian.phone" :href="`tel:${cleanPhone(guardian.phone)}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ formatPhone(guardian.phone) }}</a>
-              <a v-if="guardian.email" :href="`mailto:${guardian.email}`" class="inline-flex items-center gap-1.5 hover:underline"><Mail class="size-3.5" aria-hidden="true" />{{ guardian.email }}</a>
+              <ContactLink kind="phone" :value="guardian.phone" icon />
+              <ContactLink kind="email" :value="guardian.email" icon />
               <span v-if="!guardian.phone && !guardian.email">No phone or email saved</span>
             </div>
           </div>
@@ -126,8 +126,8 @@ function placement(child: Guardian['children'][number]): string {
           </Card>
 
           <InvoicesCard v-if="auth.can('fee.index')" :load="() => listGuardianInvoices(guardian!.id)" show-student>
-            <template v-if="auth.can('fee.group.chalan.print') && studying.length > 1" #actions>
-              <Button as="a" :href="printLinks.familyChallan(guardian.id)" target="_blank" rel="noopener" variant="outline" size="sm"><Printer aria-hidden="true" />Family Fee Voucher</Button>
+            <template v-if="auth.can('fee.group.chalan.print') && studying.length > 1" #actions="{ invoices }">
+              <Button v-if="invoices.some((invoice) => invoice.status === 'unpaid')" as="a" :href="printLinks.familyChallan(guardian.id)" target="_blank" rel="noopener" variant="outline" size="sm"><Printer aria-hidden="true" />Family Fee Voucher</Button>
             </template>
           </InvoicesCard>
         </div>

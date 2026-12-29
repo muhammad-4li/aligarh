@@ -1,3 +1,4 @@
+import { formatPhone } from '@/lib/contact'
 import { ref } from 'vue'
 import { http, listQuery } from '@/lib/http'
 import type { ApiResource, ListParams, Paginated } from '@/types/api'
@@ -68,5 +69,5 @@ export interface RecipientOption {
 /** Everyone of one kind, for picking one person to message. */
 export async function listRecipients(type: 'student' | 'guardian' | 'teacher' | 'employee'): Promise<RecipientOption[]> {
   const { data } = await http.get<ApiResource<Array<{ id: number; name: string; detail?: string | null; phone?: string | null }>>>(`/lookups/${type}s`)
-  return data.data.map((person) => ({ id: person.id, name: person.name, detail: person.detail ?? person.phone ?? null }))
+  return data.data.map((person) => ({ id: person.id, name: person.name, detail: person.detail ?? (formatPhone(person.phone) || null) }))
 }

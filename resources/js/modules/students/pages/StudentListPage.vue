@@ -2,6 +2,7 @@
 import { FileSpreadsheet, Table2, GraduationCap, LayoutGrid, Plus, Rows3 } from '@lucide/vue'
 import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
+import ContactLink from '@/components/app/ContactLink.vue'
 import DataTable from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
@@ -19,7 +20,6 @@ import StudentAvatar from '../components/StudentAvatar.vue'
 import StudentCard from '../components/StudentCard.vue'
 import StudentFilterBar from '../components/StudentFilterBar.vue'
 import type { StudentListItem } from '../types'
-import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const auth = useAuthStore()
 
@@ -103,8 +103,7 @@ const total = computed(() => table.meta.value?.total)
         <template #cell-class="{ row }">{{ row.class?.name ?? '–' }}<span v-if="row.section" class="text-muted-foreground"> · {{ row.section.name }}</span></template>
         <template #cell-father_name="{ row }">{{ row.father_name || '–' }}</template>
         <template #cell-phone="{ row }">
-          <a v-if="row.phone" :href="`tel:${cleanPhone(row.phone)}`" class="tabular-nums hover:underline">{{ formatPhone(row.phone) }}</a>
-          <span v-else>–</span>
+          <ContactLink kind="phone" :value="row.phone" empty="–" />
         </template>
         <template #cell-date_of_admission="{ row }">{{ formatDate(row.date_of_admission) || '–' }}</template>
         <template #cell-fee="{ row }">

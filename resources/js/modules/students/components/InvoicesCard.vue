@@ -40,7 +40,7 @@ const label = { paid: 'Paid', partly_paid: 'Partly paid', unpaid: 'Unpaid' } as 
   <Card>
     <CardHeader title="Fee invoices" description="Newest first">
       <template v-if="newInvoiceHref || $slots.actions" #actions>
-        <slot name="actions" />
+        <slot name="actions" :invoices="invoices" />
         <Button v-if="newInvoiceHref" as="a" :href="newInvoiceHref" variant="outline" size="sm"><ReceiptText aria-hidden="true" />New invoice</Button>
       </template>
     </CardHeader>
@@ -78,7 +78,7 @@ const label = { paid: 'Paid', partly_paid: 'Partly paid', unpaid: 'Unpaid' } as 
               <td class="px-3 py-2.5"><Badge :tone="tone[invoice.status]">{{ label[invoice.status] }}</Badge></td>
               <td class="px-5 py-2.5 text-right whitespace-nowrap">
                 <a v-if="auth.can('fee.chalan.print')" :href="classic.challan(invoice.id)" class="text-sm font-medium text-primary hover:underline">Fee Voucher</a>
-                <a v-if="auth.can('fee.invoice.print')" :href="classic.invoice(invoice.id)" class="ml-3 text-sm font-medium text-primary hover:underline">Receipt</a>
+                <a v-if="Number(invoice.paid) > 0 && auth.can('fee.invoice.print')" :href="classic.invoice(invoice.id)" class="ml-3 text-sm font-medium text-primary hover:underline">Receipt</a>
               </td>
             </tr>
           </tbody>

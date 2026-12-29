@@ -35,12 +35,20 @@ const errors = ref<Record<string, string>>({})
 const saving = ref(false)
 const decimals = [0, 1, 2, 3, 4].map((value) => ({ value, label: value === 0 ? 'None (e.g. 87%)' : `${value} (e.g. ${(87.456).toFixed(value)}%)` }))
 
+/** Checked when the box is left, and again on saving. */
+function checkContact(...fields: Array<'contact_no' | 'contact_email'>): void {
+  for (const field of fields) {
+    const value = form.value[field]
+    const problem = field === 'contact_no' ? phoneProblem(value) : value && !isEmail(value) ? 'Enter a valid email address, e.g. office@school.edu.pk.' : ''
+    if (problem) errors.value[field] = problem
+    else delete errors.value[field]
+  }
+}
+
 async function save(): Promise<void> {
   saving.value = true
   errors.value = {}
-  const phone = phoneProblem(form.value.contact_no)
-  if (phone) errors.value.contact_no = phone
-  if (form.value.contact_email && !isEmail(form.value.contact_email)) errors.value.contact_email = 'Enter a valid email address, e.g. office@school.edu.pk.'
+  checkContact('contact_no', 'contact_email')
   if (Object.keys(errors.value).length) {
     saving.value = false
     return
@@ -108,8 +116,8 @@ async function dropLogo(): Promise<void> {
             <FormField v-slot="f" label="Short title" required :error="errors.title" hint="Used where space is tight, e.g. AGS"><Input v-bind="f" v-model="form.title" maxlength="255" /></FormField>
             <div class="sm:col-span-2"><FormField v-slot="f" label="Address" required :error="errors.address"><Textarea v-bind="f" v-model="form.address" rows="2" maxlength="1000" /></FormField></div>
             <FormField v-slot="f" label="Contact person" :error="errors.contact_name"><Input v-bind="f" v-model="form.contact_name" maxlength="255" /></FormField>
-            <FormField v-slot="f" label="Phone" :error="errors.contact_no"><PhoneInput v-bind="f" v-model="form.contact_no" formatted placeholder="e.g. 021-34567890" /></FormField>
-            <FormField v-slot="f" label="Email" :error="errors.contact_email"><EmailInput v-bind="f" v-model="form.contact_email" maxlength="255" /></FormField>
+            <FormField v-slot="f" label="Phone" :error="errors.contact_no"><PhoneInput v-bind="f" v-model="form.contact_no" formatted @blur="checkContact('contact_no')" placeholder="e.g. 021-34567890" /></FormField>
+            <FormField v-slot="f" label="Email" :error="errors.contact_email"><EmailInput v-bind="f" v-model="form.contact_email" maxlength="255" @blur="checkContact('contact_email')" /></FormField>
           </fieldset>
         </CardContent>
       </Card>

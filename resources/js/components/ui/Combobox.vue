@@ -6,6 +6,7 @@ import {
 } from 'reka-ui'
 import { computed, ref, type HTMLAttributes } from 'vue'
 import { cn } from '@/lib/cn'
+import { hasPhone } from '@/lib/contact'
 import type { SelectOption } from './types'
 import { fieldClass } from './variants'
 
@@ -34,7 +35,7 @@ const root = ref<HTMLElement | null>(null)
 
 const filtered = computed(() => {
   const words = search.value.toLowerCase().split(/\s+/).filter(Boolean)
-  return words.length === 0 ? props.options : props.options.filter((option) => words.every((word) => option.label.toLowerCase().includes(word)))
+  return words.length === 0 ? props.options : props.options.filter((option) => words.every((word) => option.label.toLowerCase().includes(word) || hasPhone(option.label, word)))
 })
 const shown = computed(() => {
   const limit = props.limit ?? 100

@@ -60,7 +60,7 @@ class FinanceApiTest extends TenantTestCase
     {
         $this->getJson($this->url('vendors?search=karachi'))->assertOk()->assertJsonPath('data.0.vouchers', 1)->assertJsonPath('data.0.contact_person', 'Bilal');
         $vendor = $this->postJson($this->url('vendors'), ['name' => 'Paper House', 'contact_person' => 'Sana', 'email' => 'not-an-email'])->assertUnprocessable()->assertJsonValidationErrors('email');
-        $vendor = $this->postJson($this->url('vendors'), ['name' => 'Paper House', 'contact_person' => 'Sana', 'phone' => '0300'])->assertCreated()->json('data.id');
+        $vendor = $this->postJson($this->url('vendors'), ['name' => 'Paper House', 'contact_person' => 'Sana', 'phone' => '0300-1234567'])->assertCreated()->json('data.id');
         $this->putJson($this->url("vendors/{$vendor}"), ['name' => 'Paper House Ltd', 'contact_person' => 'Sana'])->assertOk()->assertJsonPath('data.name', 'Paper House Ltd');
         $this->assertSame('Paper House Ltd', $this->db()->table('vendors')->where('id', $vendor)->value('v_name'));
 

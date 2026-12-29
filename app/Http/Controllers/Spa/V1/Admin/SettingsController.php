@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Spa\V1\Admin;
 
+use App\Rules\PhoneNumber;
 use App\Http\Controllers\Controller;
 use App\Model\NotificationsSetting;
 use App\Model\Role;
@@ -61,7 +62,7 @@ class SettingsController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string', 'max:1000'],
             'contact_name' => ['nullable', 'string', 'max:255'],
-            'contact_no' => ['nullable', 'string', 'max:64'],
+            'contact_no' => ['nullable', 'string', 'max:64', new PhoneNumber()],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'bank_name' => ['required', 'string', 'max:255'],
             'bank_address' => ['required', 'string', 'max:255'],

@@ -10,7 +10,7 @@ import { saveVendor } from '../api'
 import type { Vendor } from '../types'
 import PhoneInput from '@/components/app/PhoneInput.vue'
 import EmailInput from '@/components/app/EmailInput.vue'
-import { emailField, phoneField } from '@/lib/contact'
+import { emailField, isPersonName, NAME_PROBLEM, phoneField } from '@/lib/contact'
 
 /** Add a vendor, or change one when `vendor` is given. */
 const props = defineProps<{ vendor?: Vendor | null }>()
@@ -20,7 +20,7 @@ const open = defineModel<boolean>('open', { default: false })
 const optional = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).transform((value) => value || null).nullable()
 const schema = z.object({
   name: z.string({ error: "Enter the vendor's name." }).trim().min(1, "Enter the vendor's name.").max(255),
-  contact_person: z.string({ error: 'Enter the name of the person you deal with.' }).trim().min(1, 'Enter the name of the person you deal with.').max(255),
+  contact_person: z.string({ error: 'Enter the name of the person you deal with.' }).trim().min(1, 'Enter the name of the person you deal with.').max(255).refine(isPersonName, NAME_PROBLEM),
   phone: phoneField(),
   email: emailField(),
   address: optional(2048),

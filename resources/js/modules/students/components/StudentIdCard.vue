@@ -2,6 +2,7 @@
 import JsBarcode from 'jsbarcode'
 import QrcodeVue from 'qrcode.vue'
 import { onMounted, ref, watch } from 'vue'
+import { formatPhone } from '@/lib/contact'
 import { formatDate } from '@/lib/dates'
 import type { IdCard } from '../types'
 import StudentAvatar from './StudentAvatar.vue'
@@ -53,7 +54,7 @@ const where = () => [props.card.student.class, props.card.student.section].filte
         <QrcodeVue :value="`${school()} | GR ${card.student.gr_no ?? ''} | ${card.student.name}`" :size="64" level="M" render-as="svg" class="shrink-0 self-end" />
       </div>
       <footer class="truncate bg-gold-400 px-3 py-1 text-center text-[8px] text-navy-900">
-        {{ [card.school.address, card.school.phone ? `Tel: ${card.school.phone}` : null].filter(Boolean).join(' · ') }}
+        {{ [card.school.address, card.school.phone ? `Tel: ${formatPhone(card.school.phone)}` : null].filter(Boolean).join(' · ') }}
       </footer>
     </section>
 
@@ -62,7 +63,7 @@ const where = () => [props.card.student.class, props.card.student.section].filte
       <header class="bg-navy-900 px-3 py-1.5 text-[10px] font-semibold text-white">{{ school() }}</header>
       <dl class="grid flex-1 content-start gap-y-1 px-3 py-2 text-[9px] leading-snug">
         <div class="grid grid-cols-[auto_1fr] gap-x-2">
-          <dt class="text-neutral-500">Contact</dt><dd class="font-semibold">{{ card.student.phone || '–' }}</dd>
+          <dt class="text-neutral-500">Contact</dt><dd class="font-semibold">{{ formatPhone(card.student.phone) || '–' }}</dd>
           <dt class="text-neutral-500">Address</dt><dd class="line-clamp-2 font-semibold">{{ card.student.address || '–' }}</dd>
         </div>
       </dl>

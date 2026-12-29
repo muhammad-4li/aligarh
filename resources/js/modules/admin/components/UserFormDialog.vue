@@ -64,6 +64,11 @@ function check(): FieldErrors {
   return found
 }
 
+function checkEmail(): void {
+  if (form.value.email && !isEmail(cleanEmail(form.value.email))) errors.value = { ...errors.value, email: 'Enter a valid email address, e.g. name@example.com.' }
+  else if (errors.value.email) errors.value = { ...errors.value, email: '' }
+}
+
 async function save(): Promise<void> {
   errors.value = check()
   if (Object.keys(errors.value).length) return
@@ -101,7 +106,7 @@ async function save(): Promise<void> {
           <p v-if="errors.name" class="text-xs text-danger">{{ errors.name }}</p>
         </div>
         <div class="grid gap-1.5">
-          <Label for="user-email">Email</Label><EmailInput id="user-email" v-model="form.email" autocomplete="off" :aria-invalid="!!errors.email" />
+          <Label for="user-email">Email</Label><EmailInput id="user-email" v-model="form.email" @blur="checkEmail" autocomplete="off" :aria-invalid="!!errors.email" />
           <p v-if="errors.email" class="text-xs text-danger">{{ errors.email }}</p>
         </div>
       </template>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Spa\V1\Staff;
 
+use App\Rules\IdCardNumber;
+use App\Rules\PhoneNumber;
 use App\Http\Controllers\Controller;
 use App\Services\Files\Images;
 use App\Services\Files\Photos;
@@ -194,12 +196,12 @@ abstract class StaffController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'gender' => ['required', Rule::in(['Male', 'Female'])],
             'email' => ['nullable', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:64'],
+            'phone' => ['nullable', 'string', 'max:64', new PhoneNumber()],
             'address' => ['nullable', 'string', 'max:1024'],
             'salary' => ['required', 'integer', 'min:0', 'max:100000000'],
             'date_of_birth' => ['nullable', 'date_format:Y-m-d', 'before:today'],
             'date_of_joining' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'id_card' => ['nullable', 'string', 'max:255', Rule::unique($table, 'id_card')->ignore($person?->getKey())],
+            'id_card' => ['nullable', 'string', 'max:255', new IdCardNumber(), Rule::unique($table, 'id_card')->ignore($person?->getKey())],
         ];
     }
 

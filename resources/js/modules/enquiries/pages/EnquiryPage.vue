@@ -4,6 +4,7 @@ import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
+import ContactLink from '@/components/app/ContactLink.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import { Alert, Badge, Button, Card, CardContent, CardHeader, Skeleton } from '@/components/ui'
 import { formatDate } from '@/lib/dates'
@@ -13,7 +14,6 @@ import { admitPermissions, getEnquiry } from '../api'
 import EnquiryFormDialog from '../components/EnquiryFormDialog.vue'
 import { useDeleteEnquiry } from '../composables'
 import type { Enquiry } from '../types'
-import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -86,8 +86,8 @@ async function onDelete(): Promise<void> {
             </div>
             <p class="mt-1 text-sm text-muted-foreground">Visited on {{ formatDate(enquiry.date_of_visiting) || 'an unknown date' }}</p>
             <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              <a v-if="enquiry.phone" :href="`tel:${cleanPhone(enquiry.phone)}`" class="inline-flex items-center gap-1.5 hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ formatPhone(enquiry.phone) }}</a>
-              <a v-if="enquiry.email" :href="`mailto:${enquiry.email}`" class="inline-flex items-center gap-1.5 hover:underline"><Mail class="size-3.5" aria-hidden="true" />{{ enquiry.email }}</a>
+              <ContactLink kind="phone" :value="enquiry.phone" icon />
+              <ContactLink kind="email" :value="enquiry.email" icon />
             </div>
           </div>
           <div class="flex flex-wrap gap-2">

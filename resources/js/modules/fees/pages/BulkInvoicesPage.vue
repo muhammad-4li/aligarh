@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatPhone } from '@/lib/contact'
 import { useHead } from '@unhead/vue'
 import { FilePlus2, Printer } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
@@ -90,7 +91,7 @@ async function make(): Promise<void> {
   }
 }
 const classOptions = computed(() => classes.value.map((item) => ({ value: String(item.id), label: item.name })))
-const guardianOptions = computed(() => guardians.value.map((item) => ({ value: item.id, label: item.phone ? `${item.name} (${item.phone})` : item.name })))
+const guardianOptions = computed(() => guardians.value.map((item) => ({ value: item.id, label: item.phone ? `${item.name} (${formatPhone(item.phone)})` : item.name })))
 </script>
 
 <template>

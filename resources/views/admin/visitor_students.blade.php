@@ -719,7 +719,7 @@
                                                         <span class="input-group-addon">+92</span>
                                                         <input type="text" name="phone" value="{{ old('phone') }}"
                                                             placeholder="{{ __('labels.contact_no_placeholder') }}" class="form-control"
-                                                            data-mask="9999999999" />
+                                                            data-mask="9999999999?99999" />
                                                     </div>
                                                     @if ($errors->has('phone'))
                                                         <span class="help-block">

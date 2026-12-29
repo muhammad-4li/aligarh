@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NumberInput from '@/components/app/NumberInput.vue'
 import { Plus, RefreshCw, Save, Trash2, TriangleAlert } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
@@ -140,11 +141,11 @@ onBeforeRouteLeave(async () => {
             <tbody class="divide-y">
               <tr v-for="(row, i) in rows" :key="i" class="align-top">
                 <td class="px-4 py-2">
-                  <Input v-model="row.from" inputmode="decimal" class="w-24" :disabled="!canEdit" :aria-label="`From percent, row ${i + 1}`" :aria-invalid="!!errors[`grades.${i}.from_percent`] || undefined" />
+                  <NumberInput v-model="row.from" :decimals="2" maxlength="6" class="w-24" :disabled="!canEdit" :aria-label="`From percent, row ${i + 1}`" :aria-invalid="!!errors[`grades.${i}.from_percent`] || undefined" />
                   <p v-if="errors[`grades.${i}.from_percent`]" class="mt-1 text-xs text-danger">{{ errors[`grades.${i}.from_percent`] }}</p>
                 </td>
                 <td class="px-3 py-2">
-                  <Input v-model="row.to" inputmode="decimal" class="w-24" :disabled="!canEdit" :aria-label="`To percent, row ${i + 1}`" :aria-invalid="!!errors[`grades.${i}.to_percent`] || undefined" />
+                  <NumberInput v-model="row.to" :decimals="2" maxlength="6" class="w-24" :disabled="!canEdit" :aria-label="`To percent, row ${i + 1}`" :aria-invalid="!!errors[`grades.${i}.to_percent`] || undefined" />
                   <p v-if="errors[`grades.${i}.to_percent`]" class="mt-1 text-xs text-danger">{{ errors[`grades.${i}.to_percent`] }}</p>
                 </td>
                 <td class="px-3 py-2">

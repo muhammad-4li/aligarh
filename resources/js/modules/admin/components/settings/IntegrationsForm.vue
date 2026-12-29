@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NumberInput from '@/components/app/NumberInput.vue'
 import { Mail, MessageCircle, MessageSquareText, Save } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
@@ -69,7 +70,7 @@ async function save(): Promise<void> {
         <fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" :disabled="!canSave">
           <legend class="sr-only">Email</legend>
           <FormField v-slot="f" label="Mail server" :error="errors['smtp.host']"><Input v-bind="f" v-model="form.smtp.host" placeholder="e.g. smtp.gmail.com" /></FormField>
-          <FormField v-slot="f" label="Port" :error="errors['smtp.port']"><Input v-bind="f" v-model="form.smtp.port" inputmode="numeric" placeholder="e.g. 587" /></FormField>
+          <FormField v-slot="f" label="Port" :error="errors['smtp.port']"><NumberInput v-bind="f" v-model="form.smtp.port" maxlength="5" placeholder="e.g. 587" /></FormField>
           <FormField v-slot="f" label="Encryption" :error="errors['smtp.encryption']"><ChoiceGroup v-bind="f" v-model="form.smtp.encryption" :options="encryptions" /></FormField>
           <FormField v-slot="f" label="Send from" :error="errors['smtp.from_address']"><Input v-bind="f" v-model="form.smtp.from_address" type="email" placeholder="e.g. office@school.pk" /></FormField>
           <FormField v-slot="f" label="User name" :error="errors['smtp.username']"><Input v-bind="f" v-model="form.smtp.username" autocomplete="off" /></FormField>

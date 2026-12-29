@@ -4,6 +4,7 @@ import { watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import FormField from '@/components/app/FormField.vue'
+import NumberInput from '@/components/app/NumberInput.vue'
 import { Button, Dialog, Input } from '@/components/ui'
 import { useServerForm } from '@/lib/form'
 import { saveClass } from '../api'
@@ -51,7 +52,7 @@ const [teacher] = form.defineField('teacher_id')
         <Input v-model="name" v-bind="{ ...f, ...nameAttrs }" placeholder="e.g. Class 1" />
       </FormField>
       <FormField v-slot="f" label="Order" required hint="0 for Prep, 1 for Class 1, and so on" :error="errors.numeric_name">
-        <Input v-model="order" v-bind="{ ...f, ...orderAttrs }" inputmode="numeric" />
+        <NumberInput v-model="order" v-bind="{ ...f, ...orderAttrs }" negative maxlength="4" />
       </FormField>
       <FormField
         v-slot="f"

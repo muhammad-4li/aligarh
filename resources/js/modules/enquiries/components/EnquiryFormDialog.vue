@@ -13,7 +13,7 @@ import { addEnquiry, updateEnquiry } from '../api'
 import type { Enquiry } from '../types'
 import PhoneInput from '@/components/app/PhoneInput.vue'
 import EmailInput from '@/components/app/EmailInput.vue'
-import { emailField, requiredPhoneField } from '@/lib/contact'
+import { emailField, isPersonName, NAME_PROBLEM, requiredPhoneField } from '@/lib/contact'
 
 /** Record an admission enquiry, or change one when `enquiry` is given. Only the basics are needed. */
 const props = defineProps<{ enquiry?: Enquiry | null }>()
@@ -24,8 +24,8 @@ const today = dayjs().format('YYYY-MM-DD')
 
 const optional = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).transform((value) => value || null).nullable()
 const schema = z.object({
-  name: z.string({ error: "Enter the child's name." }).trim().min(1, "Enter the child's name.").max(255),
-  father_name: z.string({ error: "Enter the father's name." }).trim().min(1, "Enter the father's name.").max(255),
+  name: z.string({ error: "Enter the child's name." }).trim().min(1, "Enter the child's name.").max(255).refine(isPersonName, NAME_PROBLEM),
+  father_name: z.string({ error: "Enter the father's name." }).trim().min(1, "Enter the father's name.").max(255).refine(isPersonName, NAME_PROBLEM),
   gender: z.enum(['Male', 'Female'], { error: 'Choose the gender.' }),
   class_id: z.number({ error: 'Choose the class they want.' }),
   phone: requiredPhoneField('Enter a phone number to call them back.'),

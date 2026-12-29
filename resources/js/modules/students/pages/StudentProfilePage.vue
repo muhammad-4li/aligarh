@@ -6,6 +6,7 @@ import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
+import ContactLink from '@/components/app/ContactLink.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import { Alert, Badge, Button, Card, CardContent, CardHeader, Skeleton } from '@/components/ui'
 import { formatDate } from '@/lib/dates'
@@ -19,7 +20,6 @@ import LeaveSchoolDialog from '../components/LeaveSchoolDialog.vue'
 import StudentAvatar from '../components/StudentAvatar.vue'
 import StudentFeeDialog from '@/modules/fees/components/StudentFeeDialog.vue'
 import type { StudentProfile } from '../types'
-import { cleanPhone, formatPhone } from '@/lib/contact'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -61,8 +61,8 @@ const details = computed(() => {
     { label: 'Date of birth', value: formatDate(s.date_of_birth) },
     { label: 'Place of birth', value: s.place_of_birth },
     { label: 'Religion', value: s.religion },
-    { label: 'Phone', value: formatPhone(s.phone), href: s.phone ? `tel:${cleanPhone(s.phone)}` : undefined },
-    { label: 'Email', value: s.email, href: s.email ? `mailto:${s.email}` : undefined },
+    { label: 'Phone', value: s.phone, contact: 'phone' as const },
+    { label: 'Email', value: s.email, contact: 'email' as const },
     { label: 'Address', value: s.address, wide: true },
   ]
 })
@@ -140,7 +140,7 @@ function onLeft(updated: StudentProfile): void {
                   <div v-for="item in details" :key="item.label" :class="item.wide && 'sm:col-span-2'">
                     <dt class="text-muted-foreground">{{ item.label }}</dt>
                     <dd class="mt-0.5 font-medium break-words">
-                      <a v-if="item.href && item.value" :href="item.href" class="hover:underline">{{ item.value }}</a>
+                      <ContactLink v-if="item.contact" :kind="item.contact" :value="item.value" empty="–" />
                       <template v-else>{{ item.value || '–' }}</template>
                     </dd>
                   </div>
@@ -178,7 +178,7 @@ function onLeft(updated: StudentProfile): void {
                       <RouterLink v-if="auth.can('guardian.profile')" :to="{ name: 'guardian', params: { id: student.guardian.id } }" class="font-medium hover:underline">{{ student.guardian.name }}</RouterLink>
                       <p v-else class="font-medium">{{ student.guardian.name }}</p>
                       <p class="text-sm text-muted-foreground">{{ [student.guardian.relation, student.guardian.profession].filter(Boolean).join(' · ') || '–' }}</p>
-                      <a v-if="student.guardian.phone" :href="`tel:${cleanPhone(student.guardian.phone)}`" class="mt-1 inline-flex items-center gap-1.5 text-sm hover:underline"><Phone class="size-3.5" aria-hidden="true" />{{ formatPhone(student.guardian.phone) }}</a>
+                      <p v-if="student.guardian.phone" class="mt-1 text-sm"><ContactLink kind="phone" :value="student.guardian.phone" icon /></p>
                     </div>
                   </div>
                   <div v-if="student.guardian.siblings.length" class="mt-5">

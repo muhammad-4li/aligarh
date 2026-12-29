@@ -9,9 +9,10 @@ import { useServerForm } from '@/lib/form'
 import type { GuardianOption } from '@/lib/lookups/guardians'
 import { addGuardian, updateGuardian } from '../api'
 import type { Guardian } from '../types'
+import MoneyInput from '@/components/app/MoneyInput.vue'
 import PhoneInput from '@/components/app/PhoneInput.vue'
 import EmailInput from '@/components/app/EmailInput.vue'
-import { emailField, phoneField } from '@/lib/contact'
+import { emailField, isPersonName, NAME_PROBLEM, phoneField } from '@/lib/contact'
 
 /** Add a guardian, or change one when `guardian` is given. */
 const props = defineProps<{ guardian?: Guardian | null }>()
@@ -20,12 +21,12 @@ const open = defineModel<boolean>('open', { default: false })
 
 const optional = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).transform((value) => value || null).nullable()
 const schema = z.object({
-  name: z.string({ error: "Enter the guardian's name." }).trim().min(1, "Enter the guardian's name.").max(255),
+  name: z.string({ error: "Enter the guardian's name." }).trim().min(1, "Enter the guardian's name.").max(255).refine(isPersonName, NAME_PROBLEM),
   phone: phoneField(),
   email: emailField(),
   profession: optional(255),
   address: optional(2048),
-  income: z.string().trim().regex(/^\d*$/, 'Enter whole rupees.').transform((value) => (value ? Number(value) : null)).nullable(),
+  income: z.string().trim().regex(/^\d*$/, 'Enter whole rupees.').nullable().transform((value) => (value ? Number(value) : null)),
 })
 
 function valuesFrom(guardian?: Guardian | null) {
@@ -85,7 +86,7 @@ const errors = form.errors
         <Input v-model="profession" v-bind="{ ...field, ...professionAttrs }" placeholder="e.g. Teacher" />
       </FormField>
       <FormField v-slot="field" label="Monthly income (Rs)" :error="errors.income">
-        <Input v-model="income" v-bind="{ ...field, ...incomeAttrs }" inputmode="numeric" />
+        <MoneyInput v-model="income" v-bind="{ ...field, ...incomeAttrs }" />
       </FormField>
       <FormField v-slot="field" label="Address" :error="errors.address" class="sm:col-span-2">
         <Textarea v-model="address" v-bind="{ ...field, ...addressAttrs }" rows="2" />

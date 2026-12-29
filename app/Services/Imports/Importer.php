@@ -2,6 +2,7 @@
 
 namespace App\Services\Imports;
 
+use App\Support\Phone;
 use App\Model\User;
 use App\Support\GridChanges;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -64,6 +65,8 @@ abstract class Importer
                 'date' => Spreadsheet::date($text) ?? $text,
                 'number' => preg_replace('/(\.0+$)|[,\s]/', '', (string) preg_replace('/^rs\.?\s*/i', '', $text)),
                 'phone' => self::phone($text),
+                'id_card' => self::idCard($text),
+                'email' => mb_strtolower($text),
                 'choice' => self::choice($text, $column['options']),
                 default => $text,
             };
@@ -75,22 +78,15 @@ abstract class Importer
     /** Digits only, as the forms save them. Excel drops a leading 0, so 3001234567 is 03001234567. */
     protected static function phone(string $text): string
     {
-        if ($text === '' || preg_match('/[^\d+\s().\-]/', $text)) {
-            return $text;
-        }
-        $digits = preg_replace('/\D/', '', $text);
-
-        return match (true) {
-            str_starts_with($text, '+') => "+{$digits}",
-            (bool) preg_match('/^3\d{9}$/', $digits) => "0{$digits}",
-            default => $digits,
-        };
+        return $text === '' || preg_match('/[^\d+\s().\-]/', $text) ? $text : Phone::clean($text);
     }
 
-    /** The same number written differently: 0300…, 92300…, +92 300… and 300… give 300…. */
-    protected static function samePhone(?string $text): string
+    /** A CNIC with its dashes; a passport or other number stays as it is. */
+    protected static function idCard(string $text): string
     {
-        return (string) preg_replace('/^(0092|92|0)(?=\d{9,})/', '', (string) preg_replace('/\D/', '', (string) $text));
+        $digits = (string) preg_replace('/[\s\-]/', '', $text);
+
+        return preg_match('/^(\d{5})(\d{7})(\d)$/', $digits, $part) ? "{$part[1]}-{$part[2]}-{$part[3]}" : $text;
     }
 
     /** @param list<string> $options */

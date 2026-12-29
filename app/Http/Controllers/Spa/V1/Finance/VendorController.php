@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Spa\V1\Finance;
 
+use App\Rules\PhoneNumber;
 use App\Http\Controllers\Controller;
 use App\Model\Vendor;
 use App\OpenApi\Spa\VendorInput;
@@ -79,7 +80,7 @@ class VendorController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'contact_person' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:32'],
+            'phone' => ['nullable', 'string', 'max:32', new PhoneNumber()],
             'address' => ['nullable', 'string', 'max:2048'],
         ], ['contact_person.required' => 'Enter the name of the person you deal with.']);
 

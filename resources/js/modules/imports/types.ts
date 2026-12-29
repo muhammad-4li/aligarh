@@ -4,7 +4,7 @@ export interface ImportColumn {
   key: string
   label: string
   required: boolean
-  kind: 'text' | 'date' | 'number' | 'phone' | 'choice'
+  kind: 'text' | 'date' | 'number' | 'phone' | 'email' | 'id_card' | 'choice'
   hint: string | null
   options: string[]
 }

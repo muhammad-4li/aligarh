@@ -77,7 +77,7 @@ function months(list: string[]): string {
   <div>
     <PageHeader title="Fees" :description="total === undefined ? undefined : `${total.toLocaleString()} ${total === 1 ? 'invoice' : 'invoices'}`">
       <template #actions>
-        <Button v-if="state.filters.class_id && auth.can('fee.bulk.print.invoice')" as="a" :href="printLinks.classInvoices(state.filters.class_id, state.filters)" target="_blank" rel="noopener" variant="outline">
+        <Button v-if="state.filters.class_id && total && auth.can('fee.bulk.print.invoice')" as="a" :href="printLinks.classInvoices(state.filters.class_id, state.filters)" target="_blank" rel="noopener" variant="outline">
           <Printer aria-hidden="true" />Print {{ classes.find((item) => String(item.id) === state.filters.class_id)?.name ?? 'class' }}'s invoices
         </Button>
         <Button v-if="auth.can('fee.collect.store')" as-child variant="outline"><RouterLink :to="{ name: 'fees-collect' }"><Banknote aria-hidden="true" />Collect fees</RouterLink></Button>

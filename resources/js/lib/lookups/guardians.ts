@@ -1,3 +1,4 @@
+import { formatPhone } from '@/lib/contact'
 import { ref } from 'vue'
 import { http } from '@/lib/http'
 import type { ApiResource } from '@/types/api'
@@ -31,7 +32,7 @@ export function useGuardianOptions() {
   return { guardians, ready: pending, add }
 }
 
-/** "Tariq Mehmood · 0300 1234567", so two guardians with the same name can be told apart. */
+/** "Tariq Mehmood · 0300-1234567", so two guardians with the same name can be told apart. */
 export function guardianLabel(guardian: GuardianOption): string {
-  return [guardian.name, guardian.phone ?? guardian.email].filter(Boolean).join(' · ')
+  return [guardian.name, formatPhone(guardian.phone) || guardian.email].filter(Boolean).join(' · ')
 }

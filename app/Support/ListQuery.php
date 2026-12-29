@@ -153,9 +153,15 @@ final class ListQuery
         $search = $this->request->query('search', '');
         $term = mb_substr(trim(is_string($search) ? $search : ''), 0, 100);
         if ($term !== '' && $this->searchable) {
-            $query->where(function ($inner) use ($term) {
+            // A phone is found however it was saved or is typed: 0300-1234567, 03001234567 or 3001234567.
+            $phone = preg_match('/^[\d\s()+\-]+$/', $term) ? (string) preg_replace('/^0+/', '', Phone::core($term)) : '';
+            $query->where(function ($inner) use ($term, $phone) {
                 foreach ($this->searchable as $column) {
                     $inner->orWhere($column, 'like', '%' . addcslashes($term, '%_\\') . '%');
+                    if (strlen($phone) >= 3 && str_ends_with($column, 'phone')) {
+                        // $column comes from code (searchable()), never from the request.
+                        $inner->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE({$column}, '-', ''), ' ', ''), '(', ''), ')', '') LIKE ?", ["%{$phone}%"]);
+                    }
                 }
             });
         }

@@ -536,7 +536,7 @@
                                                                                     value="{{ old('contact_no', $system_info['general']['contact_no']) }}"
                                                                                     placeholder="{{ __('labels.contact_no_placeholder') }}"
                                                                                     class="form-control"
-                                                                                    data-mask="9999999999" />
+                                                                                    data-mask="9999999999?99999" />
                                                                             </div>
                                                                             @if ($errors->has('contact_no'))
                                                                                 <span class="help-block">

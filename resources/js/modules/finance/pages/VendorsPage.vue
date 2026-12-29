@@ -2,6 +2,7 @@
 import { Pencil, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import ContactLink from '@/components/app/ContactLink.vue'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import FormField from '@/components/app/FormField.vue'
@@ -14,7 +15,6 @@ import { useAuthStore } from '@/stores/auth'
 import { listVendors } from '../api'
 import VendorFormDialog from '../components/VendorFormDialog.vue'
 import type { Vendor } from '../types'
-import { cleanPhone, formatPhone } from '@/lib/contact'
 
 /** Suppliers the school buys from. */
 const auth = useAuthStore()
@@ -100,10 +100,10 @@ const total = computed(() => table.meta.value?.total)
         <span class="block truncate text-xs text-muted-foreground">{{ row.contact_person }}</span>
       </template>
       <template #cell-phone="{ row }">
-        <a v-if="row.phone" :href="`tel:${cleanPhone(row.phone)}`" class="tabular-nums hover:underline">{{ formatPhone(row.phone) }}</a><span v-else>–</span>
+        <ContactLink kind="phone" :value="row.phone" empty="–" />
       </template>
       <template #cell-email="{ row }">
-        <a v-if="row.email" :href="`mailto:${row.email}`" class="hover:underline">{{ row.email }}</a><span v-else>–</span>
+        <ContactLink kind="email" :value="row.email" empty="–" />
       </template>
       <template #cell-vouchers="{ row }">
         <RouterLink v-if="row.vouchers && auth.can('vouchers.index')" :to="{ name: 'vouchers', query: { 'filter.vendor_id': row.id } }" class="tabular-nums hover:underline">{{ row.vouchers }}</RouterLink>

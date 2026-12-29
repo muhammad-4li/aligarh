@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatPhone } from '@/lib/contact'
 import { useHead } from '@unhead/vue'
 import { computed, ref } from 'vue'
 import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
@@ -85,7 +86,7 @@ const historyRows = computed(() => history.rows.value as unknown as Array<SmsHis
         </FilterBar>
       </template>
       <template #cell-to="{ row }">
-        <span class="block truncate font-medium tabular-nums">{{ row.to || '–' }}</span>
+        <span class="block truncate font-medium tabular-nums">{{ formatPhone(row.to) || '–' }}</span>
         <span class="block text-xs text-muted-foreground">{{ row.type === 'mail' ? 'Email' : row.type === 'sms' ? 'SMS' : 'WhatsApp' }}<template v-if="row.sent_by"> · by {{ row.sent_by }}</template></span>
       </template>
       <template #cell-message="{ row }"><span class="line-clamp-2 max-w-md">{{ row.message || '–' }}</span></template>
