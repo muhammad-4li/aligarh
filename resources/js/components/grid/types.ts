@@ -17,6 +17,8 @@ export interface GridColumn {
   readonly?: boolean
   /** The text of a readonly column, worked out from the row's other cells. */
   compute?: (row: number, other: (column: string) => string) => string
+  /** Checked only when it is changed: an old gap in this column does not stop other changes in the row. */
+  lenient?: boolean
   /** Shown faintly while the cell is empty: what an empty cell stands for. */
   placeholder?: string
   /** Tidies what was typed or pasted, e.g. "Absent" to "A", "03/09/2015" to "2015-09-03". */

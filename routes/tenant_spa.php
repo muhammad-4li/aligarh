@@ -51,6 +51,7 @@ use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
 use App\Http\Controllers\Spa\V1\ImportController;
 use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\CertificateController;
+use App\Http\Controllers\Spa\V1\Students\ClassSheetController;
 use App\Http\Controllers\Spa\V1\Students\ParentInterviewController;
 use App\Http\Controllers\Spa\V1\Students\StudentController;
 use App\Http\Controllers\Spa\V1\Timetable\TimetableController;
@@ -354,6 +355,16 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             Route::put('staff-appraisals/{id}', [StaffAppraisalController::class, 'update'])->whereNumber('id')->name('staff-appraisals.update');
             Route::delete('staff-appraisals/{id}', [StaffAppraisalController::class, 'destroy'])->whereNumber('id')->name('staff-appraisals.destroy');
         });
+
+        // A class's students on one sheet, with the permission of the single form.
+        Route::get('classes/{class}/fee-sheet', [ClassSheetController::class, 'fees'])->whereNumber('class')
+            ->middleware('permission.route:fee.update')->name('classes.fee-sheet.show');
+        Route::put('classes/{class}/fee-sheet', [ClassSheetController::class, 'saveFees'])->whereNumber('class')
+            ->middleware('permission.route:fee.update')->name('classes.fee-sheet.save');
+        Route::get('classes/{class}/detail-sheet', [ClassSheetController::class, 'details'])->whereNumber('class')
+            ->middleware('permission.route:students.edit')->name('classes.detail-sheet.show');
+        Route::put('classes/{class}/detail-sheet', [ClassSheetController::class, 'saveDetails'])->whereNumber('class')
+            ->middleware('permission.route:students.edit')->name('classes.detail-sheet.save');
 
         // Adding many records from Excel. The controller asks for the permission of the kind's own form.
         Route::delete('imports/runs/{id}', [ImportController::class, 'undo'])->whereNumber('id')->name('imports.undo');

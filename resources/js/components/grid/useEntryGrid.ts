@@ -68,7 +68,7 @@ export function useEntryGrid(options: EntryGridOptions) {
     const key = cellKey(row, column.key)
     const said = refused.get(key)
     if (said) return said
-    if (column.readonly) return null
+    if (column.readonly || (column.lenient && !typed.has(key))) return null
     return column.check?.(value(row, column.key), others(row), row) ?? null
   }
   /** Problems of rows with a change; what was saved long ago and not touched does not stop a save. */

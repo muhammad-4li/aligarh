@@ -32,7 +32,7 @@ async function mountPage(permissions: string[], address = '/students') {
     academic_sessions: [],
     permissions,
   }
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/students', component: StudentListPage }, { path: '/students/:id', name: 'student', component: { template: '<p />' } }, { path: '/students/import', name: 'import-students', component: { template: '<p />' } }, { path: '/students/new', name: 'student-new', component: { template: '<p />' } }] })
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/students', component: StudentListPage }, { path: '/students/:id', name: 'student', component: { template: '<p />' } }, { path: '/students/class-details', name: 'class-details', component: { template: '<p />' } }, { path: '/students/import', name: 'import-students', component: { template: '<p />' } }, { path: '/students/new', name: 'student-new', component: { template: '<p />' } }] })
   await router.push(address)
   const wrapper = mount(StudentListPage, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()

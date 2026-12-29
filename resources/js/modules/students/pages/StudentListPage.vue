@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileSpreadsheet, GraduationCap, LayoutGrid, Plus, Rows3 } from '@lucide/vue'
+import { FileSpreadsheet, Table2, GraduationCap, LayoutGrid, Plus, Rows3 } from '@lucide/vue'
 import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
 import DataTable from '@/components/app/DataTable.vue'
@@ -58,6 +58,7 @@ const total = computed(() => table.meta.value?.total)
             <Button variant="ghost" size="icon-sm" :aria-pressed="layout === 'cards'" :class="layout === 'cards' && 'bg-muted'" aria-label="Show as cards" @click="layout = 'cards'"><LayoutGrid aria-hidden="true" /></Button>
           </Tooltip>
         </div>
+        <Button v-if="auth.can('students.edit')" as-child variant="outline"><RouterLink :to="{ name: 'class-details', query: { class: state.filters.class_id } }"><Table2 aria-hidden="true" />Class details</RouterLink></Button>
         <Button v-if="auth.can('students.add')" as-child variant="outline"><RouterLink :to="{ name: 'import-students' }"><FileSpreadsheet aria-hidden="true" />Import</RouterLink></Button>
         <Button v-if="auth.can('students.add')" as-child><RouterLink :to="{ name: 'student-new' }"><Plus aria-hidden="true" />Admit a student</RouterLink></Button>
       </template>

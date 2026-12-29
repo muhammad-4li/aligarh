@@ -9,7 +9,7 @@ import MonthInput from '@/components/app/MonthInput.vue'
 import NumberRangeInput, { type NumberRangeValue } from '@/components/app/NumberRangeInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import type { Column } from '@/components/app/types'
-import { Banknote, FilePlus2, Files, Printer } from '@lucide/vue'
+import { Banknote, Table2, FilePlus2, Files, Printer } from '@lucide/vue'
 import { Button, ChoiceGroup, Select } from '@/components/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useTable } from '@/composables/useTable'
@@ -81,6 +81,7 @@ function months(list: string[]): string {
           <Printer aria-hidden="true" />Print {{ classes.find((item) => String(item.id) === state.filters.class_id)?.name ?? 'class' }}'s invoices
         </Button>
         <Button v-if="auth.can('fee.collect.store')" as-child variant="outline"><RouterLink :to="{ name: 'fees-collect' }"><Banknote aria-hidden="true" />Collect fees</RouterLink></Button>
+        <Button v-if="auth.can('fee.update')" as-child variant="outline"><RouterLink :to="{ name: 'class-fees', query: { class: state.filters.class_id } }"><Table2 aria-hidden="true" />Class fees</RouterLink></Button>
         <Button v-if="auth.can(['fee.bulk.create.invoice', 'fee.bulk.create.group.invoice'])" as-child variant="outline"><RouterLink :to="{ name: 'invoices-bulk' }"><Files aria-hidden="true" />Invoices for many</RouterLink></Button>
         <Button v-if="auth.can('fee.create')" as-child><RouterLink :to="{ name: 'invoice-new' }"><FilePlus2 aria-hidden="true" />New invoice</RouterLink></Button>
       </template>
