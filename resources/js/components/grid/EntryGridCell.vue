@@ -17,7 +17,7 @@ const changed = computed(() => props.grid.isChanged(props.row, props.column.key)
 const problem = computed(() => (typing.value !== null ? null : props.grid.problem(props.row, props.column)))
 // Old saved entries that would not pass today are left alone until their row is changed.
 const rowTouched = computed(() => props.grid.columns.value.some((column) => props.grid.isChanged(props.row, column.key)))
-const visibleProblem = computed(() => (rowTouched.value ? problem.value : null))
+const visibleProblem = computed(() => (rowTouched.value || props.grid.refused.has(`${props.row}|${props.column.key}`) ? problem.value : null))
 const note = computed(() => visibleProblem.value ?? (conflict.value !== undefined ? `Someone else changed this to ${conflict.value === '' ? 'empty' : (props.column.show?.(conflict.value) ?? conflict.value)}. Save again to use yours.` : null))
 const noteId = computed(() => `note-${props.row}-${props.column.key}`)
 

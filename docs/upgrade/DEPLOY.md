@@ -283,3 +283,15 @@ npm ci && npm run build
   (`staff-performance.index`) are for the principal and the heads: they show everyone's appraisals. Nobody can add,
   change or remove their own.
 - Weights and limits: System settings, Performance. The defaults are in `config/performance.php`; nothing has to be set.
+
+## Bulk entry and imports (from 29 Dec 2026)
+
+```bash
+composer install --no-dev --optimize-autoloader  # new package openspout/openspout (reads and writes Excel files)
+php artisan tenants:migrate --force              # new table import_runs
+npm ci && npm run build
+```
+
+- No new permissions: each sheet and import needs the permission of its one-by-one form (for example `students.add`
+  to import students, and `guardian.add` when the file has new guardians).
+- An import takes up to 1,000 rows and 5 MB. PHP's `upload_max_filesize` and `post_max_size` must allow that.

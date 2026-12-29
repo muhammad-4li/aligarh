@@ -102,7 +102,7 @@ async function save(): Promise<void> {
   // What is being typed now counts too.
   if (document.activeElement instanceof HTMLElement && table.value?.contains(document.activeElement)) document.activeElement.blur()
   await nextTick()
-  if (props.grid.problems.value.length) return showProblem()
+  if (props.grid.problems.value.length && !props.grid.recheck) return showProblem()
   if (await props.grid.save()) emit('saved')
   else showFirstRefused()
 }

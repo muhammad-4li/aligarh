@@ -251,7 +251,7 @@ function fillAll(): void {
       <EmptyState :icon="ScanBarcode" title="No invoices on the sheet yet" description="Scan the barcode on a fee voucher, type its invoice number, or choose a class." />
     </Card>
 
-    <Card v-if="recorded.length" class="mt-6">
+    <Card v-if="recorded.length" :class="grid.rows.value.length ? 'mt-12' : 'mt-6'">
       <CardHeader :title="`Recorded now: ${formatMoney(sum(recorded))}`" :description="`${recorded.length} ${recorded.length === 1 ? 'payment' : 'payments'}`" />
       <CardContent>
         <ul class="grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2 xl:grid-cols-3">

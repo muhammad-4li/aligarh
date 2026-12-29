@@ -17,6 +17,8 @@ export interface EntryGridOptions {
   reload: () => Promise<GridRow[]>
   /** Asked just before saving, e.g. to confirm a total; false stops the save. */
   before?: () => Promise<boolean>
+  /** The server checks the rows each time and says what is wrong (see mark()), so mistakes do not stop a save. */
+  recheck?: boolean
 }
 
 export const cellKey = (row: number, column: string): string => `${row}|${column}`
@@ -72,7 +74,7 @@ export function useEntryGrid(options: EntryGridOptions) {
   /** Problems of rows with a change; what was saved long ago and not touched does not stop a save. */
   const problems = computed(() => {
     const found: Array<{ row: number; column: string; message: string }> = []
-    for (const id of new Set([...typed.values()].map((change) => change.row))) {
+    for (const id of new Set([...typed.values()].map((change) => change.row).concat([...refused.keys()].map((key) => Number(key.slice(0, key.indexOf('|'))))))) {
       if (!byId.value.has(id)) continue
       for (const column of options.columns.value) {
         const message = problem(id, column)
@@ -127,14 +129,20 @@ export function useEntryGrid(options: EntryGridOptions) {
     keepDraft()
   }
 
-  /** Begin with other rows, e.g. another class. What was typed there before and not saved comes back. */
-  function start(key: string, fresh: GridRow[]): void {
+  /** Show what the server found wrong, by cell. */
+  function mark(found: Record<string, string>): void {
+    refused.clear()
+    for (const [key, message] of Object.entries(found)) refused.set(key, message)
+  }
+
+  /** Begin with other rows, e.g. another class. What was typed there before and not saved comes back, unless there is no key to keep it under. */
+  function start(key: string | null, fresh: GridRow[]): void {
     writeDraft()
     draftKey = null
     for (const map of [typed, refused, conflicts]) map.clear()
     beforePaste.value = null
-    draftKey = storageKey(key)
-    for (const change of readDraft(draftKey)) typed.set(cellKey(change.row, change.column), change)
+    draftKey = key === null ? null : storageKey(key)
+    for (const change of draftKey ? readDraft(draftKey) : []) typed.set(cellKey(change.row, change.column), change)
     refresh(fresh)
     const known = new Set(options.columns.value.filter((column) => !column.readonly).map((column) => column.key))
     for (const [id, change] of [...typed]) if (!byId.value.has(change.row) || !known.has(change.column)) typed.delete(id)
@@ -149,7 +157,7 @@ export function useEntryGrid(options: EntryGridOptions) {
   }
 
   async function save(): Promise<boolean> {
-    if (saving.value || !dirty.value || problems.value.length) return false
+    if (saving.value || !dirty.value || (problems.value.length && !options.recheck)) return false
     if (options.before && !(await options.before())) return false
     saving.value = true
     const sent = changes.value
@@ -195,12 +203,12 @@ export function useEntryGrid(options: EntryGridOptions) {
 
   onBeforeRouteLeave(async () => !dirty.value || confirm({
     title: 'Leave without saving?',
-    description: `${changes.value.length} ${changes.value.length === 1 ? 'entry is' : 'entries are'} not saved. They stay in this browser for ${KEEP_DRAFT_DAYS} days, so you can come back and finish.`,
+    description: draftKey === null ? 'What you changed is lost.' : `${changes.value.length} ${changes.value.length === 1 ? 'entry is' : 'entries are'} not saved. They stay in this browser for ${KEEP_DRAFT_DAYS} days, so you can come back and finish.`,
     confirmLabel: 'Leave',
     cancelLabel: 'Keep entering',
   }))
 
-  return { columns: options.columns, rows, savedText, value, set, problem, isChanged, others, problems, changes, dirty, saving, conflicts, restored, beforePaste, paste, undoPaste, start, refresh, discard, save }
+  return { columns: options.columns, rows, savedText, value, set, problem, isChanged, others, problems, changes, dirty, saving, conflicts, restored, beforePaste, paste, undoPaste, start, mark, refused, recheck: options.recheck ?? false, refresh, discard, save }
 }
 export type EntryGridState = ReturnType<typeof useEntryGrid>
 

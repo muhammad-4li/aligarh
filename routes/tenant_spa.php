@@ -48,6 +48,7 @@ use App\Http\Controllers\Spa\V1\Exams\ClassMarksController;
 use App\Http\Controllers\Spa\V1\Exams\MarksController;
 use App\Http\Controllers\Spa\V1\Exams\QuizController;
 use App\Http\Controllers\Spa\V1\Guardians\GuardianController;
+use App\Http\Controllers\Spa\V1\ImportController;
 use App\Http\Controllers\Spa\V1\LookupController;
 use App\Http\Controllers\Spa\V1\Students\CertificateController;
 use App\Http\Controllers\Spa\V1\Students\ParentInterviewController;
@@ -353,6 +354,14 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             Route::put('staff-appraisals/{id}', [StaffAppraisalController::class, 'update'])->whereNumber('id')->name('staff-appraisals.update');
             Route::delete('staff-appraisals/{id}', [StaffAppraisalController::class, 'destroy'])->whereNumber('id')->name('staff-appraisals.destroy');
         });
+
+        // Adding many records from Excel. The controller asks for the permission of the kind's own form.
+        Route::delete('imports/runs/{id}', [ImportController::class, 'undo'])->whereNumber('id')->name('imports.undo');
+        Route::get('imports/{type}', [ImportController::class, 'show'])->name('imports.show');
+        Route::get('imports/{type}/template', [ImportController::class, 'template'])->name('imports.template');
+        Route::post('imports/{type}/read', [ImportController::class, 'read'])->name('imports.read');
+        Route::post('imports/{type}/check', [ImportController::class, 'check'])->name('imports.check');
+        Route::post('imports/{type}', [ImportController::class, 'store'])->name('imports.store');
 
         // Fees (6.9). Same permissions as the classic screens.
         Route::get('invoices', [InvoiceController::class, 'index'])
