@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GraduationCap, Mail, Pencil, Phone, RefreshCw, Trash2, TriangleAlert } from '@lucide/vue'
+import { GraduationCap, Pencil, RefreshCw, Trash2, TriangleAlert } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'

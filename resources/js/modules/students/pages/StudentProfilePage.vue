@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Award, IdCard, LogOut, MessagesSquare, Pencil, Phone, Plus, Printer, RefreshCw, TrendingUp, TriangleAlert, UserRound,
+  Award, IdCard, LogOut, MessagesSquare, Pencil, Plus, Printer, RefreshCw, TrendingUp, TriangleAlert, UserRound,
 } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'

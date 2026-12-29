@@ -161,7 +161,7 @@ const canMarks = computed(() => auth.can('quizresult.index'))
           </DropdownMenuItem>
           <DropdownMenuItem v-if="canEdit" @select="openForm(row)"><Pencil aria-hidden="true" />Edit</DropdownMenuItem>
           <template v-if="canDelete">
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator v-if="canMarks || canEdit" />
             <DropdownMenuItem class="text-danger" @select="remove(row)"><Trash2 aria-hidden="true" />Delete</DropdownMenuItem>
           </template>
         </DropdownMenu>

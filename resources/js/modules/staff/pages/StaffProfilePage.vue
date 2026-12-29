@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, Mail, Pencil, Phone, RefreshCw, Star, TrendingUp, TriangleAlert } from '@lucide/vue'
+import { KeyRound, Pencil, RefreshCw, Star, TrendingUp, TriangleAlert } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'

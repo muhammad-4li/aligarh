@@ -10,14 +10,19 @@ import * as api from '../api'
 import FeeReportsPage from '../pages/FeeReportsPage.vue'
 import FeeScenarioPage from '../pages/FeeScenarioPage.vue'
 import InvoicesPage from '../pages/InvoicesPage.vue'
-import type { FeeScenario } from '../types'
+import type { FeeInvoiceSummary, FeeScenario } from '../types'
 
 const scenario: FeeScenario = {
   tuition_fee: 3000, late_fee: 200, total: 3500, studying: 4,
   additional_fees: [{ name: 'Transport', amount: 500, one_time: false, active: true }],
 }
 
-async function setup(permissions: string[], path = '/') {
+const unpaid: FeeInvoiceSummary = {
+  id: 9, student: { id: 7, name: 'Sara Tariq', gr_no: 'C1-7', class: { id: 1, name: 'Class 1' } }, months: ['2025-05'], issued_on: '2025-05-01', due_date: '2025-05-10',
+  net: '3500.00', late_fee: '200.00', paid: '0.00', paid_on: null, status: 'unpaid',
+}
+
+async function setup(permissions: string[], path = '/', invoices = [unpaid]) {
   setActivePinia(createPinia())
   useAuthStore().me = {
     user: { id: 1, name: 'admin', email: 'a@b.c', type: 'employee', is_developer: false },
@@ -26,7 +31,7 @@ async function setup(permissions: string[], path = '/') {
   }
   vi.spyOn(http, 'get').mockImplementation(async (url: string) => {
     if (url === '/lookups/classes') return { data: { data: [{ id: 1, name: 'Class 1', gr_prefix: 'C1', sections: [] }] } } as never
-    if (url === '/invoices') return { data: { data: [], meta: { current_page: 1, last_page: 1, per_page: 25, total: 0, from: null, to: null, path: '' } } } as never
+    if (url === '/invoices') return { data: { data: invoices, meta: { current_page: 1, last_page: 1, per_page: 25, total: invoices.length, from: null, to: null, path: '' } } } as never
     return { data: { data: [] } } as never
   })
   const stub = { template: '<p />' }
@@ -126,6 +131,14 @@ describe('Fee setup', () => {
     const wrapper = mount(InvoicesPage, { global: { plugins: [router, createHead()] }, attachTo: document.body })
     await flushPromises()
     expect(wrapper.find('a[href="/print/fees/invoices?class_id=1&status=unpaid"]').text()).toContain("Print Class 1's invoices")
+    wrapper.unmount()
+  })
+
+  it('has nothing to print when the class has no invoices', async () => {
+    const router = await setup(['fee.index', 'fee.bulk.print.invoice'], '/fees?filter.class_id=1', [])
+    const wrapper = mount(InvoicesPage, { global: { plugins: [router, createHead()] }, attachTo: document.body })
+    await flushPromises()
+    expect(wrapper.find('a[href^="/print/fees/invoices"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
