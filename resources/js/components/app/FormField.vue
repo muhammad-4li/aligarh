@@ -22,7 +22,7 @@ const control = computed(() => ({
 </script>
 
 <template>
-  <div class="grid gap-1.5">
+  <div class="grid content-start gap-1.5">
     <Label :for="inputId" :required="required">{{ label }}</Label>
     <slot v-bind="control" />
     <p v-if="error" :id="`${inputId}-error`" class="text-xs font-medium text-danger">{{ error }}</p>
