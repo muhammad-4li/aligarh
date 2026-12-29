@@ -16,6 +16,8 @@ yarn-error.log
 .idea/
 # Tests
 .phpunit.result.cache
+# Each school's own storage folder (uploads, and files left by tests)
+/storage/tenant*/
 /tests/js/node_modules
 
 # dompdf font metric cache (regenerated at runtime)
