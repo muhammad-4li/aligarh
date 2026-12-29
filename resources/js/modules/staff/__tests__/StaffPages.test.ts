@@ -34,6 +34,7 @@ async function setup(permissions: string[], path: string) {
     history: createMemoryHistory(),
     routes: ['teacher', 'employee'].flatMap((kind) => [
       { path: `/${kind}s`, name: `${kind}s`, component: stub },
+      { path: `/${kind}s/import`, name: `import-${kind}s`, component: stub },
       { path: `/${kind}s/new`, name: `${kind}-new`, component: stub },
       { path: `/${kind}s/:id`, name: kind, component: stub },
       { path: `/${kind}s/:id/edit`, name: `${kind}-edit`, component: stub },

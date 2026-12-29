@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Spa\V1\Timetable;
 
+use Illuminate\Support\Facades\DB;
+use App\OpenApi\Spa\CopyTimetableInput;
+use App\OpenApi\Spa\CopyResultResponse;
 use App\Http\Controllers\Controller;
 use App\Model\Classe;
 use App\Model\Routine;
@@ -125,6 +128,54 @@ class TimetableController extends Controller
         Routine::query()->findOrFail($id)->delete();
 
         return response()->noContent();
+    }
+
+    #[OA\Operation\Post(path: '/timetable/copy', operationId: 'copyTimetable', summary: "Copy a section's week to another section", description: 'Subjects and times only: the teachers are left empty, because they teach the first section at those times. In another class a period goes to the subject with the same name. Periods that overlap one already there are skipped.', tags: ['Timetable'])]
+    #[OA\RequestBody(required: true, content: new OA\Schema\Ref(CopyTimetableInput::class))]
+    #[OA\Response(response: 201, description: 'Copied', content: new OA\Schema\Ref(CopyResultResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
+    public function copy(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'from_section_id' => ['required', 'integer', 'different:to_section_id', Rule::exists('sections', 'id')],
+            'to_section_id' => ['required', 'integer', Rule::exists('sections', 'id')],
+        ], ['from_section_id.different' => 'Choose another section to copy to.']);
+
+        $result = DB::transaction(function () use ($data, $request) {
+            $to = Section::query()->lockForUpdate()->findOrFail($data['to_section_id']);
+            $periods = $this->periods(fn ($query) => $query->where('routines.section_id', $data['from_section_id']));
+            if ($periods->isEmpty()) {
+                throw ValidationException::withMessages(['from_section_id' => 'This section has no periods to copy.']);
+            }
+            $there = $this->periods(fn ($query) => $query->where('routines.section_id', $to->id));
+            $subjects = Subject::query()->where('class_id', $to->class_id)->pluck('id', 'name')->mapWithKeys(fn ($id, $name) => [mb_strtolower(trim((string) $name)) => $id]);
+            $made = 0;
+            $skipped = [];
+            foreach ($periods as $period) {
+                $name = $period->subject_name ?? 'Removed subject';
+                $when = $period->from && $period->to ? "{$period->day} {$this->label($period->from)}" : $period->day;
+                $subject = $subjects->get(mb_strtolower(trim($name)));
+                $clash = $there->first(fn ($other) => $other->day === $period->day && $other->from < $period->to && $other->to > $period->from);
+                if ($subject === null || $clash !== null || ! $period->from || ! $period->to) {
+                    $skipped[] = "{$when}, {$name}: " . match (true) {
+                        $subject === null => 'the class has no such subject.',
+                        $clash !== null => "{$clash->subject_name} is there already.",
+                        default => 'its time cannot be read.',
+                    };
+                    continue;
+                }
+                $routine = new Routine();
+                $routine->created_by = $request->user()->id;
+                $this->fill($routine, ['class_id' => $to->class_id, 'section_id' => $to->id, 'subject_id' => $subject, 'teacher_id' => null, 'day' => $period->day, 'from_time' => $period->from, 'to_time' => $period->to]);
+                $routine->save();
+                $made++;
+            }
+
+            return ['made' => $made, 'skipped' => $skipped];
+        });
+
+        return response()->json(['data' => $result], 201);
     }
 
     private function validated(Request $request, ?int $except = null): array

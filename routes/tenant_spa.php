@@ -211,6 +211,8 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:manage-subjects.index')->name('subjects.index');
         Route::post('subjects', [SubjectController::class, 'store'])
             ->middleware('permission.route:manage-subjects.add')->name('subjects.store');
+        Route::post('subjects/copy', [SubjectController::class, 'copy'])
+            ->middleware('permission.route:manage-subjects.add')->name('subjects.copy');
         Route::put('subjects/{subject}', [SubjectController::class, 'update'])
             ->middleware('permission.route:manage-subjects.edit')->name('subjects.update');
         Route::get('grades', [GradeController::class, 'index'])
@@ -286,6 +288,8 @@ Route::prefix('spa-api/v1')->name('spa.')->group(function () {
             ->middleware('permission.route:routines.index')->name('timetable.show');
         Route::get('timetable/teachers/{id}', [TimetableController::class, 'teacher'])->whereNumber('id')
             ->middleware('permission.route:routines.index')->name('timetable.teacher');
+        Route::post('timetable/copy', [TimetableController::class, 'copy'])
+            ->middleware('permission.route:routines.add')->name('timetable.copy');
         Route::post('timetable/periods', [TimetableController::class, 'store'])
             ->middleware('permission.route:routines.add')->name('timetable.periods.store');
         Route::put('timetable/periods/{id}', [TimetableController::class, 'update'])->whereNumber('id')

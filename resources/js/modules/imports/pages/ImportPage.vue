@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { Check, Download, FileSpreadsheet, Undo2, Upload } from '@lucide/vue'
+import { Check, Download, FileSpreadsheet, Keyboard, Plus, Undo2, Upload } from '@lucide/vue'
 import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import { onBeforeRouteLeave, RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -63,21 +63,54 @@ const columns = computed<GridColumn[]>(() => (setup.value?.columns ?? []).map((c
   options: column.kind === 'choice' ? column.options.map((option) => ({ value: option, label: option })) : undefined,
   ...(column.kind === 'date' ? { clean: (text: string) => parseTypedDate(text) ?? text.trim(), show: (text: string) => formatDate(text) || text } : {}),
 })))
-const toRows = (rows: ImportRow[]): GridRow[] => rows.map((row) => ({ id: row.id, name: row.cells.name || row.cells.title || row.cells.description || `Row ${row.id}`, detail: `Row ${row.id}`, cells: row.cells }))
+const toRows = (rows: ImportRow[]): GridRow[] => rows.map((row) => {
+  const name = row.cells.name || row.cells.title || row.cells.description
+  return { id: row.id, name: name || `Row ${row.id}`, detail: name ? `Row ${row.id}` : undefined, cells: row.cells }
+})
+const isBlank = (row: number): boolean => columns.value.every((column) => grid.value(row, column.key) === '')
+const filled = computed(() => grid.rows.value.filter((row) => !isBlank(row.id)))
+const blankRows = (from: number, count: number): GridRow[] => toRows(Array.from({ length: count }, (_, index) => ({ id: from + index, cells: Object.fromEntries(columns.value.map((column) => [column.key, ''])) })))
+/** Typing rows here instead of uploading a file. Empty rows stay on screen and are not sent. */
+const typing = ref(false)
+const checked = computed(() => !!check.value?.rows.length)
+function typeHere(): void {
+  typing.value = true
+  reset()
+  fileName.value = null
+  ignored.value = []
+  check.value = { rows: [], problems: {}, blocker: null, summary: [], notes: [], questions: [], ready: false }
+  grid.start(null, blankRows(1, 15))
+}
+function moreRows(): void {
+  grid.refresh([...grid.rows.value, ...blankRows(Math.max(0, ...grid.rows.value.map((row) => row.id)) + 1, 15)])
+}
+function reset(): void {
+  for (const key of Object.keys(answers)) delete answers[key]
+  done.value = null
+  fileProblem.value = ''
+  show.value = 'all'
+  page.value = 1
+}
 function take(result: ImportCheck): GridRow[] {
   check.value = result
   for (const question of result.questions) if (question.answer !== null) answers[question.key] ??= question.answer
   grid.mark(result.problems)
-  return toRows(result.rows)
+  if (!typing.value) return toRows(result.rows)
+  const sent = new Map(toRows(result.rows).map((row) => [row.id, row]))
+  return grid.rows.value.map((row) => sent.get(row.id) ?? { ...row, cells: Object.fromEntries(columns.value.map((column) => [column.key, ''])) })
 }
 const payload = (): ImportRowsInput => ({
-  rows: grid.rows.value.map((row) => ({ id: row.id, cells: Object.fromEntries(columns.value.map((column) => [column.key, grid.value(row.id, column.key)])) })),
+  rows: filled.value.map((row) => ({ id: row.id, cells: Object.fromEntries(columns.value.map((column) => [column.key, grid.value(row.id, column.key)])) })),
   answers: { ...answers },
   file_name: fileName.value,
 })
 const grid = useEntryGrid({
   columns,
   recheck: true,
+  before: async () => {
+    if (!filled.value.length) toast.error('Type at least one row first.')
+    return filled.value.length > 0
+  },
   save: async () => take(await checkImport(props.type, payload())),
   reload: async () => grid.rows.value,
 })
@@ -96,14 +129,13 @@ async function onFile(event: Event): Promise<void> {
   reading.value = true
   try {
     const result = await readImport(props.type, file)
-    for (const key of Object.keys(answers)) delete answers[key]
-    done.value = null
+    typing.value = false
+    reset()
     fileName.value = file.name
     ignored.value = result.ignored
     grid.start(null, take(result.check))
     grid.mark(result.check.problems)
     show.value = wrongRows.value.size ? 'wrong' : 'all'
-    page.value = 1
   } catch (failure) {
     const error = toApiError(failure)
     fileProblem.value = error.fields.file ?? error.message
@@ -127,14 +159,14 @@ const shownRows = computed(() => listed.value.slice((Math.min(page.value, pages.
 
 const open = computed(() => (check.value?.questions ?? []).filter((question) => !answers[question.key]))
 const matches = computed(() => (check.value?.questions ?? []).filter((question) => question.answer === null))
-const ready = computed(() => !!check.value && !problemCount.value && !check.value.blocker && !open.value.length && !grid.dirty.value)
+const ready = computed(() => checked.value && !!check.value && filled.value.length > 0 && !problemCount.value && !check.value.blocker && !open.value.length && !grid.dirty.value)
 function answerAll(): void {
   for (const question of matches.value) answers[question.key] = question.options[0]!.value
 }
 const adding = ref(false)
 async function add(): Promise<void> {
   if (!ready.value) return
-  if (!(await confirm({ title: `Add ${countOf(grid.rows.value.length)}?`, description: check.value!.summary.join(', '), confirmLabel: `Add ${kind.value.many}` }))) return
+  if (!(await confirm({ title: `Add ${countOf(filled.value.length)}?`, description: check.value!.summary.join(', '), confirmLabel: `Add ${kind.value.many}` }))) return
   adding.value = true
   try {
     done.value = await saveImport(props.type, payload())
@@ -157,7 +189,7 @@ async function add(): Promise<void> {
     adding.value = false
   }
 }
-onBeforeRouteLeave(async () => !check.value || grid.dirty.value || confirm({ title: 'Leave without adding them?', description: `Nothing from ${fileName.value ?? 'the file'} is saved yet.`, confirmLabel: 'Leave', cancelLabel: 'Stay' }))
+onBeforeRouteLeave(async () => !checked.value || grid.dirty.value || confirm({ title: 'Leave without adding them?', description: 'Nothing is saved yet.', confirmLabel: 'Leave', cancelLabel: 'Stay' }))
 
 async function undo(run: ImportRun): Promise<void> {
   if (!(await confirm({ title: `Undo this import of ${countOf(run.rows)}?`, description: kind.value.undo, confirmLabel: 'Undo the import', danger: true }))) return
@@ -194,22 +226,23 @@ async function undo(run: ImportRun): Promise<void> {
           <p class="text-sm text-muted-foreground">Every row is checked first. Nothing is saved until you confirm.</p>
           <div>
             <label :class="['inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary-hover focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring', reading && 'pointer-events-none opacity-60']">
-              <Upload class="size-4" aria-hidden="true" />{{ reading ? 'Checking the file…' : check ? 'Choose another file' : 'Choose the file' }}
+              <Upload class="size-4" aria-hidden="true" />{{ reading ? 'Checking the file…' : fileName ? 'Choose another file' : 'Choose the file' }}
               <input type="file" accept=".xlsx,.csv" class="sr-only" :disabled="reading || !setup" @change="onFile" />
             </label>
           </div>
+          <div><Button v-if="!typing || done" variant="link" :disabled="reading || !setup" @click="typeHere"><Keyboard aria-hidden="true" />Or type them here</Button></div>
           <p v-if="fileProblem" role="alert" class="text-sm font-medium text-danger">{{ fileProblem }}</p>
         </div>
       </CardContent>
     </Card>
 
     <template v-if="check">
-      <Card class="mb-4">
+      <Card v-if="checked" class="mb-4">
         <CardHeader :title="`3. Check ${fileName ?? 'the rows'}`" :description="check.summary.join(' · ')" />
         <CardContent class="grid gap-4">
           <Alert v-if="check.blocker" tone="danger" title="This file cannot be added">{{ check.blocker }}</Alert>
           <Alert v-if="problemCount" tone="warning" :title="`${problemCount} ${problemCount === 1 ? 'entry needs' : 'entries need'} correcting`">
-            Correct them below and press "Check again", or correct the file in Excel and upload it again.
+            {{ typing ? 'Correct them below and press "Check again".' : 'Correct them below and press "Check again", or correct the file in Excel and upload it again.' }}
           </Alert>
           <Alert v-else-if="!check.blocker" tone="success" title="Every row is right">{{ open.length ? 'Answer the questions, then add them.' : 'You can add them now.' }}</Alert>
           <ul v-if="check.notes.length || ignored.length" class="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
@@ -239,9 +272,10 @@ async function undo(run: ImportRun): Promise<void> {
           <Button variant="outline" size="sm" :disabled="page >= pages" @click="page++">Next</Button>
         </div>
       </div>
-      <EntryGrid :grid="grid" :caption="`Rows of ${fileName ?? 'the file'}`" :row-label="kind.one.charAt(0).toUpperCase() + kind.one.slice(1)" :rows="shownRows" save-label="Check again" :summary="grid.dirty.value ? 'Check again after your changes' : open.length ? 'Answer the questions first' : 'Not saved yet'">
+      <EntryGrid :grid="grid" :caption="`${kind.many} to add`" :row-label="kind.one.charAt(0).toUpperCase() + kind.one.slice(1)" :rows="shownRows" :save-label="checked ? 'Check again' : 'Check'" :summary="grid.dirty.value ? 'Press Check, then add them' : open.length ? 'Answer the questions first' : checked ? 'Not saved yet' : 'Type here, or paste from Excel'">
         <template #actions>
-          <Button :disabled="!ready" :loading="adding" @click="add"><Check v-if="!adding" aria-hidden="true" />Add {{ countOf(grid.rows.value.length) }}</Button>
+          <Button v-if="typing" variant="outline" @click="moreRows"><Plus aria-hidden="true" />More rows</Button>
+          <Button :disabled="!ready" :loading="adding" @click="add"><Check v-if="!adding" aria-hidden="true" />Add {{ countOf(filled.length) }}</Button>
         </template>
       </EntryGrid>
     </template>

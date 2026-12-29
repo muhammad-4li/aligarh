@@ -10,6 +10,8 @@ import * as api from '../api'
 import ClassesPage from '../pages/ClassesPage.vue'
 import GradesPage from '../pages/GradesPage.vue'
 import SubjectsPage from '../pages/SubjectsPage.vue'
+import CopySubjectsDialog from '../components/CopySubjectsDialog.vue'
+import { Select } from '@/components/ui'
 import { refreshClassOptions } from '@/lib/lookups/classes'
 
 async function setup(permissions: string[], isDeveloper = false) {
@@ -102,6 +104,29 @@ describe('Academic setup pages', () => {
     expect(wrapper.find('header').text()).toContain('SubjectsClass 2Session 2025-2026')
     expect(wrapper.find('a[href="/timetable?class=2"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Print')
+    wrapper.unmount()
+  })
+
+  it('copies the subjects a class does not have yet', async () => {
+    const router = await setup(['manage-subjects.add'])
+    const subject = (id: number, class_id: number, name: string) => ({ id, class_id, name, book: 'None', teacher: null, examinable: true, mark_parts: [], sections: [], periods_per_week: 0 })
+    vi.spyOn(http, 'get').mockImplementation(async (url: string) => ({ data: { data: url === '/lookups/classes' ? [{ id: 1, name: 'Class 1', gr_prefix: '', sections: [] }, { id: 2, name: 'Class 2', gr_prefix: '', sections: [] }] : [] } }) as never)
+    vi.spyOn(api, 'listSubjects').mockImplementation(async (id) => (id === 2 ? [subject(4, 2, 'English'), subject(5, 2, 'Science')] : [subject(1, 1, 'english')]) as never)
+    const copy = vi.spyOn(api, 'copySubjects').mockResolvedValue({ made: 1, skipped: [] })
+    refreshClassOptions()
+    await router.push('/?class=1')
+    const wrapper = mount(SubjectsPage, { global: { plugins: [router, createHead()] }, attachTo: document.body })
+    await flushPromises()
+    await wrapper.findAll('button').find((item) => item.text() === 'Copy from a class')!.trigger('click')
+    await flushPromises()
+    const dialog = wrapper.getComponent(CopySubjectsDialog)
+    dialog.getComponent(Select).vm.$emit('update:modelValue', '2')
+    await flushPromises()
+    expect(document.body.textContent).toContain('already there')
+    const button = [...document.querySelectorAll('button')].find((item) => item.textContent?.trim() === 'Copy 1 subject')!
+    button.click()
+    await flushPromises()
+    expect(copy).toHaveBeenCalledWith({ from_class_id: 2, to_class_id: 1, subject_ids: [5], teachers: false })
     wrapper.unmount()
   })
 })

@@ -19,6 +19,12 @@ export async function savePeriod(id: number | null, payload: PeriodInput): Promi
   return data.data
 }
 
+/** Copies subjects and times; `skipped` says which periods were left out, and why. */
+export async function copyTimetable(fromSectionId: number, toSectionId: number): Promise<{ made: number; skipped: string[] }> {
+  const { data } = await http.post<ApiResource<{ made: number; skipped: string[] }>>('/timetable/copy', { from_section_id: fromSectionId, to_section_id: toSectionId })
+  return data.data
+}
+
 export async function deletePeriod(id: number): Promise<void> {
   await http.delete(`/timetable/periods/${id}`)
 }

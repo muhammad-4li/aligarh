@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Spa\V1\Academics;
 
+use App\OpenApi\Spa\CopySubjectsInput;
+use App\OpenApi\Spa\CopyResultResponse;
 use App\Http\Controllers\Controller;
 use App\Model\Subject;
 use App\OpenApi\Spa\SubjectInput;
@@ -59,6 +61,47 @@ class SubjectController extends Controller
         $subject->forceFill($this->validated($request, $subject) + ['updated_by' => $request->user()->id])->save();
 
         return response()->json(['data' => $this->toApi($subject->load('Teacher:id,name'))]);
+    }
+
+    #[OA\Operation\Post(path: '/subjects/copy', operationId: 'copySubjects', summary: 'Copy subjects from another class', description: 'With the book and mark parts, and the subject teacher when asked. A subject the class already has by name is skipped.', tags: ['Academics'])]
+    #[OA\RequestBody(required: true, content: new OA\Schema\Ref(CopySubjectsInput::class))]
+    #[OA\Response(response: 201, description: 'Copied', content: new OA\Schema\Ref(CopyResultResponse::class))]
+    #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
+    #[OA\Response(response: 422, ref: '#/components/responses/ValidationFailed')]
+    public function copy(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'from_class_id' => ['required', 'integer', 'different:to_class_id', Rule::exists('classes', 'id')],
+            'to_class_id' => ['required', 'integer', Rule::exists('classes', 'id')],
+            'subject_ids' => ['required', 'array', 'max:100'],
+            'subject_ids.*' => ['integer', 'distinct', Rule::exists('subjects', 'id')->where('class_id', $request->integer('from_class_id'))],
+            'teachers' => ['required', 'boolean'],
+        ], ['from_class_id.different' => 'Choose another class to copy from.', 'subject_ids.required' => 'Choose at least one subject.']);
+
+        $result = DB::transaction(function () use ($data, $request) {
+            $taken = Subject::query()->where('class_id', $data['to_class_id'])->lockForUpdate()->pluck('name')->map(fn ($name) => mb_strtolower(trim((string) $name)))->flip();
+            $made = $skipped = [];
+            foreach (Subject::query()->whereKey($data['subject_ids'])->orderBy('name')->get() as $subject) {
+                if ($taken->has(mb_strtolower(trim((string) $subject->name)))) {
+                    $skipped[] = "{$subject->name}: the class already has it.";
+                    continue;
+                }
+                (new Subject)->forceFill([
+                    'class_id' => $data['to_class_id'],
+                    'name' => $subject->name,
+                    'book' => $subject->book,
+                    'teacher_id' => $data['teachers'] ? $subject->teacher_id : null,
+                    'examinable' => $subject->examinable,
+                    'default_attributes' => $subject->default_attributes,
+                    'created_by' => $request->user()->id,
+                ])->save();
+                $made[] = $subject->name;
+            }
+
+            return ['made' => count($made), 'skipped' => $skipped];
+        });
+
+        return response()->json(['data' => $result], 201);
     }
 
     private function validated(Request $request, ?Subject $subject = null): array

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Pencil, Plus } from '@lucide/vue'
+import { FileSpreadsheet, Pencil, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import FormField from '@/components/app/FormField.vue'
@@ -60,6 +61,7 @@ const description = computed(() => {
   <div>
     <PageHeader title="Library" :description="description">
       <template #actions>
+        <Button v-if="auth.can('library.add')" as-child variant="outline"><RouterLink :to="{ name: 'import-books' }"><FileSpreadsheet aria-hidden="true" />Import</RouterLink></Button>
         <Button v-if="auth.can('library.add')" @click="openForm(null)"><Plus aria-hidden="true" />Add a book</Button>
       </template>
     </PageHeader>

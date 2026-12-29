@@ -28,7 +28,7 @@ async function setup(permissions: string[], path = '/') {
   const stub = { template: '<p />' }
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: stub }, { path: '/vouchers', name: 'vouchers', component: stub }, { path: '/vouchers/:id', name: 'voucher', component: stub }],
+    routes: [{ path: '/', component: stub }, { path: '/vouchers', name: 'vouchers', component: stub }, { path: '/vouchers/:id', name: 'voucher', component: stub }, { path: '/expenses/import', name: 'import-expenses', component: stub }, { path: '/items/import', name: 'import-items', component: stub }],
   })
   await router.push(path)
   return router

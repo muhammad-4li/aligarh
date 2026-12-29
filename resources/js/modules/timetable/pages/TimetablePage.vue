@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { CalendarClock, ChevronDown, Grid3x3, Printer, RefreshCw, TriangleAlert } from '@lucide/vue'
+import { CalendarClock, ChevronDown, Copy, Grid3x3, Printer, RefreshCw, TriangleAlert } from '@lucide/vue'
 import { useEventListener, useLocalStorage } from '@vueuse/core'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -12,6 +12,7 @@ import { useClassOptions } from '@/lib/lookups/classes'
 import { useTeacherOptions } from '@/lib/lookups/teachers'
 import { useAuthStore } from '@/stores/auth'
 import { getTeacherTimetable, getTimetable } from '../api'
+import CopyTimetableDialog from '../components/CopyTimetableDialog.vue'
 import PeriodFormDialog from '../components/PeriodFormDialog.vue'
 import TimetableMatrix from '../components/TimetableMatrix.vue'
 import TimetablePrint from '../components/TimetablePrint.vue'
@@ -87,6 +88,8 @@ const dialogOpen = computed({
   get: () => dialog.value?.open ?? false,
   set: (value: boolean) => dialog.value && (dialog.value.open = value),
 })
+
+const copying = ref<{ open: boolean; section: IdName } | null>(null)
 
 /** Grid (days down, periods across, like the printed timetable) or one column per day (easier on a phone). */
 const layout = useLocalStorage<'grid' | 'columns'>('aligarh-timetable-layout', 'grid')
@@ -190,7 +193,9 @@ const hasPeriods = computed(() => (view.value === 'class' ? timetable.value?.sec
               <EmptyState :icon="CalendarClock" title="This class has no sections" description="Add a section on the Classes and sections page first." />
             </Card>
             <Card v-for="section in timetable.sections" :key="section.id">
-              <CardHeader :title="`${timetable.class.name}, Section ${section.name}`" :description="`${section.periods.length} ${section.periods.length === 1 ? 'period' : 'periods'} a week`" />
+              <CardHeader :title="`${timetable.class.name}, Section ${section.name}`" :description="`${section.periods.length} ${section.periods.length === 1 ? 'period' : 'periods'} a week`">
+                <template #actions><Button v-if="canAdd && section.periods.length" variant="outline" size="sm" @click="copying = { open: true, section }"><Copy aria-hidden="true" />Copy to a section</Button></template>
+              </CardHeader>
               <CardContent class="grid gap-4">
                 <TimetableMatrix v-if="layout === 'grid'" :periods="section.periods" :can-add="canAdd" :can-edit="canEdit" @add="(day) => openAdd(section, day)" @edit="(period) => openEdit(section, period)" />
                 <WeekGrid v-else :periods="section.periods" :can-add="canAdd" :can-edit="canEdit" @add="(day) => openAdd(section, day)" @edit="(period) => openEdit(section, period)" />
@@ -219,6 +224,7 @@ const hasPeriods = computed(() => (view.value === 'class' ? timetable.value?.sec
       <TimetablePrint v-for="(sheet, index) in sheets" :key="sheet.key" :title="sheet.title" :subtitle="sheet.subtitle" :meta="[session]" :periods="sheet.periods" :show-class="sheet.showClass" :break-before="index > 0" />
     </div>
 
+    <CopyTimetableDialog v-if="copying && timetable" v-model:open="copying.open" :classes="classes" :class-id="timetable.class.id" :section="copying.section" @copied="load" />
     <PeriodFormDialog
       v-if="dialog && timetable"
       v-model:open="dialogOpen"

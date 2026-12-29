@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, CalendarClock, ChevronDown, ClipboardList, Pencil, Plus, Printer, RefreshCw, TriangleAlert, UserRound, X } from '@lucide/vue'
+import { BookOpen, CalendarClock, Copy, ChevronDown, ClipboardList, Pencil, Plus, Printer, RefreshCw, TriangleAlert, UserRound, X } from '@lucide/vue'
 import { useHead } from '@unhead/vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -14,6 +14,7 @@ import { useClassOptions } from '@/lib/lookups/classes'
 import { useTeacherOptions } from '@/lib/lookups/teachers'
 import { useAuthStore } from '@/stores/auth'
 import { listSubjects } from '../api'
+import CopySubjectsDialog from '../components/CopySubjectsDialog.vue'
 import SubjectFormDialog from '../components/SubjectFormDialog.vue'
 import type { Subject } from '../types'
 
@@ -108,6 +109,7 @@ function open(subject: Subject | null): void {
   editing.value = subject
   dialogOpen.value = true
 }
+const copyOpen = ref(false)
 function onSaved(saved: Subject): void {
   if (!everyClass.value && saved.class_id !== classId.value) classParam.value = String(saved.class_id)
   else load()
@@ -150,6 +152,7 @@ const sessionTitle = computed(() => (auth.academicSession ? `Session ${auth.acad
           <DropdownMenuItem @select="print('class')"><Printer aria-hidden="true" />{{ everyClass || filtered ? 'The list shown' : `${className} only` }}</DropdownMenuItem>
           <DropdownMenuItem @select="print('all')"><ClipboardList aria-hidden="true" />Every class, a page each</DropdownMenuItem>
         </DropdownMenu>
+        <Button v-if="classId && classes.length > 1 && auth.can('manage-subjects.add')" variant="outline" @click="copyOpen = true"><Copy aria-hidden="true" />Copy from a class</Button>
         <Button v-if="auth.can('manage-subjects.add')" @click="open(null)"><Plus aria-hidden="true" />Add a subject</Button>
       </template>
     </PageHeader>
@@ -291,6 +294,7 @@ const sessionTitle = computed(() => (auth.academicSession ? `Session ${auth.acad
       </div>
     </template>
 
+    <CopySubjectsDialog v-if="classId" v-model:open="copyOpen" :classes="classes" :class-id="classId" :class-name="className" :existing="subjects" @copied="load" />
     <SubjectFormDialog v-model:open="dialogOpen" :classes="classes" :class-id="classId" :subject="editing" @saved="onSaved" />
   </div>
 </template>

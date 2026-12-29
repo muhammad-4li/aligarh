@@ -33,6 +33,22 @@ async function setup(permissions: string[], path: string) {
 }
 
 describe('Quiz pages', () => {
+  it('fills the marks from a column copied from Excel', async () => {
+    const student = (id: number, name: string) => ({ id, name, gr_no: null, present: null, marks: null })
+    vi.spyOn(api, 'getQuizResults').mockResolvedValue({ quiz, students: [student(1, 'Ali'), student(2, 'Sara'), student(3, 'Hamza')] })
+    const save = vi.spyOn(api, 'saveQuizResults').mockImplementation(async () => ({ quiz, students: [] }))
+    const router = await setup(['quizresult.create'], '/quizzes/1')
+    const wrapper = mount(QuizMarksPage, { props: { id: quiz.id }, global: { plugins: [router, createHead()] } })
+    await flushPromises()
+    await wrapper.findAll('input[data-row]')[0]!.trigger('paste', { clipboardData: { getData: () => 'Ali\t7\r\nSara\tA\r\nHamza\tnine\r\n' } })
+    await wrapper.findAll('button').find((item) => item.text().includes('Save'))!.trigger('click')
+    await flushPromises()
+    // "nine" is not a mark, so Hamza is still to be marked.
+    expect(save.mock.lastCall![1].slice(0, 2)).toEqual([{ student_id: 1, present: true, marks: 7 }, { student_id: 2, present: false, marks: null }])
+    expect(save.mock.lastCall![1].find((row) => row.student_id === 3)?.marks ?? null).toBeNull()
+    wrapper.unmount()
+  })
+
   it('lists quizzes with their class, section and marks', async () => {
     vi.spyOn(api, 'listQuizzes').mockResolvedValue({
       data: [quiz], links: { first: null, last: null, prev: null, next: null },

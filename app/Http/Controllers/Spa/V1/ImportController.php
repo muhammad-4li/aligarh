@@ -10,9 +10,14 @@ use App\OpenApi\Spa\ImportReadResponse;
 use App\OpenApi\Spa\ImportRowsInput;
 use App\OpenApi\Spa\ImportRunResponse;
 use App\OpenApi\Spa\ImportSetupResponse;
+use App\Services\Imports\BookImport;
+use App\Services\Imports\EmployeeImport;
+use App\Services\Imports\ExpenseImport;
 use App\Services\Imports\Importer;
+use App\Services\Imports\ItemImport;
 use App\Services\Imports\Spreadsheet;
 use App\Services\Imports\StudentImport;
+use App\Services\Imports\TeacherImport;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,12 +35,19 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class ImportController extends Controller
 {
     /** Each needs the permission of its one-by-one form; see Importer::permission(). */
-    public const TYPES = ['students' => StudentImport::class];
+    public const TYPES = [
+        'students' => StudentImport::class,
+        'teachers' => TeacherImport::class,
+        'employees' => EmployeeImport::class,
+        'books' => BookImport::class,
+        'items' => ItemImport::class,
+        'expenses' => ExpenseImport::class,
+    ];
 
     public function __construct(private Permissions $permissions) {}
 
     #[OA\Operation\Get(path: '/imports/{type}', operationId: 'importSetup', summary: 'What an import needs, and the latest ones', description: 'Needs the permission to add one such record.', tags: ['Imports'])]
-    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students']))]
+    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students', 'teachers', 'employees', 'books', 'items', 'expenses']))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(ImportSetupResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function show(Request $request, string $type): JsonResponse
@@ -50,7 +62,7 @@ class ImportController extends Controller
     }
 
     #[OA\Operation\Get(path: '/imports/{type}/template', operationId: 'importTemplate', summary: 'The Excel file to fill in', tags: ['Imports'])]
-    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students']))]
+    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students', 'teachers', 'employees', 'books', 'items', 'expenses']))]
     #[OA\Response(response: 200, description: 'An .xlsx file')]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function template(Request $request, string $type, Spreadsheet $sheets): BinaryFileResponse
@@ -61,7 +73,7 @@ class ImportController extends Controller
     }
 
     #[OA\Operation\Post(path: '/imports/{type}/read', operationId: 'readImport', summary: 'Read and check a filled file', description: 'Nothing is saved.', tags: ['Imports'])]
-    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students']))]
+    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students', 'teachers', 'employees', 'books', 'items', 'expenses']))]
     #[OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(
         type: 'object',
         required: ['file'],
@@ -83,7 +95,7 @@ class ImportController extends Controller
     }
 
     #[OA\Operation\Post(path: '/imports/{type}/check', operationId: 'checkImport', summary: 'Check the rows again after correcting them; nothing is saved', tags: ['Imports'])]
-    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students']))]
+    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students', 'teachers', 'employees', 'books', 'items', 'expenses']))]
     #[OA\RequestBody(required: true, content: new OA\Schema\Ref(ImportRowsInput::class))]
     #[OA\Response(response: 200, description: 'OK', content: new OA\Schema\Ref(ImportCheckResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
@@ -97,7 +109,7 @@ class ImportController extends Controller
     }
 
     #[OA\Operation\Post(path: '/imports/{type}', operationId: 'saveImport', summary: 'Add all the rows', description: 'All or nothing. Mistakes come back as errors named "<row>|<column>".', tags: ['Imports'])]
-    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students']))]
+    #[OA\Parameter\Path(name: 'type', schema: new OA\Schema(type: 'string', enum: ['students', 'teachers', 'employees', 'books', 'items', 'expenses']))]
     #[OA\RequestBody(required: true, content: new OA\Schema\Ref(ImportRowsInput::class))]
     #[OA\Response(response: 201, description: 'Added', content: new OA\Schema\Ref(ImportRunResponse::class))]
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Pencil, Plus } from '@lucide/vue'
+import { FileSpreadsheet, Pencil, Plus } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
 import DateRangeInput, { type DateRangeValue } from '@/components/app/DateRangeInput.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
@@ -84,6 +85,7 @@ const largest = computed(() => Math.max(1, ...(summary.value?.by_type.map((row) 
   <div>
     <PageHeader title="Expenses" :description="description">
       <template #actions>
+        <Button v-if="auth.can('expense.add')" as-child variant="outline"><RouterLink :to="{ name: 'import-expenses' }"><FileSpreadsheet aria-hidden="true" />Add many</RouterLink></Button>
         <Button v-if="auth.can('expense.add')" @click="openForm(null)"><Plus aria-hidden="true" />Record an expense</Button>
       </template>
     </PageHeader>

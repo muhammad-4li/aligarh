@@ -51,6 +51,17 @@ export async function saveSubject(id: number | null, payload: SubjectInput): Pro
   return data.data
 }
 
+export interface CopyResult {
+  made: number
+  /** What was left out, and why. */
+  skipped: string[]
+}
+
+export async function copySubjects(payload: { from_class_id: number; to_class_id: number; subject_ids: number[]; teachers: boolean }): Promise<CopyResult> {
+  const { data } = await http.post<ApiResource<CopyResult>>('/subjects/copy', payload)
+  return data.data
+}
+
 export async function listAcademicSessions(): Promise<AcademicSessionRow[]> {
   const { data } = await http.get<ApiResource<AcademicSessionRow[]>>('/academic-sessions')
   return data.data

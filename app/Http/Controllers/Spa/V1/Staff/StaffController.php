@@ -23,6 +23,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 abstract class StaffController extends Controller
 {
+    public const MESSAGES = [
+        'id_card.unique' => 'Someone else already has this ID card number.',
+        'salary.required' => 'Enter the monthly salary (0 if none).',
+        'date_of_joining.before_or_equal' => 'The joining date cannot be in the future.',
+    ];
+
     /** @return class-string<Model> */
     abstract protected function model(): string;
 
@@ -109,7 +115,7 @@ abstract class StaffController extends Controller
     }
 
     /** Values a new row needs that the form does not ask for. */
-    protected function createDefaults(): array
+    public function createDefaults(): array
     {
         return [];
     }
@@ -173,8 +179,18 @@ abstract class StaffController extends Controller
 
     private function validated(Request $request, ?Model $person): array
     {
+        $rules = $this->fieldRules($person);
+        $data = $request->validate($rules, self::MESSAGES);
+
+        return collect(array_keys($rules))->mapWithKeys(fn ($key) => [$key => $data[$key] ?? null])->all();
+    }
+
+    /** What the form checks; also used by the import. */
+    public function fieldRules(?Model $person = null): array
+    {
         $table = (new ($this->model()))->getTable();
-        $rules = $this->rules($person) + [
+
+        return $this->rules($person) + [
             'name' => ['required', 'string', 'max:255'],
             'gender' => ['required', Rule::in(['Male', 'Female'])],
             'email' => ['nullable', 'email', 'max:255'],
@@ -185,14 +201,6 @@ abstract class StaffController extends Controller
             'date_of_joining' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'id_card' => ['nullable', 'string', 'max:255', Rule::unique($table, 'id_card')->ignore($person?->getKey())],
         ];
-
-        $data = $request->validate($rules, [
-            'id_card.unique' => 'Someone else already has this ID card number.',
-            'salary.required' => 'Enter the monthly salary (0 if none).',
-            'date_of_joining.before_or_equal' => 'The joining date cannot be in the future.',
-        ]);
-
-        return collect(array_keys($rules))->mapWithKeys(fn ($key) => [$key => $data[$key] ?? null])->all();
     }
 
     /** The login (if any) keeps the same email and phone, as in the classic screens. */

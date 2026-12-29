@@ -7,6 +7,7 @@ import { toast } from 'vue-sonner'
 import Breadcrumbs from '@/components/app/Breadcrumbs.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
+import { parseCopied } from '@/components/grid/useEntryGrid'
 import { Button, Card, Input, Skeleton } from '@/components/ui'
 import { useConfirm } from '@/composables/useConfirm'
 import { cn } from '@/lib/cn'
@@ -74,6 +75,28 @@ function next(index: number, event: KeyboardEvent): void {
   document.querySelector<HTMLInputElement>(`[data-row="${index + 1}"]`)?.focus()
 }
 
+/** Marks copied from Excel fill the students from this one down. With more columns, e.g. names, the last one counts. */
+function paste(index: number, event: ClipboardEvent): void {
+  const copied = event.clipboardData?.getData('text/plain') ?? ''
+  if (!/[\t\n\r]/.test(copied.replace(/[\r\n]+$/, ''))) return
+  event.preventDefault()
+  const marks = parseCopied(copied).map((line) => line.at(-1)!.trim())
+  let wrong = 0
+  marks.slice(0, rows.value.length - index).forEach((mark, offset) => {
+    const row = rows.value[index + offset]!
+    const absent = /^(a|ab|abs|absent)$/i.test(mark)
+    if (!absent && mark !== '' && !/^\d+(\.\d+)?$/.test(mark)) {
+      wrong++
+      return
+    }
+    row.present = !absent
+    row.value = absent ? '' : mark
+  })
+  const over = Math.max(0, marks.length - (rows.value.length - index))
+  if (wrong || over) toast.warning([wrong && `${wrong} pasted ${wrong === 1 ? 'entry is not a mark' : 'entries are not marks'} and ${wrong === 1 ? 'was' : 'were'} left out`, over && `${over} did not fit below this student`].filter(Boolean).join('; ') + '.')
+  else toast.success(`${marks.length} marks pasted. Check them, then save.`)
+}
+
 async function save(): Promise<void> {
   saving.value = true
   try {
@@ -103,6 +126,7 @@ async function save(): Promise<void> {
       <EmptyState :icon="Users" title="No students for this quiz" description="Nobody was in this class (or section) in the quiz's session." />
     </Card>
     <template v-else-if="data">
+      <p v-if="canSave" class="mb-2 text-sm text-muted-foreground">You can paste a column of marks from Excel, in the order of this list. A means absent.</p>
       <Card>
         <ul class="divide-y">
           <li v-for="(row, index) in rows" :key="row.id" class="flex flex-wrap items-center gap-3 px-4 py-2.5">
@@ -125,6 +149,7 @@ async function save(): Promise<void> {
                 :aria-invalid="!!problem(row) || undefined"
                 class="w-24 text-right tabular-nums"
                 @keydown.enter="(event: KeyboardEvent) => next(index, event)"
+                @paste="(event: ClipboardEvent) => paste(index, event)"
               />
               <button
                 type="button"

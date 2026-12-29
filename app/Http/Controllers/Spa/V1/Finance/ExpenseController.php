@@ -25,6 +25,8 @@ class ExpenseController extends Controller
 
     public const TYPES = ['Salary', 'Bills', 'Maintenance', 'Others'];
 
+    public const MESSAGES = ['type.in' => 'Choose salary, bills, maintenance or others.', 'amount.min' => 'Enter the amount.'];
+
     #[OA\Operation\Get(path: '/expenses', operationId: 'listExpenses', summary: 'Expenses, newest first', tags: ['Finance'])]
     #[OA\Parameter\Query(name: 'search', description: 'Words in the description', schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter\Query(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['date', '-date', 'amount', '-amount']))]
@@ -109,14 +111,20 @@ class ExpenseController extends Controller
         return response()->json(['data' => $this->toApi($expense->fresh())]);
     }
 
-    private function validated(Request $request): array
+    /** Also used by the import. */
+    public static function rules(): array
     {
-        return $request->validate([
+        return [
             'type' => ['required', 'in:' . implode(',', self::TYPES)],
             'description' => ['required', 'string', 'max:2048'],
             'amount' => ['required', 'integer', 'min:1', 'max:2000000000'],
             'date' => ['required', 'date_format:Y-m-d'],
-        ], ['type.in' => 'Choose salary, bills, maintenance or others.', 'amount.min' => 'Enter the amount.']);
+        ];
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate(self::rules(), self::MESSAGES);
     }
 
     private function filtered(Builder $query, array $filters): Builder

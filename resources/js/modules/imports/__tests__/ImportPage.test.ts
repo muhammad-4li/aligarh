@@ -82,6 +82,29 @@ describe('Import page', () => {
     wrapper.unmount()
   })
 
+  it('takes typed rows without a file, and leaves the empty ones out', async () => {
+    const again = vi.spyOn(api, 'checkImport').mockImplementation(async (_type, payload) => result({ rows: payload.rows, summary: ['2 students'] }))
+    const save = vi.spyOn(api, 'saveImport').mockResolvedValue(run)
+    const { wrapper, button } = await open()
+    await button('type them here').trigger('click')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(15)
+    await wrapper.get('[data-cell="1|name"]').setValue('Usman Raza')
+    await button('More rows').trigger('click')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(30)
+    expect(wrapper.get<HTMLInputElement>('[data-cell="1|name"]').element.value).toBe('Usman Raza')
+    await wrapper.get('[data-cell="4|name"]').setValue('Hira Raza')
+    await button('Check').trigger('click')
+    await flushPromises()
+    expect(again.mock.lastCall![1].rows.map((row) => [row.id, row.cells.name])).toEqual([[1, 'Usman Raza'], [4, 'Hira Raza']])
+    expect(wrapper.findAll('tbody tr')).toHaveLength(30)
+
+    await button('Add 2 students').trigger('click')
+    settleConfirm(true)
+    await flushPromises()
+    expect(save.mock.lastCall![1]).toMatchObject({ file_name: null, rows: [{ id: 1 }, { id: 4 }] })
+    wrapper.unmount()
+  })
+
   it('waits for the answers', async () => {
     const question = { key: 'guardian:3331234567', text: 'Are they one person?', options: [{ value: 'same', label: 'One person' }, { value: 'different', label: 'Different people' }], answer: null }
     vi.spyOn(api, 'readImport').mockResolvedValue({ ignored: [], check: result({ questions: [question], ready: false }) })

@@ -17,6 +17,19 @@ use OpenApi\Spec as OA;
 /** The school library's books: title, author, edition, publisher, how many copies and the price of one. */
 class BookController extends Controller
 {
+    /** Also used by the import. */
+    public const RULES = [
+        'title' => ['required', 'string', 'max:2048'],
+        'author' => ['nullable', 'string', 'max:1024'],
+        'edition' => ['nullable', 'string', 'max:1024'],
+        'publisher' => ['nullable', 'string', 'max:1024'],
+        'description' => ['nullable', 'string', 'max:20000'],
+        'qty' => ['required', 'integer', 'min:0', 'max:1000000'],
+        'rate' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+    ];
+
+    public const MESSAGES = ['title.required' => 'Enter the title.', 'qty.required' => 'Enter how many copies the library has.'];
+
     use PagedJson;
 
     #[OA\Operation\Get(path: '/books', operationId: 'listBooks', summary: 'Library books by title', tags: ['Library'])]
@@ -83,15 +96,7 @@ class BookController extends Controller
 
     private function validated(Request $request): array
     {
-        return array_merge(['author' => null, 'edition' => null, 'publisher' => null, 'description' => null, 'rate' => null], $request->validate([
-            'title' => ['required', 'string', 'max:2048'],
-            'author' => ['nullable', 'string', 'max:1024'],
-            'edition' => ['nullable', 'string', 'max:1024'],
-            'publisher' => ['nullable', 'string', 'max:1024'],
-            'description' => ['nullable', 'string', 'max:20000'],
-            'qty' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'rate' => ['nullable', 'integer', 'min:0', 'max:100000000'],
-        ], ['title.required' => 'Enter the title.', 'qty.required' => 'Enter how many copies the library has.']));
+        return array_merge(['author' => null, 'edition' => null, 'publisher' => null, 'description' => null, 'rate' => null], $request->validate(self::RULES, self::MESSAGES));
     }
 
     private function toApi(Book $book): array

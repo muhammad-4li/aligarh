@@ -18,6 +18,17 @@ use OpenApi\Spec as OA;
  */
 class ItemController extends Controller
 {
+    /** Also used by the import. */
+    public const RULES = [
+        'name' => ['required', 'string', 'max:255'],
+        'category' => ['required', 'string', 'max:255'],
+        'qty' => ['nullable', 'integer', 'min:0', 'max:2000000000'],
+        'location' => ['nullable', 'string', 'max:64'],
+        'reorder_level' => ['nullable', 'integer', 'min:0', 'max:2000000000'],
+    ];
+
+    public const MESSAGES = ['category.required' => 'Enter a category, e.g. Stationery.'];
+
     use PagedJson;
 
     #[OA\Operation\Get(path: '/items', operationId: 'listItems', summary: 'Stock items by name', tags: ['Finance'])]
@@ -82,13 +93,7 @@ class ItemController extends Controller
 
     private function validated(Request $request): array
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string', 'max:255'],
-            'qty' => ['nullable', 'integer', 'min:0', 'max:2000000000'],
-            'location' => ['nullable', 'string', 'max:64'],
-            'reorder_level' => ['nullable', 'integer', 'min:0', 'max:2000000000'],
-        ], ['category.required' => 'Enter a category, e.g. Stationery.']);
+        $data = $request->validate(self::RULES, self::MESSAGES);
 
         return ['name' => $data['name'], 'category' => $data['category'], 'qty' => $data['qty'] ?? null, 'location' => $data['location'] ?? null, 'qty_level' => $data['reorder_level'] ?? null];
     }

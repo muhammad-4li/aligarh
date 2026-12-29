@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Pencil, Plus } from '@lucide/vue'
+import { FileSpreadsheet, Pencil, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import DataTable from '@/components/app/DataTable.vue'
 import FilterBar from '@/components/app/FilterBar.vue'
 import FormField from '@/components/app/FormField.vue'
@@ -52,6 +53,7 @@ const total = computed(() => table.meta.value?.total)
   <div>
     <PageHeader title="Items" :description="total === undefined ? undefined : `${total.toLocaleString()} ${total === 1 ? 'item' : 'items'}`">
       <template #actions>
+        <Button v-if="auth.can('items.add')" as-child variant="outline"><RouterLink :to="{ name: 'import-items' }"><FileSpreadsheet aria-hidden="true" />Import</RouterLink></Button>
         <Button v-if="auth.can('items.add')" @click="openForm(null)"><Plus aria-hidden="true" />Add an item</Button>
       </template>
     </PageHeader>

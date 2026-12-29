@@ -42,7 +42,7 @@ class EmployeeController extends StaffController
     // The employees table does not allow empty photo columns.
     protected function emptyPhotoValue(): ?string { return ''; }
 
-    protected function createDefaults(): array
+    public function createDefaults(): array
     {
         return ['img_dir' => '', 'img_url' => ''];
     }

@@ -6,6 +6,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { http } from '@/lib/http'
 import { useAuthStore } from '@/stores/auth'
 import * as api from '../api'
+import { Select } from '@/components/ui'
+import CopyTimetableDialog from '../components/CopyTimetableDialog.vue'
 import TimetablePage from '../pages/TimetablePage.vue'
 import type { Timetable } from '../types'
 
@@ -101,5 +103,20 @@ describe('TimetablePage', () => {
     expect(sheet.text()).toContain('Powered by HashManagement')
     wrapper.unmount()
     localStorage.removeItem('aligarh-timetable-layout')
+  })
+
+  it('copies a week to another section and says what was left out', async () => {
+    vi.spyOn(api, 'getTimetable').mockResolvedValue(week)
+    const copy = vi.spyOn(api, 'copyTimetable').mockResolvedValue({ made: 1, skipped: ['Monday 8:00 AM, English: Urdu is there already.'] })
+    const { wrapper } = await mountPage(['routines.index', 'routines.add'], '/timetable?class=1')
+    await wrapper.findAll('button').find((item) => item.text() === 'Copy to a section')!.trigger('click')
+    await flushPromises()
+    wrapper.getComponent(CopyTimetableDialog).getComponent(Select).vm.$emit('update:modelValue', '2')
+    await flushPromises()
+    ;[...document.querySelectorAll('button')].find((item) => item.textContent?.trim() === 'Copy')!.click()
+    await flushPromises()
+    expect(copy).toHaveBeenCalledWith(1, 2)
+    expect(document.body.textContent).toContain('Urdu is there already.')
+    wrapper.unmount()
   })
 })

@@ -17,7 +17,6 @@ use App\Support\GridChanges;
 use App\Support\Permissions;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Students with their guardians. The rules are those of the admission form (GR number, class and section,
@@ -170,16 +169,9 @@ class StudentImport extends Importer
     public function undo(array $created): ?string
     {
         $students = $created['students'] ?? [];
-        $used = collect();
-        $tables = DB::select("SELECT table_name AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = 'student_id'");
-        foreach ($tables as $table) {
-            if (! in_array($table->name, ['academic_session_history', 'additional_fees'], true)) {
-                $used = $used->concat(DB::table($table->name)->whereIn('student_id', $students)->distinct()->pluck('student_id'));
-            }
-        }
-        $used = $used
+        $used = self::pointedAt('student_id', $students, ['academic_session_history', 'additional_fees'])
+            ->concat(self::peopleInUse('student', $students))
             ->concat(Student::query()->whereKey($students)->where(fn ($query) => $query->whereNotNull('updated_by')->orWhere('active', '!=', 1))->pluck('id'))
-            ->concat(User::query()->where('user_type', 'student')->whereIn('foreign_id', $students)->pluck('foreign_id'))
             ->concat(AcademicSessionHistory::query()->whereIn('student_id', $students)->groupBy('student_id')->havingRaw('COUNT(*) > 1')->pluck('student_id'))
             ->unique();
         if ($used->isNotEmpty()) {

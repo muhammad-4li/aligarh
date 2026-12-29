@@ -4,6 +4,9 @@ namespace App\Services\Imports;
 
 use App\Model\User;
 use App\Support\GridChanges;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -125,6 +128,28 @@ abstract class Importer
         foreach ($errors->keys() as $column) {
             $check->problems[GridChanges::key($row, $column)] = $errors->first($column);
         }
+    }
+
+    /**
+     * Of these ids, the ones another table points at in $column, e.g. student_id. Asks the database which
+     * tables have the column, so a table added later counts too.
+     *
+     * @param  list<int>  $ids
+     * @param  list<string>  $except  tables the import fills itself
+     */
+    protected static function pointedAt(string $column, array $ids, array $except = []): Collection
+    {
+        return collect(DB::select('SELECT table_name AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = ?', [$column]))
+            ->pluck('name')->diff($except)
+            ->flatMap(fn (string $table) => DB::table($table)->whereIn($column, $ids)->distinct()->pluck($column));
+    }
+
+    /** Of these people, the ones with a login, a leave or an appraisal. $kind is "student", "teacher"… */
+    protected static function peopleInUse(string $kind, array $ids): Collection
+    {
+        return User::query()->where('user_type', $kind)->whereIn('foreign_id', $ids)->pluck('foreign_id')
+            ->concat(collect(['attendance_leaves', 'staff_appraisals'])->flatMap(fn (string $table) => DB::table($table)
+                ->whereIn('person_type', array_filter([$kind, Relation::getMorphedModel($kind)]))->whereIn('person_id', $ids)->pluck('person_id')));
     }
 
     protected static function count(int $number, string $one, string $many): string

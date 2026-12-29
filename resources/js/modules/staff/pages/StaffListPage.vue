@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, Plus, Users } from '@lucide/vue'
+import { FileSpreadsheet, KeyRound, Plus, Users } from '@lucide/vue'
 import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -49,6 +49,7 @@ const total = computed(() => table.meta.value?.total)
     <PageHeader :title="config.many" :description="total !== undefined ? `${total.toLocaleString()} ${total === 1 ? config.one : config.many.toLowerCase()}` : undefined">
       <template #actions>
         <ViewToggle v-model="layout" cards-label="Cards with photos" />
+        <Button v-if="auth.can(`${p}.add`)" as-child variant="outline"><RouterLink :to="{ name: `import-${config.path}` }"><FileSpreadsheet aria-hidden="true" />Import</RouterLink></Button>
         <Button v-if="auth.can(`${p}.add`)" as-child><RouterLink :to="{ name: `${kind}-new` }"><Plus aria-hidden="true" />Add a {{ config.one }}</RouterLink></Button>
       </template>
     </PageHeader>

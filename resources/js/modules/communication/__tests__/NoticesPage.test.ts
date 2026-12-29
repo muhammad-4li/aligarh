@@ -20,7 +20,7 @@ async function setup(permissions: string[]) {
     school: { id: 'demo', name: 'Demo School', title: null, logo_url: null },
     academic_session: null, academic_sessions: [], permissions,
   }
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<p />' } }] })
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<p />' } }, { path: '/library/import', name: 'import-books', component: { template: '<p />' } }] })
   await router.push('/')
   return router
 }

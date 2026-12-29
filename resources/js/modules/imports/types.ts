@@ -1,4 +1,4 @@
-export type ImportType = 'students'
+export type ImportType = 'students' | 'teachers' | 'employees' | 'books' | 'items' | 'expenses'
 
 export interface ImportColumn {
   key: string
